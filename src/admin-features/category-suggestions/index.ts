@@ -1,6 +1,7 @@
 // Public API of the admin category-suggestions feature. Other code imports ONLY from
 // '@/admin-features/category-suggestions'. Mocks are never exported here.
 export { suggestionKeys } from './api/suggestions.keys';
+export { categorySuggestionsRoutes } from './routes';
 export {
   useApproveSuggestion,
   useRejectSuggestion,

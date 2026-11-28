@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router';
 import { bookingsRoutes } from '@/admin-features/bookings';
 import { categoriesRoutes } from '@/admin-features/categories';
+import { categorySuggestionsRoutes } from '@/admin-features/category-suggestions';
 import { disputesRoutes } from '@/admin-features/disputes';
 import { membersRoutes } from '@/admin-features/members';
 import { overviewRoutes } from '@/admin-features/overview';
@@ -34,6 +35,7 @@ export const adminRoutes: RouteObject[] = [
         children: [
           ...bookingsRoutes,
           ...categoriesRoutes,
+          ...categorySuggestionsRoutes,
           ...disputesRoutes,
           ...membersRoutes,
           ...overviewRoutes,
