@@ -4,6 +4,7 @@ import { disputesAdminHandlers } from '@/admin-features/disputes/mocks/disputes.
 import { membersAdminHandlers } from '@/admin-features/members/mocks/members.handlers';
 import { overviewAdminHandlers } from '@/admin-features/overview/mocks/overview.handlers';
 import { servicesAdminHandlers } from '@/admin-features/services/mocks/services.handlers';
+import { settingsAdminHandlers } from '@/admin-features/settings/mocks/settings.handlers';
 import { authHandlers } from '@/features/auth/mocks/auth.handlers';
 
 /**
@@ -18,4 +19,5 @@ export const handlers: RequestHandler[] = [
   ...membersAdminHandlers,
   ...overviewAdminHandlers,
   ...servicesAdminHandlers,
+  ...settingsAdminHandlers,
 ];
