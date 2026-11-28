@@ -49,7 +49,7 @@ export function SettingsSaveBar(props: SettingsSaveBarProps) {
             تجاهل التغييرات
           </Button>
           <Button type="submit" disabled={isClean || !isOnline} isLoading={isSaving}>
-            {isSaving ? 'جارٍ الحفظ…' : 'حفظ التغييرات'}
+            {isSaving ? 'جارٍ الحفظ…' : 'حفظ…'}
           </Button>
         </div>
       </div>
