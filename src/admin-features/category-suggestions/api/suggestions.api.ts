@@ -4,6 +4,7 @@ import {
   CategorySuggestionSchema,
   type ApproveSuggestionRequest,
   type CategorySuggestion,
+  type MergeSuggestionRequest,
   type SuggestionListParams,
 } from '../schemas/suggestion.schema';
 
@@ -24,6 +25,15 @@ export async function approveSuggestion(
   body: ApproveSuggestionRequest,
 ): Promise<CategorySuggestion> {
   const res = await api.post(`${base}/${id}/approve`, body);
+  return CategorySuggestionSchema.parse(res.data);
+}
+
+/** `POST …/{id}/merge` — moves the linked skills and services into an existing category. */
+export async function mergeSuggestion(
+  id: string,
+  body: MergeSuggestionRequest,
+): Promise<CategorySuggestion> {
+  const res = await api.post(`${base}/${id}/merge`, body);
   return CategorySuggestionSchema.parse(res.data);
 }
 

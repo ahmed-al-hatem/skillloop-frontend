@@ -3,6 +3,7 @@ import { env } from '@/config/env';
 import { apiError, paginate, withScenario } from '@/mocks/utils';
 import {
   ApproveSuggestionRequestSchema,
+  MergeSuggestionRequestSchema,
   type CategorySuggestion,
 } from '../schemas/suggestion.schema';
 import { mockReviewer, suggestionFixtures } from './suggestions.fixtures';
@@ -61,6 +62,31 @@ export const categorySuggestionsAdminHandlers = [
         isOther: false,
         sortOrder: store.size,
       },
+    });
+    return HttpResponse.json(suggestion);
+  }),
+
+  http.post(`${base}/:id/merge`, async ({ request, params }) => {
+    const { response } = await withScenario(request);
+    if (response) return response;
+    const suggestion = store.get(String(params.id));
+    if (!suggestion) return apiError('NOT_FOUND', 404);
+    const body = MergeSuggestionRequestSchema.safeParse(await request.json().catch(() => null));
+    if (!body.success) {
+      return apiError('VALIDATION_ERROR', 400, [{ field: 'categoryId', message: 'اختر تصنيفاً' }]);
+    }
+    if (suggestion.status !== 'PENDING') return apiError('INVALID_STATE_TRANSITION', 409);
+    // The categories store belongs to the categories mock: read it through MSW, like the app does.
+    const categories = await fetch(`${env.API_URL}/admin/categories`, { headers: request.headers })
+      .then(
+        (r) => r.json() as Promise<{ data: NonNullable<CategorySuggestion['resultCategory']>[] }>,
+      )
+      .catch(() => ({ data: [] }));
+    const target = categories.data.find((c) => c.id === body.data.categoryId);
+    if (!target) return apiError('NOT_FOUND', 404);
+    const { id, nameAr, nameEn, icon, isOther, sortOrder } = target;
+    Object.assign(suggestion, decided('MERGED'), {
+      resultCategory: { id, nameAr, nameEn, icon, isOther, sortOrder },
     });
     return HttpResponse.json(suggestion);
   }),
