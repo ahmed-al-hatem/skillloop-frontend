@@ -1,4 +1,5 @@
 import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
+import { Button } from '@/shared/components/ui/Button';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { Switch } from '@/shared/components/ui/Switch';
 import { cn } from '@/shared/lib/cn';
@@ -12,6 +13,8 @@ export type CategoriesTableProps = {
   /** Mutations are off (offline): every switch is locked with this reason. */
   lockedReason?: string;
   onToggle: (category: Category, isActive: boolean) => void;
+  /** Opens the edit drawer. */
+  onEdit: (category: Category) => void;
   /** Someone tried to switch off «أخرى». */
   onOtherLockedClick: () => void;
 };
@@ -42,7 +45,7 @@ function CategoryName({ category }: { category: Category }) {
 function buildColumns(
   positions: Map<string, number>,
   showServices: boolean,
-  { pendingIds, lockedReason, onToggle, onOtherLockedClick }: CategoriesTableProps,
+  { pendingIds, lockedReason, onToggle, onEdit, onOtherLockedClick }: CategoriesTableProps,
 ): DataTableColumn<Category>[] {
   return [
     {
@@ -103,6 +106,24 @@ function buildColumns(
           onLockedClick={c.isOther ? onOtherLockedClick : undefined}
           onCheckedChange={(isActive) => onToggle(c, isActive)}
         />
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'إجراء',
+      headerHidden: true,
+      align: 'end',
+      width: 'w-28',
+      cell: (c) => (
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={`تعديل «${c.nameAr}»`}
+          onClick={() => onEdit(c)}
+          className="h-9 rounded-[9px] px-3.5 text-[13px] font-semibold"
+        >
+          تعديل
+        </Button>
       ),
     },
   ];
