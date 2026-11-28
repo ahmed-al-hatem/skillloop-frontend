@@ -1,13 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { ApiRequestError } from '@/shared/api/client';
 import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
+import { useUnsavedChangesPrompt } from '@/shared/hooks/useUnsavedChangesPrompt';
 import { useToast } from '@/shared/hooks/useToast';
 import { useUpdateSettings } from '../api/settings.queries';
 import {
   buildFormSchema,
   controlForServerField,
+  settingChanges,
   toFormValues,
   toPatch,
   type SettingsFormValues,
@@ -15,7 +17,9 @@ import {
 import type { Settings } from '../schemas/settings.schema';
 import { SETTING_SECTIONS, type SettingField } from '../settings.fields';
 import { SettingFieldControl } from './SettingFieldControl';
+import { SettingsReviewDialog } from './SettingsReviewDialog';
 import { SettingsSaveBar } from './SettingsSaveBar';
+import { UnsavedSettingsDialog } from './UnsavedSettingsDialog';
 
 export type SettingsFormProps = { settings: Settings; fields: SettingField[] };
 
@@ -23,7 +27,8 @@ const sectionId = (id: string) => `settings-${id}`;
 
 /**
  * Schema-driven settings form: one anchored section per `SETTING_SECTIONS` entry that has a
- * visible field, a side nav on wide screens, and a sticky save bar. Saves only changed keys.
+ * visible field, a side nav on wide screens, and a sticky save bar. Save opens a review of the
+ * changed keys; confirm sends only those. Leaving or reloading while dirty asks first.
  */
 export function SettingsForm({ settings, fields }: SettingsFormProps) {
   const schema = useMemo(() => buildFormSchema(fields), [fields]);
@@ -37,40 +42,49 @@ export function SettingsForm({ settings, fields }: SettingsFormProps) {
   const update = useUpdateSettings();
   const isOnline = useOnlineStatus();
   const toast = useToast();
+  const [reviewing, setReviewing] = useState(false);
+  const prompt = useUnsavedChangesPrompt(dirtyNames.length > 0);
   const sections = SETTING_SECTIONS.flatMap((section) => {
     const sectionFields = fields.filter((f) => f.section === section.id);
     return sectionFields.length ? [{ ...section, fields: sectionFields }] : [];
   });
 
-  const onSubmit = form.handleSubmit((values) => {
-    if (!isOnline) return;
-    const count = dirtyNames.length;
-    update.mutate(toPatch(fields, values, new Set(dirtyNames)), {
-      onSuccess: (saved) => {
-        form.reset(toFormValues(saved, fields));
-        toast.success('تم حفظ الإعدادات', {
-          description:
-            count === 1
-              ? 'تغيير واحد يُطبق على الإجراءات الجديدة فقط.'
-              : `${count} تغييرات تُطبق على الإجراءات الجديدة فقط.`,
-        });
-      },
-      onError: (error) => {
-        let applied = 0;
-        if (error instanceof ApiRequestError) {
-          for (const [field, message] of Object.entries(error.fieldErrors)) {
-            const control = controlForServerField(fields, field);
-            if (!control) continue;
-            form.setError(control.name, { message }, { shouldFocus: applied === 0 });
-            applied += 1;
-          }
-        }
-        toast.error('تعذّر حفظ الإعدادات', {
-          description: applied > 0 ? 'راجع الحقول المظللة.' : error.message,
-        });
-      },
-    });
+  // Validate first; the review dialog only opens for values the server can take.
+  const onSubmit = form.handleSubmit(() => {
+    if (isOnline) setReviewing(true);
   });
+
+  const save = async () => {
+    const dirty = new Set(dirtyNames);
+    try {
+      const saved = await update.mutateAsync(toPatch(fields, form.getValues(), dirty));
+      form.reset(toFormValues(saved, fields));
+      toast.success('تم حفظ الإعدادات', {
+        description:
+          dirty.size === 1
+            ? 'تغيير واحد يُطبق على الإجراءات الجديدة فقط.'
+            : `${dirty.size} تغييرات تُطبق على الإجراءات الجديدة فقط.`,
+      });
+    } catch (error) {
+      // Close the review so the highlighted fields are visible.
+      setReviewing(false);
+      const names: string[] = [];
+      if (error instanceof ApiRequestError) {
+        for (const [field, message] of Object.entries(error.fieldErrors)) {
+          const control = controlForServerField(fields, field);
+          if (!control) continue;
+          form.setError(control.name, { message });
+          names.push(control.name);
+        }
+      }
+      // Focus after the dialog has closed and handed focus back.
+      if (names.length > 0) setTimeout(() => form.setFocus(names[0]));
+      const applied = names.length;
+      toast.error('تعذّر حفظ الإعدادات', {
+        description: applied > 0 ? 'راجع الحقول المظللة.' : (error as Error).message,
+      });
+    }
+  };
 
   return (
     <FormProvider {...form}>
@@ -122,6 +136,24 @@ export function SettingsForm({ settings, fields }: SettingsFormProps) {
           onDiscard={() => form.reset()}
         />
       </form>
+      {/* Outside the <form>: the dialogs hold forms of their own and are not portaled. */}
+      <SettingsReviewDialog
+        open={reviewing}
+        onOpenChange={setReviewing}
+        changes={
+          reviewing
+            ? settingChanges(
+                fields,
+                toFormValues(settings, fields),
+                form.getValues(),
+                new Set(dirtyNames),
+              )
+            : []
+        }
+        isOnline={isOnline}
+        onConfirm={save}
+      />
+      <UnsavedSettingsDialog prompt={prompt} dirtyCount={dirtyNames.length} />
     </FormProvider>
   );
 }

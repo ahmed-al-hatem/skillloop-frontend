@@ -123,3 +123,47 @@ export function controlForServerField(fields: SettingField[], serverField: strin
     controls.find((c) => c.field.key === serverField)
   );
 }
+
+/** A value as the review dialog shows it: a number (LTR, with its unit) or a word. */
+export type SettingDisplayValue = { number: string; unit?: string } | { word: string };
+
+/** One changed control in the review dialog. Multipliers list each changed part. */
+export type SettingChange = {
+  name: string;
+  label: string;
+  before: SettingDisplayValue;
+  after: SettingDisplayValue;
+};
+
+function displayValue(field: SettingField, value: string | boolean | undefined) {
+  if (field.input === 'switch') return { word: value ? 'مفعّل' : 'متوقف' };
+  if (field.input === 'select') {
+    const option = field.options?.find((o) => String(o.value) === value);
+    return option ? { word: option.label } : { number: String(value ?? '') };
+  }
+  const text = String(value ?? '').trim();
+  // Symbols sit next to the number ("30%", "1.2×"); words follow it ("48 ساعة").
+  if (field.unit === '%' || field.unit === '×') return { number: `${text}${field.unit}` };
+  return { number: text, unit: field.unit };
+}
+
+/** What changed between the loaded values and the current ones, for the controls in `dirtyNames`. */
+export function settingChanges(
+  fields: SettingField[],
+  before: SettingsFormValues,
+  after: SettingsFormValues,
+  dirtyNames: ReadonlySet<string>,
+): SettingChange[] {
+  return fields.flatMap(controlsOf).flatMap((control) => {
+    if (!dirtyNames.has(control.name)) return [];
+    const { field } = control;
+    return [
+      {
+        name: control.name,
+        label: control.part ? `${field.label} · ${control.label}` : field.label,
+        before: displayValue(field, before[control.name]),
+        after: displayValue(field, after[control.name]),
+      },
+    ];
+  });
+}
