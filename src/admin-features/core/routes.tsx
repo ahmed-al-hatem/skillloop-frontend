@@ -1,10 +1,12 @@
 import type { RouteObject } from 'react-router';
 import { bookingsRoutes } from '@/admin-features/bookings';
+import { categoriesRoutes } from '@/admin-features/categories';
 import { categorySuggestionsRoutes } from '@/admin-features/category-suggestions';
 import { disputesRoutes } from '@/admin-features/disputes';
 import { membersRoutes } from '@/admin-features/members';
 import { overviewRoutes } from '@/admin-features/overview';
 import { servicesRoutes } from '@/admin-features/services';
+import { settingsRoutes } from '@/admin-features/settings';
 import { ROUTES } from '@/shared/constants/routes';
 
 /** Route `handle` read by the admin topbar (breadcrumb) and `document.title`. */
@@ -32,11 +34,13 @@ export const adminRoutes: RouteObject[] = [
         lazy: () => import('./components/AdminLayout').then((m) => ({ Component: m.AdminLayout })),
         children: [
           ...bookingsRoutes,
+          ...categoriesRoutes,
           ...categorySuggestionsRoutes,
           ...disputesRoutes,
           ...membersRoutes,
           ...overviewRoutes,
           ...servicesRoutes,
+          ...settingsRoutes,
           {
             path: '*',
             handle: { crumb: 'الصفحة غير موجودة' } satisfies AdminRouteHandle,
