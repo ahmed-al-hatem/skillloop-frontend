@@ -42,9 +42,9 @@ const name = (label: string) =>
     .min(NAME_MIN, `${label} حرفان على الأقل`)
     .max(NAME_MAX, `${label} ${NAME_MAX} حرفاً كحد أقصى`);
 
-const points = z.number().int('أدخل رقماً صحيحاً').min(1, 'أكبر من صفر');
+const points = z.number({ error: 'أدخل عدد النقاط' }).int('أدخل رقماً صحيحاً').min(1, 'أكبر من صفر');
 
-const categoryFields = {
+export const categoryFields = {
   nameAr: name('الاسم بالعربية'),
   nameEn: name('الاسم بالإنجليزية'),
   icon: z.string().nullable().optional(),
@@ -56,7 +56,7 @@ const categoryFields = {
   sortOrder: z.number().int().optional(),
 };
 
-const maxNotBelowMin = {
+export const maxNotBelowMin = {
   message: 'الحد الأعلى يجب أن يكون أكبر من أو يساوي الحد الأدنى',
   path: ['maxPoints'],
 };
