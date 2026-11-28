@@ -81,3 +81,9 @@ export const ApproveSuggestionRequestSchema = z
     path: ['maxPoints'],
   });
 export type ApproveSuggestionRequest = z.infer<typeof ApproveSuggestionRequestSchema>;
+
+/** `MergeSuggestionRequest`: body of `POST …/{id}/merge`. */
+export const MergeSuggestionRequestSchema = z.object({
+  categoryId: z.uuid('اختر تصنيفاً'),
+});
+export type MergeSuggestionRequest = z.infer<typeof MergeSuggestionRequestSchema>;

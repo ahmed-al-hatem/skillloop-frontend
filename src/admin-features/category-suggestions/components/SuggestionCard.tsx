@@ -9,6 +9,9 @@ import { suggestionKeys } from '../api/suggestions.keys';
 import { useRejectSuggestion } from '../api/suggestions.queries';
 import type { CategorySuggestion } from '../schemas/suggestion.schema';
 import { ApproveSuggestionForm } from './ApproveSuggestionForm';
+import { MergeSuggestionForm } from './MergeSuggestionForm';
+
+type Panel = 'approve' | 'merge' | null;
 
 export type SuggestionCardProps = {
   suggestion: CategorySuggestion;
@@ -17,11 +20,12 @@ export type SuggestionCardProps = {
 };
 
 /**
- * One pending suggestion. Approve opens the form below (medium friction, confirmed);
+ * One pending suggestion. Approve and merge open a panel below (medium friction, confirmed);
  * reject is low friction and acts at once. The contract has no undo, so the toast has none.
  */
 export function SuggestionCard({ suggestion, disabled }: SuggestionCardProps) {
-  const [approving, setApproving] = useState(false);
+  const [panel, setPanel] = useState<Panel>(null);
+  const toggle = (next: Exclude<Panel, null>) => setPanel((p) => (p === next ? null : next));
   const reject = useRejectSuggestion();
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -65,15 +69,23 @@ export function SuggestionCard({ suggestion, disabled }: SuggestionCardProps) {
           </p>
         </div>
         <div className="flex gap-2 max-sm:w-full">
-          <Button
-            variant={approving ? 'primary' : 'outline'}
-            aria-pressed={approving}
-            aria-expanded={approving}
-            onClick={() => setApproving((v) => !v)}
-            className="max-sm:flex-1"
-          >
-            قبول
-          </Button>
+          {(
+            [
+              ['approve', 'قبول'],
+              ['merge', 'دمج'],
+            ] as const
+          ).map(([key, label]) => (
+            <Button
+              key={key}
+              variant={panel === key ? 'primary' : 'outline'}
+              aria-pressed={panel === key}
+              aria-expanded={panel === key}
+              onClick={() => toggle(key)}
+              className="max-sm:flex-1"
+            >
+              {label}
+            </Button>
+          ))}
           <Button
             variant="outline"
             disabled={disabled}
@@ -86,7 +98,8 @@ export function SuggestionCard({ suggestion, disabled }: SuggestionCardProps) {
           </Button>
         </div>
       </div>
-      {approving && <ApproveSuggestionForm suggestion={suggestion} disabled={disabled} />}
+      {panel === 'approve' && <ApproveSuggestionForm suggestion={suggestion} disabled={disabled} />}
+      {panel === 'merge' && <MergeSuggestionForm suggestion={suggestion} disabled={disabled} />}
     </article>
   );
 }

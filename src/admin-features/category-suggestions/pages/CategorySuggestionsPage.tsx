@@ -77,8 +77,8 @@ export function CategorySuggestionsPage() {
       <header>
         <h1 className="text-[22px] font-bold">اقتراحات التصنيفات</h1>
         <p className="mt-1 text-[13px] text-muted-foreground">
-          اقتراحات الأعضاء عند اختيار «أخرى»، مرتبة حسب عدد الطلبات. القبول يحتاج تأكيداً، والرفض
-          فوري.
+          اقتراحات الأعضاء عند اختيار «أخرى»، مرتبة حسب عدد الطلبات. القبول والدمج يحتاجان تأكيداً،
+          والرفض فوري.
         </p>
       </header>
       {content}
