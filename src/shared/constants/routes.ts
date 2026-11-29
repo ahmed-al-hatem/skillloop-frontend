@@ -9,9 +9,17 @@ const ADMIN = '/admin';
  */
 export const ROUTES = {
   home: '/',
-  /** No login screen yet (no design); the guard already sends signed-out users here. */
   login: '/login',
   register: '/register',
+  forgotPassword: '/forgot-password',
+  /** `?token=` from the email link. Must match the link the backend sends. */
+  resetPassword: '/reset-password',
+  /** `?token=` from the email link. Must match the link the backend sends. */
+  verifyEmail: '/verify-email',
+  /** "Check your email" after sign-up, with resend. */
+  checkEmail: '/check-email',
+  /** Google members without a phone (`needsPhone`). */
+  addPhone: '/add-phone',
   /** Home page sections, for links like `{ pathname: ROUTES.home, hash: ROUTES.homeSections.faq }`. */
   homeSections: { howItWorks: 'how-it-works', faq: 'faq' },
   /** Browse skills (`GET /services`). Filters go in the query string: `?q=…&categoryId=…`. */

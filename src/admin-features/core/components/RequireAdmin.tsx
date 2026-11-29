@@ -3,9 +3,9 @@ import { useCurrentUser } from '@/features/auth';
 import { ApiRequestError } from '@/shared/api/client';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { ROUTES } from '@/shared/constants/routes';
+import { withNext } from '@/shared/lib/next';
 import { tokenStorage } from '@/shared/lib/token-storage';
 import { useAdminAuthEvent } from '../hooks/useAdminAuthEvent';
-import { withNext } from '../next';
 import { ForbiddenPage } from '../pages/ForbiddenPage';
 import { AdminGuardSkeleton } from './AdminGuardSkeleton';
 

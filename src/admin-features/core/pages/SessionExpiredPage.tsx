@@ -9,8 +9,9 @@ import logoOnLightUrl from '@/shared/assets/brand/logo-on-light.svg';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { Label } from '@/shared/components/ui/Label';
+import { ROUTES } from '@/shared/constants/routes';
+import { safeNext } from '@/shared/lib/next';
 import { resetAdminAuthEvent } from '../hooks/useAdminAuthEvent';
-import { safeNext } from '../next';
 
 /**
  * `/admin/session-expired?next=…`: the refresh failed, sign in again and go back to `next`.
@@ -33,7 +34,7 @@ export function SessionExpiredPage() {
     login.mutate(values, {
       onSuccess: () => {
         resetAdminAuthEvent();
-        void navigate(safeNext(params.get('next')), { replace: true });
+        void navigate(safeNext(params.get('next'), ROUTES.admin.root), { replace: true });
       },
       onError: (error) => {
         if (!(error instanceof ApiRequestError)) return;
