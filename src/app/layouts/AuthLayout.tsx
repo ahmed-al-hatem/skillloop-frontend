@@ -5,8 +5,10 @@ import logoOnLightUrl from '@/shared/assets/brand/logo-on-light.svg';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 
 /**
- * Login, register, password and email screens. `lg+`: form column (start) + brand panel (end).
- * Below `lg`: one column with the logo on top.
+ * Login, register, password and email screens. `lg+`: Figma photo panel at the start (right)
+ * and the form at the end; a route picks the photo with `handle: { authHero }`. The form stays
+ * first in the DOM. Below `lg`: one column with the
+ * logo on top and no photo.
  */
 export function AuthLayout() {
   return (
@@ -22,7 +24,7 @@ export function AuthLayout() {
           </ErrorBoundary>
         </main>
       </div>
-      <AuthBrandPanel className="sticky top-0 hidden h-dvh lg:flex" />
+      <AuthBrandPanel className="sticky top-0 hidden h-dvh lg:order-first lg:block" />
     </div>
   );
 }
