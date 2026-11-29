@@ -1,9 +1,9 @@
 import type { Category } from '@/features/categories';
 import type { UserSummary } from '@/shared/schemas/user-summary.schema';
 import type { ServiceCard } from '../schemas/service.schema';
-import adnanPhoto from './assets/provider-adnan.png';
-import linazPhoto from './assets/provider-linaz.png';
-import mohammadPhoto from './assets/provider-mohammad.png';
+import adnanPhoto from './assets/provider-adnan.webp';
+import linazPhoto from './assets/provider-linaz.webp';
+import mohammadPhoto from './assets/provider-mohammad.webp';
 
 /** The API sends absolute photo URLs; Vite gives a path, so make it absolute. */
 const absolute = (path: string) => new URL(path, window.location.origin).href;

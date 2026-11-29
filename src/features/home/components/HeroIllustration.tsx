@@ -4,7 +4,7 @@ import blobsUrl from '../assets/hero-blobs.svg';
 import spark1Url from '../assets/hero-spark-1.svg';
 import spark2Url from '../assets/hero-spark-2.svg';
 import spark3Url from '../assets/hero-spark-3.svg';
-import studentsUrl from '../assets/hero-students.png';
+import studentsUrl from '../assets/hero-students.webp';
 
 /*
  * The Figma hero artwork (a 696 × 585 box). Every layer is placed in % of that box, so the
