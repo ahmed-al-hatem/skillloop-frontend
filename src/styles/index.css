@@ -71,6 +71,10 @@
   --danger-muted: #3e2123;
   --danger-foreground: #16151b;
 
+  /* Public site (home page design): tinted section bands and star ratings. */
+  --band: #23202e;
+  --rating: #fbbf24;
+
   /* Motion (admin design). All of it is turned off under prefers-reduced-motion. */
   --duration-micro: 150ms;
   --duration-modal: 260ms;
@@ -111,6 +115,9 @@
   --danger: #b3261e;
   --danger-muted: #fdecec;
   --danger-foreground: var(--brand-white);
+
+  --band: #e8eaff;
+  --rating: #ffcc00;
 }
 
 @theme inline {
@@ -151,11 +158,22 @@
   --color-danger: var(--danger);
   --color-danger-muted: var(--danger-muted);
   --color-danger-foreground: var(--danger-foreground);
+  --color-band: var(--band);
+  --color-rating: var(--rating);
 
   /* Raw brand colors — for marketing/illustration only; prefer the semantic tokens above. */
   --color-brand-purple: var(--brand-purple);
   --color-brand-lime: var(--brand-lime);
   --color-brand-charcoal: var(--brand-charcoal);
+
+  /*
+   * Public site shadows (home page design): shadow-header, shadow-footer, shadow-lift.
+   * Plain values, not built from --foreground: that variable resolves at :root (dark theme = white),
+   * so a shadow made from it would be invisible on the light public pages.
+   */
+  --shadow-header: 0 8px 10px rgb(0 0 0 / 0.18);
+  --shadow-footer: 8px 9px 66px -3px rgb(0 0 0 / 0.17);
+  --shadow-lift: 0 4px 2px rgb(0 0 0 / 0.25);
 
   /* 6 (badge) · 8 · 10 (button, input) · 14 (card, dialog) */
   --radius-sm: calc(var(--radius) - 4px);
@@ -206,6 +224,10 @@
 }
 
 @layer base {
+  /* Always reserve the scrollbar's space, so the layout doesn't jump 15px between long and short pages. */
+  html {
+    scrollbar-gutter: stable;
+  }
   * {
     @apply border-border outline-ring/50;
   }

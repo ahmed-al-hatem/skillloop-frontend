@@ -1,5 +1,4 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import type { ReactNode } from 'react';
 import { adminAuthHandlers } from '@/admin-features/core';
 import { registerAuthInterceptors } from '@/features/auth';
@@ -22,8 +21,9 @@ registerAuthInterceptors(queryClient, adminAuthHandlers);
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
+      {/* No <ReactQueryDevtools /> here: its floating button showed on every page.
+          The package stays installed; render it again locally when you need to debug queries. */}
       <ToastProvider>{children}</ToastProvider>
-      {import.meta.env.DEV && <ReactQueryDevtools buttonPosition="bottom-left" />}
     </QueryClientProvider>
   );
 }
