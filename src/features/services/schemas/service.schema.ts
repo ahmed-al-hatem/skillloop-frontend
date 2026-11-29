@@ -1,0 +1,54 @@
+import { z } from 'zod';
+import { CategorySchema } from '@/features/categories';
+import type { PageParams } from '@/shared/api/types';
+import { UserSummarySchema } from '@/shared/schemas/user-summary.schema';
+
+/* Schemas copied from openapi.yaml (components/schemas). */
+
+export const ServiceTypeSchema = z.enum(['SESSION', 'DELIVERABLE']);
+export type ServiceType = z.infer<typeof ServiceTypeSchema>;
+
+export const SessionLevelSchema = z.enum(['BEGINNER', 'INTERMEDIATE', 'EXPERT']);
+export type SessionLevel = z.infer<typeof SessionLevelSchema>;
+
+export const ComplexitySchema = z.enum(['SIMPLE', 'MEDIUM', 'COMPLEX']);
+export type Complexity = z.infer<typeof ComplexitySchema>;
+
+export const SessionModeSchema = z.enum(['ONLINE', 'IN_PERSON', 'BOTH']);
+export type SessionMode = z.infer<typeof SessionModeSchema>;
+
+/** `ServiceCard`: short service info for lists. Session fields are null for deliverables and vice versa. */
+export const ServiceCardSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  type: ServiceTypeSchema,
+  category: CategorySchema,
+  customCategoryName: z.string().nullable(),
+  durationMinutes: z.number().int().nullable(),
+  level: SessionLevelSchema.nullable(),
+  mode: SessionModeSchema.nullable(),
+  deliveryDays: z.number().int().nullable(),
+  complexity: ComplexitySchema.nullable(),
+  pricePoints: z.number().int(),
+  ratingAvg: z.number(),
+  ratingCount: z.number().int(),
+  completedCount: z.number().int(),
+  provider: UserSummarySchema,
+});
+export type ServiceCard = z.infer<typeof ServiceCardSchema>;
+
+export const ServiceSortSchema = z.enum(['rating', 'newest', 'price_asc', 'price_desc']);
+export type ServiceSort = z.infer<typeof ServiceSortSchema>;
+
+/** Query parameters of `GET /services` (all optional). */
+export type SearchServicesParams = PageParams & {
+  q?: string;
+  categoryId?: string;
+  type?: ServiceType;
+  level?: SessionLevel;
+  complexity?: Complexity;
+  mode?: SessionMode;
+  minPrice?: number;
+  maxPrice?: number;
+  sort?: ServiceSort;
+};

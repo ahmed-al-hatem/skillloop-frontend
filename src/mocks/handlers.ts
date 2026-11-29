@@ -5,6 +5,10 @@ import { membersAdminHandlers } from '@/admin-features/members/mocks/members.han
 import { overviewAdminHandlers } from '@/admin-features/overview/mocks/overview.handlers';
 import { servicesAdminHandlers } from '@/admin-features/services/mocks/services.handlers';
 import { authHandlers } from '@/features/auth/mocks/auth.handlers';
+import { categoriesHandlers } from '@/features/categories/mocks/categories.handlers';
+import { reviewsHandlers } from '@/features/reviews/mocks/reviews.handlers';
+import { servicesHandlers } from '@/features/services/mocks/services.handlers';
+import { walletHandlers } from '@/features/wallet/mocks/wallet.handlers';
 
 /**
  * Each feature adds ONE import and ONE spread line below, kept alphabetical.
@@ -14,8 +18,12 @@ import { authHandlers } from '@/features/auth/mocks/auth.handlers';
 export const handlers: RequestHandler[] = [
   ...authHandlers,
   ...bookingsAdminHandlers,
+  ...categoriesHandlers,
   ...disputesAdminHandlers,
   ...membersAdminHandlers,
   ...overviewAdminHandlers,
+  ...reviewsHandlers,
   ...servicesAdminHandlers,
+  ...servicesHandlers,
+  ...walletHandlers,
 ];
