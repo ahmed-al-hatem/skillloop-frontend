@@ -65,7 +65,9 @@ export function registerAuthInterceptors(
   { onSessionExpired, onForbidden }: AuthInterceptorOptions = {},
 ) {
   setUnauthorizedHandler((error, request) => {
-    if (isAuthEndpoint(request.url)) return;
+    // Reject as is: returning nothing would make the client clear the tokens, and a signed-in
+    // member who opens a used verify link must stay signed in.
+    if (isAuthEndpoint(request.url)) return Promise.reject(error);
 
     const expire = () => {
       tokenStorage.clear();

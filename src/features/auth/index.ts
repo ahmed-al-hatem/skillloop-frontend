@@ -48,4 +48,8 @@ export { useProtectedActionError } from './hooks/useProtectedActionError';
 export { useRequireAuth } from './hooks/useRequireAuth';
 export { RedirectIfAuthed } from './components/RedirectIfAuthed';
 export { RequireAuth } from './components/RequireAuth';
+export {
+  WelcomePointsDialog,
+  type WelcomePointsDialogProps,
+} from './components/WelcomePointsDialog';
 export { authRoutes } from './routes';

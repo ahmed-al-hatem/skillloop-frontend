@@ -8,6 +8,7 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { VerifyEmailPage } from './pages/VerifyEmailPage';
 
 /**
  * Rendered inside `AuthLayout`. Pages are added when the screens are built (plan §5).
@@ -32,6 +33,8 @@ export const authRoutes: RouteObject[] = [
   // A signed-in member can reset too: the reset logs out every device, this one included.
   { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
   { path: ROUTES.resetPassword, element: <ResetPasswordPage /> },
+  // The email link opens signed out, signed in, or signed in to another account.
+  { path: ROUTES.verifyEmail, element: <VerifyEmailPage /> },
   // Member-only: the email and the resend limit belong to the logged-in account.
   {
     element: <RequireAuth />,
