@@ -1,0 +1,26 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="64" height="60.5255" viewBox="0 0 64 60.5255" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Frame 17" clip-path="url(#clip0_0_14)">
+<path id="Ellipse 5" opacity="0.66" d="M38.7749 23.8364C38.7749 36.5392 38.932 46.8369 26.2292 46.8369C13.5264 46.8369 3.22869 36.5392 3.22869 23.8364C3.22869 11.1335 13.5264 0.835856 26.2292 0.835856C38.932 0.835856 38.7749 11.1335 38.7749 23.8364Z" fill="#7A5CFF" fill-opacity="0.36"/>
+<path id="Ellipse 6" opacity="0.66" d="M64.284 24.2551C64.284 38.5746 52.6757 50.1829 38.3561 50.1829C24.0366 50.1829 12.4283 38.5746 12.4283 24.2551C12.4283 9.93553 21.5274 9.2002 35.847 9.2002C50.1665 9.2002 64.284 9.93553 64.284 24.2551Z" fill="#A8FF32" fill-opacity="0.66"/>
+<g id="Group 41">
+<circle id="Ellipse 31" cx="31.4761" cy="17.6358" r="10.8933" fill="#8038FF" stroke-width="0.698498" stroke="black"/>
+<g id="Rectangle 20">
+<use xlink:href="#stroke0_0_14" fill="#8038FF"/>
+<mask id="stroke1_0_14" fill="white">
+<use xlink:href="#stroke0_0_14"/>
+</mask>
+<path d="M18.7394 49.38H44.2128C48.1358 49.38 51.316 46.1998 51.316 42.2768V42.2768C51.316 35.6078 45.9097 30.2015 39.2406 30.2015H23.7116C17.0426 30.2015 11.6363 35.6078 11.6363 42.2768V42.2768C11.6363 46.1998 14.8165 49.38 18.7394 49.38Z" stroke-width="1.397" stroke="black" mask="url(#stroke1_0_14)"/>
+</g>
+<g id="shield">
+<path id="Vector" d="M31.5431 50.4563C31.5431 50.4563 39.6922 46.3818 39.6922 40.2699V33.1394L31.5431 30.0835L23.394 33.1394V40.2699C23.394 46.3818 31.5431 50.4563 31.5431 50.4563Z" fill="#A8FF32" stroke-width="0.698498" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Vector_2" d="M36.0834 37.1268L29.8406 43.3696L27.003 40.532" stroke-width="1.13506" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_14">
+<rect width="64" height="60.5255" fill="white"/>
+</clipPath>
+<path id="stroke0_0_14" d="M11.6363 42.2768C11.6363 35.6078 17.0426 30.2015 23.7116 30.2015H39.2406C45.9097 30.2015 51.316 35.6078 51.316 42.2768V42.2768C51.316 46.1998 48.1358 49.38 44.2128 49.38H18.7394C14.8165 49.38 11.6363 46.1998 11.6363 42.2768V42.2768Z"/>
+</defs>
+</svg>

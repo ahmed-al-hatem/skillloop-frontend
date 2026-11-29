@@ -20,6 +20,19 @@ export const ROUTES = {
   checkEmail: '/check-email',
   /** Google members without a phone (`needsPhone`). */
   addPhone: '/add-phone',
+  /** Home page sections, for links like `{ pathname: ROUTES.home, hash: ROUTES.homeSections.faq }`. */
+  homeSections: { howItWorks: 'how-it-works', faq: 'faq' },
+  /** Browse skills (`GET /services`). Filters go in the query string: `?q=…&categoryId=…`. */
+  skills: '/skills',
+  user: (id: Id) => `/users/${id}`,
+  profile: '/me',
+  newService: '/me/services/new',
+  wallet: '/wallet',
+  notifications: '/notifications',
+  help: '/help',
+  privacy: '/privacy',
+  terms: '/terms',
+  cancellationPolicy: '/cancellation-policy',
   admin: {
     root: ADMIN,
     sessionExpired: `${ADMIN}/session-expired`,
