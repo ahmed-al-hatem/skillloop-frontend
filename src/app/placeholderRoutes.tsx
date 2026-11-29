@@ -12,7 +12,6 @@ import { PlaceholderPage } from './pages/PlaceholderPage';
 const planned: { path: string; title: string }[] = [
   // Owned by the auth feature: remove these two when the login / register screens land.
   { path: ROUTES.login, title: 'تسجيل الدخول' },
-  { path: ROUTES.register, title: 'إنشاء حساب' },
 
   { path: ROUTES.skills, title: 'استكشف المهارات' },
   { path: ROUTES.user(':id'), title: 'الملف الشخصي للعضو' },
