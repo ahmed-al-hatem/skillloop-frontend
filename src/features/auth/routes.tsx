@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 import { ROUTES } from '@/shared/constants/routes';
 import type { AuthRouteHandle } from './components/AuthBrandPanel';
 import { RedirectIfAuthed } from './components/RedirectIfAuthed';
+import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 
 /**
@@ -13,6 +14,7 @@ export const authRoutes: RouteObject[] = [
   {
     element: <RedirectIfAuthed />,
     children: [
+      { path: ROUTES.login, element: <LoginPage /> },
       {
         path: ROUTES.register,
         element: <RegisterPage />,
