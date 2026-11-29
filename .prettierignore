@@ -3,3 +3,6 @@ coverage
 node_modules
 package-lock.json
 public/mockServiceWorker.js
+
+# Backend team reference docs — kept verbatim
+docs/back-docs/

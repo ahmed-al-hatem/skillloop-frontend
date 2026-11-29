@@ -32,3 +32,6 @@ Thumbs.db
 
 # Local backend docs (SRS, ERD, openapi.yaml) — see docs/05-api-contract.md
 local-docs/
+
+# Design from figma
+_design/
