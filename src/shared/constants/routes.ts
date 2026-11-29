@@ -9,8 +9,17 @@ const ADMIN = '/admin';
  */
 export const ROUTES = {
   home: '/',
-  /** No login screen yet (no design); the guard already sends signed-out users here. */
   login: '/login',
+  register: '/register',
+  forgotPassword: '/forgot-password',
+  /** `?token=` from the email link. Must match the link the backend sends. */
+  resetPassword: '/reset-password',
+  /** `?token=` from the email link. Must match the link the backend sends. */
+  verifyEmail: '/verify-email',
+  /** "Check your email" after sign-up, with resend. */
+  checkEmail: '/check-email',
+  /** Google members without a phone (`needsPhone`). */
+  addPhone: '/add-phone',
   admin: {
     root: ADMIN,
     sessionExpired: `${ADMIN}/session-expired`,

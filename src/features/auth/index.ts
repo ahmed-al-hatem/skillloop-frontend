@@ -9,4 +9,7 @@ export {
   type Me,
   type Role,
 } from './schemas/auth.schema';
+export { AuthBrandPanel, type AuthBrandPanelProps } from './components/AuthBrandPanel';
+export { RedirectIfAuthed } from './components/RedirectIfAuthed';
+export { RequireAuth } from './components/RequireAuth';
 export { authRoutes } from './routes';
