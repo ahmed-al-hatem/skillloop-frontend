@@ -7,7 +7,8 @@
     <!-- Apply the saved theme before first paint (no flash). Key: THEME_STORAGE_KEY in src/shared/hooks/useTheme.ts. -->
     <script>
       try {
-        if (localStorage.getItem('sl-theme') === 'light') {
+        // Light unless the visitor chose dark (one preference for the whole site).
+        if (localStorage.getItem('sl-theme') !== 'dark') {
           document.documentElement.setAttribute('data-theme', 'light');
         }
       } catch (e) {}

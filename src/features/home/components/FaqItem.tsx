@@ -33,7 +33,8 @@ export function FaqItem({ faq, isOpen, onToggle }: FaqItemProps) {
             alt=""
             aria-hidden="true"
             className={cn(
-              'size-5 shrink-0 transition-transform duration-modal',
+              // The icon is drawn near-black: flip it to white in dark mode.
+              'size-5 shrink-0 invert transition-transform duration-modal light:invert-0',
               isOpen && 'rotate-180',
             )}
           />

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, NavLink, type To } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
-import logoUrl from '@/shared/assets/brand/logo-on-light.svg';
+import logoOnDarkUrl from '@/shared/assets/brand/logo-on-dark.svg';
+import logoOnLightUrl from '@/shared/assets/brand/logo-on-light.svg';
+import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/lib/cn';
 import bellUrl from '../assets/bell.svg';
@@ -111,14 +113,26 @@ export function SiteHeader() {
           are (login buttons vs. points balance, loading vs. loaded). */}
       <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:grid lg:h-[90px] lg:grid-cols-[1fr_auto_1fr] lg:px-10 xl:px-[121px]">
         <Link to={ROUTES.home} onClick={close} className="shrink-0 justify-self-start rounded-md">
-          <img src={logoUrl} alt="SkillLoop — الرئيسية" className="h-12 w-auto lg:h-[66px]" />
+          <img
+            src={logoOnDarkUrl}
+            alt="SkillLoop — الرئيسية"
+            className="h-12 w-auto lg:h-[66px] light:hidden"
+          />
+          <img
+            src={logoOnLightUrl}
+            alt="SkillLoop — الرئيسية"
+            className="hidden h-12 w-auto lg:h-[66px] light:block"
+          />
         </Link>
 
         <nav aria-label="القائمة الرئيسية" className="hidden items-center lg:flex">
           {navLinks}
         </nav>
 
-        <div className="hidden items-center gap-4 justify-self-end lg:flex">{actions}</div>
+        <div className="hidden items-center gap-4 justify-self-end lg:flex">
+          <ThemeToggle />
+          {actions}
+        </div>
 
         <button
           type="button"
@@ -147,7 +161,10 @@ export function SiteHeader() {
           <nav aria-label="القائمة الرئيسية" className="flex flex-col">
             {navLinks}
           </nav>
-          <div className="mt-4 flex flex-wrap items-center gap-4">{actions}</div>
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            <ThemeToggle />
+            {actions}
+          </div>
         </div>
       )}
     </header>

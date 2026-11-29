@@ -9,7 +9,7 @@ import { adminNav, adminNavGroups, type AdminNavBadge } from '../nav.config';
 import { AdminNavGroup } from './AdminNavGroup';
 import { LogoutDialog } from './LogoutDialog';
 import { LogoutIcon } from './LogoutIcon';
-import { ThemeToggle } from './ThemeToggle';
+import { ThemeToggle } from '@/shared/components/ThemeToggle';
 
 export type AdminSidebarProps = {
   /** Badge counters (open disputes, pending suggestions). Undefined = no badge. */
