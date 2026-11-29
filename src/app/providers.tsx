@@ -23,6 +23,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>{children}</ToastProvider>
+      {/* Development only (removed from production builds). Bottom-left: the sticky header owns
+          the top corners and toasts use the bottom-right (RTL start). */}
       {import.meta.env.DEV && <ReactQueryDevtools buttonPosition="bottom-left" />}
     </QueryClientProvider>
   );

@@ -1,0 +1,155 @@
+import { useState } from 'react';
+import { Link, NavLink, type To } from 'react-router';
+import { useCurrentUser } from '@/features/auth';
+import logoUrl from '@/shared/assets/brand/logo-on-light.svg';
+import { ROUTES } from '@/shared/constants/routes';
+import { cn } from '@/shared/lib/cn';
+import bellUrl from '../assets/bell.svg';
+import { HeaderPoints } from './HeaderPoints';
+
+type NavItem = {
+  label: string;
+  to: To;
+  end?: boolean;
+  /** A home-page section (`/#…`): never marked as the current page. */
+  isSection?: boolean;
+  /** Shown only to logged-in members. */
+  membersOnly?: boolean;
+};
+
+/**
+ * One list for desktop and the mobile menu. Every member is both provider and receiver,
+ * so there are no role-specific items.
+ */
+const NAV: NavItem[] = [
+  { label: 'الرئيسية', to: ROUTES.home, end: true },
+  { label: 'استكشف المهارات', to: ROUTES.skills },
+  {
+    label: 'كيف نعمل',
+    to: { pathname: ROUTES.home, hash: ROUTES.homeSections.howItWorks },
+    isSection: true,
+  },
+  { label: 'ملفي الشخصي', to: ROUTES.profile, end: true, membersOnly: true },
+];
+
+// Inactive links keep a transparent border, so the active underline never changes the height.
+const navLinkClass = 'flex h-10 items-center border-b px-3 py-2 text-lg transition-colors';
+
+/**
+ * The active link is bold, and bold text is wider. An invisible bold copy in the same grid cell
+ * reserves the bold width in every state, so switching the active link never moves its neighbors.
+ */
+function NavLabel({ children }: { children: string }) {
+  return (
+    <span className="grid text-center">
+      <span className="col-start-1 row-start-1">{children}</span>
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-bold">
+        {children}
+      </span>
+    </span>
+  );
+}
+const idleClass = 'border-transparent hover:text-primary';
+const buttonClass =
+  'inline-flex h-12 items-center justify-center rounded-xl px-4 text-lg font-bold transition-colors';
+
+/** Shared header of every public page (from the home page design). */
+export function SiteHeader() {
+  const { data: user } = useCurrentUser();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const close = () => setMenuOpen(false);
+
+  const navLinks = NAV.filter((item) => !item.membersOnly || user).map((item) =>
+    item.isSection ? (
+      <Link key={item.label} to={item.to} onClick={close} className={cn(navLinkClass, idleClass)}>
+        <NavLabel>{item.label}</NavLabel>
+      </Link>
+    ) : (
+      <NavLink
+        key={item.label}
+        to={item.to}
+        end={item.end}
+        onClick={close}
+        className={({ isActive }) =>
+          cn(navLinkClass, isActive ? 'border-secondary font-bold' : idleClass)
+        }
+      >
+        <NavLabel>{item.label}</NavLabel>
+      </NavLink>
+    ),
+  );
+
+  const actions = user ? (
+    <>
+      <HeaderPoints onNavigate={close} />
+      <Link to={ROUTES.notifications} onClick={close} aria-label="الإشعارات" className="rounded-md">
+        <img src={bellUrl} alt="" className="size-6" />
+      </Link>
+    </>
+  ) : (
+    <>
+      <Link
+        to={ROUTES.login}
+        onClick={close}
+        className={cn(buttonClass, 'border border-primary text-primary hover:bg-accent')}
+      >
+        تسجيل دخول
+      </Link>
+      <Link
+        to={ROUTES.register}
+        onClick={close}
+        className={cn(buttonClass, 'bg-primary text-primary-foreground hover:bg-primary/90')}
+      >
+        إنشاء حساب
+      </Link>
+    </>
+  );
+
+  return (
+    <header className="sticky top-0 z-40 rounded-b-[30px] bg-surface shadow-header">
+      {/* Desktop: 3 columns (1fr · auto · 1fr), so the nav stays centered whatever the side widths
+          are (login buttons vs. points balance, loading vs. loaded). */}
+      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:grid lg:h-[90px] lg:grid-cols-[1fr_auto_1fr] lg:px-10 xl:px-[121px]">
+        <Link to={ROUTES.home} onClick={close} className="shrink-0 justify-self-start rounded-md">
+          <img src={logoUrl} alt="SkillLoop — الرئيسية" className="h-12 w-auto lg:h-[66px]" />
+        </Link>
+
+        <nav aria-label="القائمة الرئيسية" className="hidden items-center lg:flex">
+          {navLinks}
+        </nav>
+
+        <div className="hidden items-center gap-4 justify-self-end lg:flex">{actions}</div>
+
+        <button
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="site-menu"
+          aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+          onClick={() => setMenuOpen((open) => !open)}
+          className="inline-flex size-11 items-center justify-center rounded-xl text-foreground hover:bg-accent lg:hidden"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            className="size-6"
+          >
+            {menuOpen ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+        </button>
+      </div>
+
+      {menuOpen && (
+        <div id="site-menu" className="border-t px-4 pt-2 pb-5 sm:px-6 lg:hidden">
+          <nav aria-label="القائمة الرئيسية" className="flex flex-col">
+            {navLinks}
+          </nav>
+          <div className="mt-4 flex flex-wrap items-center gap-4">{actions}</div>
+        </div>
+      )}
+    </header>
+  );
+}
