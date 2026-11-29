@@ -32,6 +32,7 @@ export {
   type ResetPasswordRequest,
   type Role,
 } from './schemas/auth.schema';
+export { AccountStatusBanner } from './components/AccountStatusBanner';
 export {
   AuthBrandPanel,
   type AuthBrandPanelProps,
