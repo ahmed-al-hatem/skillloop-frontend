@@ -113,7 +113,6 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   ALREADY_EXISTS: 'بريدك موثّق مسبقاً.',
   EMAIL_NOT_VERIFIED: 'وثّق بريدك أولاً لتتمكن من هذا الإجراء.',
   PHONE_REQUIRED: 'أضف رقم هاتفك أولاً لتتمكن من هذا الإجراء.',
-  NETWORK_ERROR: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.',
 };
 
 /**
