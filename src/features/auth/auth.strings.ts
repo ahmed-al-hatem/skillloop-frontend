@@ -105,6 +105,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   // Never say which of the two is wrong (AUTH-R3).
   INVALID_CREDENTIALS: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
   ACCOUNT_SUSPENDED: 'حسابك موقوف. تواصل معنا إذا كنت تعتقد أن هذا خطأ.',
+  NETWORK_ERROR: 'تعذّر الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى.',
   RATE_LIMITED: 'محاولات كثيرة. حاول مرة أخرى بعد قليل.',
   EMAIL_TAKEN: 'هذا البريد مسجّل مسبقاً.',
   PHONE_TAKEN: 'رقم الهاتف هذا مسجّل مسبقاً.',

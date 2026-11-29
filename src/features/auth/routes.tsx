@@ -1,7 +1,10 @@
 import type { RouteObject } from 'react-router';
 import { ROUTES } from '@/shared/constants/routes';
+import type { AuthRouteHandle } from './components/AuthBrandPanel';
 import { RedirectIfAuthed } from './components/RedirectIfAuthed';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 
 /**
@@ -12,7 +15,17 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage';
 export const authRoutes: RouteObject[] = [
   {
     element: <RedirectIfAuthed />,
-    children: [],
+    children: [
+      { path: ROUTES.login, element: <LoginPage /> },
+      {
+        path: ROUTES.register,
+        element: <RegisterPage />,
+        handle: {
+          authHero: 'tablet',
+          unverifiedRedirect: ROUTES.checkEmail,
+        } satisfies AuthRouteHandle,
+      },
+    ],
   },
   // A signed-in member can reset too: the reset logs out every device, this one included.
   { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
