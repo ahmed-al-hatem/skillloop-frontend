@@ -94,7 +94,8 @@ export const authStrings = {
   },
   banner: {
     verifyEmail: 'وثّق بريدك لتتمكن من إنشاء الخدمات والحجز.',
-    resend: 'إعادة الإرسال',
+    // Links to the check-email page, which owns the resend button and its cooldown.
+    verifyEmailAction: 'توثيق البريد',
     addPhone: 'أضف رقم هاتفك لتحصل على نقاطك الترحيبية.',
     addPhoneAction: 'إضافة',
   },
