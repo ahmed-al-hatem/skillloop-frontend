@@ -1,5 +1,7 @@
 import type { RouteObject } from 'react-router';
+import { ROUTES } from '@/shared/constants/routes';
 import { RedirectIfAuthed } from './components/RedirectIfAuthed';
+import { LoginPage } from './pages/LoginPage';
 
 /**
  * Rendered inside `AuthLayout`. Pages are added when the screens are built (plan §5).
@@ -9,6 +11,6 @@ import { RedirectIfAuthed } from './components/RedirectIfAuthed';
 export const authRoutes: RouteObject[] = [
   {
     element: <RedirectIfAuthed />,
-    children: [],
+    children: [{ path: ROUTES.login, element: <LoginPage /> }],
   },
 ];
