@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router';
+import { AccountStatusBanner } from '@/features/auth';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
@@ -16,6 +17,7 @@ export function MainLayout() {
       className="flex min-h-dvh flex-col overflow-x-clip bg-surface text-foreground"
     >
       <SiteHeader />
+      <AccountStatusBanner />
       <main className="flex-1">
         <ErrorBoundary>
           <Outlet />
