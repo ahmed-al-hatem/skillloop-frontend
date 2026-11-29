@@ -1,0 +1,34 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="76.52" height="72.3659" viewBox="0 0 76.52 72.3659" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 16" clip-path="url(#clip0_0_32)">
+<path id="Ellipse 5" opacity="0.66" d="M46.3599 28.5C46.3599 43.6878 46.5477 56 31.3599 56C16.172 56 3.85986 43.6878 3.85986 28.5C3.85986 13.3122 16.172 1 31.3599 1C46.5477 1 46.3599 13.3122 46.3599 28.5Z" fill="#7A5CFF" fill-opacity="0.36"/>
+<path id="Ellipse 6" opacity="0.66" d="M76.8599 29C76.8599 46.1208 62.9807 60 45.8599 60C28.739 60 14.8599 46.1208 14.8599 29C14.8599 11.8792 25.739 11 42.8599 11C59.9807 11 76.8599 11.8792 76.8599 29Z" fill="#A8FF32" fill-opacity="0.66"/>
+<g id="Group 15">
+<path id="Vector 24" d="M16.6657 14.8415V62.2831C16.6657 65.235 19.1256 66.3244 20.3556 66.5001H56.4639C60.0483 66.5001 60.593 63.3374 60.4173 61.756V14.8415C60.4173 11.8896 57.9574 10.6245 56.7274 10.361H21.6734C17.4563 10.361 16.5778 13.348 16.6657 14.8415Z" fill="#7A5CFF" stroke-width="1.6588" stroke="black"/>
+<circle id="Ellipse 7" cx="50.6655" cy="15.2251" r="2.06981" stroke-width="1.6588" stroke="black"/>
+<circle id="Ellipse 8" cx="42.2314" cy="15.2251" r="2.06981" stroke-width="1.6588" stroke="black"/>
+<circle id="Ellipse 9" cx="33.7973" cy="15.2251" r="2.06981" stroke-width="1.6588" stroke="black"/>
+<circle id="Ellipse 10" cx="25.8902" cy="15.2251" r="2.06981" stroke-width="1.6588" stroke="black"/>
+<circle id="Ellipse 11" cx="26.1541" cy="29.074" r="4.70545" stroke-width="1.6588" stroke="white"/>
+<circle id="Ellipse 14" cx="26.4173" cy="55.9569" r="4.70545" stroke-width="1.6588" stroke="white"/>
+<circle id="Ellipse 12" cx="26.4173" cy="42.2516" r="4.70545" stroke-width="1.6588" stroke="white"/>
+<path id="Vector 29" d="M35.1151 27.4924H54.3553" stroke-width="1.6588" stroke="white"/>
+<path id="Vector 32" d="M35.1151 30.3921H46.7119" stroke-width="1.6588" stroke="white"/>
+<path id="Vector 33" d="M35.1151 43.5703H46.7119" stroke-width="1.6588" stroke="white"/>
+<path id="Vector 34" d="M35.1151 56.7479H46.7119" stroke-width="1.6588" stroke="white"/>
+<path id="Vector 30" d="M35.1151 40.9344H54.3553" stroke-width="1.6588" stroke="white"/>
+<path id="Vector 31" d="M35.1151 54.1126H54.3553" stroke-width="1.6588" stroke="white"/>
+<path id="Vector 35" d="M24.0454 29.074L25.6268 30.3919L28.2624 27.7562" stroke-width="1.6588" stroke-linecap="round" stroke="white"/>
+<path id="Vector 36" d="M24.0454 42.2523L25.6268 43.5701L28.2624 40.9344" stroke-width="1.6588" stroke-linecap="round" stroke="white"/>
+<path id="Vector 37" d="M24.0454 55.9575L25.6268 57.2753L28.2624 54.6397" stroke-width="1.6588" stroke-linecap="round" stroke="white"/>
+<path id="Vector 25" d="M50.6654 6V12.062" stroke-width="2.39604" stroke-linecap="round" stroke="black"/>
+<path id="Vector 26" d="M42.4948 6V12.062" stroke-width="2.39604" stroke-linecap="round" stroke="black"/>
+<path id="Vector 27" d="M34.0607 6V12.062" stroke-width="2.39604" stroke-linecap="round" stroke="black"/>
+<path id="Vector 28" d="M25.6269 6V12.062" stroke-width="2.39604" stroke-linecap="round" stroke="black"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_32">
+<rect width="76.52" height="72.3659" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,9 +1,11 @@
 import { createBrowserRouter } from 'react-router';
 import { adminRoutes } from '@/admin-features/core';
 import { authRoutes } from '@/features/auth';
-import { EmptyState } from '@/shared/components/EmptyState';
+import { homeRoutes } from '@/features/home';
 import { AuthLayout } from './layouts/AuthLayout';
 import { MainLayout } from './layouts/MainLayout';
+import { PlaceholderPage } from './pages/PlaceholderPage';
+import { placeholderRoutes } from './placeholderRoutes';
 
 /**
  * Each feature adds ONE import and ONE spread line below — nothing else lives here.
@@ -18,9 +20,10 @@ export const router = createBrowserRouter([
   {
     element: <MainLayout />,
     children: [
-      // Placeholder until the home screen is built from the Figma designs.
-      { index: true, element: <EmptyState title="SkillLoop" description="قريباً" /> },
-      { path: '*', element: <EmptyState title="الصفحة غير موجودة" description="404" /> },
+      ...homeRoutes,
+      // Linked pages that aren't built yet (see placeholderRoutes.tsx).
+      ...placeholderRoutes,
+      { path: '*', element: <PlaceholderPage title="الصفحة غير موجودة" description="404" /> },
     ],
   },
 ]);
