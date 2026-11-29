@@ -1,12 +1,35 @@
 // Public API of the auth feature. Other code imports ONLY from '@/features/auth'.
 export { registerAuthInterceptors, type AuthInterceptorOptions } from './api/auth.interceptors';
-export { meQueryKey, useCurrentUser, useLogin, useLogout } from './api/auth.queries';
 export {
+  meQueryKey,
+  useAddPhone,
+  useCurrentUser,
+  useForgotPassword,
+  useGoogleLogin,
+  useLogin,
+  useLogout,
+  useRegister,
+  useResendVerification,
+  useResetPassword,
+  useVerifyEmail,
+} from './api/auth.queries';
+export {
+  AddPhoneRequestSchema,
+  ForgotPasswordRequestSchema,
   LoginRequestSchema,
   MeSchema,
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  PHONE_PATTERN,
+  RegisterRequestSchema,
+  ResetPasswordRequestSchema,
   RoleSchema,
+  type AddPhoneRequest,
+  type ForgotPasswordRequest,
   type LoginRequest,
   type Me,
+  type RegisterRequest,
+  type ResetPasswordRequest,
   type Role,
 } from './schemas/auth.schema';
 export {

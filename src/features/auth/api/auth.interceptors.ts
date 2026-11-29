@@ -23,8 +23,21 @@ export type AuthInterceptorOptions = {
   onForbidden?: (error: ApiRequestError) => void;
 };
 
-/** Login/refresh/logout answer 401 for their own reasons: never refresh for them. */
-const isAuthEndpoint = (url = '') => url.startsWith('/auth/');
+/**
+ * Guest auth endpoints answer 401 for their own reasons (`INVALID_CREDENTIALS`, `INVALID_TOKEN`):
+ * never refresh for them. `/auth/logout` and `/auth/resend-verification` need a member token,
+ * so they are NOT listed and still refresh like any other request.
+ */
+const GUEST_AUTH_ENDPOINTS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/google',
+  '/auth/refresh',
+  '/auth/verify-email',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+];
+const isAuthEndpoint = (url = '') => GUEST_AUTH_ENDPOINTS.includes(url.split('?')[0]);
 
 /** One refresh at a time: requests that fail together all wait for the same promise. */
 let refreshing: Promise<string> | null = null;
@@ -57,7 +70,8 @@ export function registerAuthInterceptors(
     const expire = () => {
       tokenStorage.clear();
       queryClient.removeQueries({ queryKey: meQueryKey });
-      onSessionExpired?.(error);
+      // Logging out of a dead session is not "session expired": the caller is leaving anyway.
+      if (request.url !== '/auth/logout') onSessionExpired?.(error);
     };
     if (request.authRetried || !tokenStorage.getRefresh()) {
       expire();
