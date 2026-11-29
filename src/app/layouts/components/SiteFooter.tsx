@@ -86,9 +86,7 @@ export function SiteFooter() {
                 SKILL LOOP
               </p>
               <p dir="ltr" className="pt-3 text-end leading-6 text-foreground">
-                Skill in, Skill out
-                <br />
-                Points power the loop
+                Give. Gain. Grow
               </p>
             </div>
             <div className="flex flex-col gap-3 text-xs leading-5 text-foreground">

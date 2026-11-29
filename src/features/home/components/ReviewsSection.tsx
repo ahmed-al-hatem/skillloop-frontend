@@ -39,7 +39,7 @@ export function ReviewsSection() {
       <SectionHeading
         id="reviews-title"
         title="تقييمات من ال Loop"
-        subtitle="اكتشف آراء العملاء حول تجربتهم في استخدام مهاراتنا."
+        subtitle="اكتشف آراء العملاء حول تجربتهم لخدماتنا."
         className="pb-[18px]"
       />
       <div className="relative mx-auto mt-4 max-w-[1194px]" aria-busy={isPending}>
