@@ -3,7 +3,7 @@ import { useLogout } from '@/features/auth';
 import logoOnDarkUrl from '@/shared/assets/brand/logo-on-dark.svg';
 import logoOnLightUrl from '@/shared/assets/brand/logo-on-light.svg';
 import { ROUTES } from '@/shared/constants/routes';
-import { withNext } from '../next';
+import { withNext } from '@/shared/lib/next';
 
 export type ForbiddenPageProps = {
   /** The signed-in account, shown at the bottom. */
