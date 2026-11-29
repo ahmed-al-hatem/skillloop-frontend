@@ -14,7 +14,8 @@
  * In components use the token classes (bg-primary, text-muted-foreground, border-border...),
  * never raw hex values. Hex values live only in this file.
  *
- * Dark is the default theme. Light is turned on with `data-theme="light"` on <html>.
+ * `:root` holds the dark tokens; `data-theme="light"` on <html> switches to light. Light is the
+ * default for visitors (index.html sets it unless the saved choice is dark, see useTheme).
  * Every grey derives from --brand-charcoal (#2D2B35). Every fg/bg pair reaches 4.5:1
  * (checked for both themes: text on background/surface/surface-raised/sidebar,
  * <name> on <name>-muted, and <name>-foreground on <name>).

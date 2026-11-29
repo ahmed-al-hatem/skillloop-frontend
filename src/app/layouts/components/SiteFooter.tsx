@@ -12,6 +12,9 @@ import phoneUrl from '../assets/phone.svg';
 import { FooterAccountLinks } from './FooterAccountLinks';
 import { FooterColumn } from './FooterColumn';
 
+/** The footer icons are drawn near-black: flip them to white in dark mode. */
+const darkIconClass = 'size-[18px] invert light:invert-0';
+
 const linkClass = 'text-foreground transition-colors hover:text-primary';
 const FOOTER_CATEGORIES = 6;
 
@@ -91,13 +94,13 @@ export function SiteFooter() {
             <div className="flex flex-col gap-3 text-xs leading-5 text-foreground">
               <h2 className="text-base leading-6 font-bold">تواصل معنا</h2>
               <p className="flex items-center gap-4">
-                <img src={mailUrl} alt="" aria-hidden="true" className="size-[18px]" />
+                <img src={mailUrl} alt="" aria-hidden="true" className={darkIconClass} />
                 <span>
                   البريد الإلكتروني: <bdi dir="ltr">info@SKILL.com</bdi>
                 </span>
               </p>
               <p className="flex items-center gap-4">
-                <img src={phoneUrl} alt="" aria-hidden="true" className="size-[18px]" />
+                <img src={phoneUrl} alt="" aria-hidden="true" className={darkIconClass} />
                 <span>
                   رقم الهاتف: <bdi dir="ltr">0988888888</bdi>
                 </span>
@@ -115,7 +118,11 @@ export function SiteFooter() {
                   key={social.name}
                   className="flex size-9 items-center justify-center rounded-full bg-muted"
                 >
-                  <img src={social.url} alt={social.name} className="size-4" />
+                  <img
+                    src={social.url}
+                    alt={social.name}
+                    className="size-4 invert light:invert-0"
+                  />
                 </li>
               ))}
             </ul>

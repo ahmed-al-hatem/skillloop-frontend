@@ -20,7 +20,7 @@ function subscribe(onChange: () => void) {
   // Another tab changed the theme: follow it.
   const onStorage = (event: StorageEvent) => {
     if (event.key !== THEME_STORAGE_KEY) return;
-    applyTheme(event.newValue === 'light' ? 'light' : 'dark');
+    applyTheme(event.newValue === 'dark' ? 'dark' : 'light');
     onChange();
   };
   window.addEventListener(CHANGE_EVENT, onChange);
@@ -32,12 +32,13 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * Dark is the default; light sets `data-theme="light"` on <html> (tokens in
- * styles/index.css). The choice is saved in localStorage and shared by every
- * component that calls this hook.
+ * One theme for the whole site (public pages, auth pages, admin dashboard). Light is the default
+ * for first-time visitors: the inline script in index.html sets `data-theme="light"` on <html>
+ * unless `sl-theme` is `dark` (tokens in styles/index.css). The choice is saved in localStorage
+ * and shared by every component that calls this hook.
  */
 export function useTheme() {
-  const theme = useSyncExternalStore(subscribe, readTheme, (): Theme => 'dark');
+  const theme = useSyncExternalStore(subscribe, readTheme, (): Theme => 'light');
 
   const setTheme = useCallback((next: Theme) => {
     applyTheme(next);
