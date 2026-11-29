@@ -1,7 +1,19 @@
 import type { Me } from '../schemas/auth.schema';
 
-/** Mock accounts. Log in with these in dev (`VITE_USE_MOCKS=true`). Test values only. */
-export type MockAccount = { password: string; suspended?: boolean; user: Me };
+/**
+ * Mock accounts. Log in with these in dev (`VITE_USE_MOCKS=true`). Test values only.
+ * `password: null` = Google-only account: sign in with the Google mock token `mock-google.<email>`.
+ */
+export type MockAccount = {
+  password: string | null;
+  suspended?: boolean;
+  /** Welcome points already given (rule 3.5: once). */
+  welcomeGranted?: boolean;
+  user: Me;
+};
+
+/** Welcome points given once an account has a verified email AND a phone (setting `welcome_points`). */
+export const WELCOME_POINTS = 60;
 
 const baseUser = {
   phone: '+962791234567',
@@ -16,23 +28,28 @@ const baseUser = {
   memberSince: '2026-11-01T09:00:00Z',
 } as const;
 
-export const mockAccounts: MockAccount[] = [
+const newMemberStats = {
+  pointsAvailable: 0,
+  ratingAvg: 0,
+  ratingCount: 0,
+  completedBookingsCount: 0,
+} as const;
+
+const seedAccounts: MockAccount[] = [
   {
     password: 'Admin123',
     user: {
       ...baseUser,
+      ...newMemberStats,
       id: '0b8e4a52-3c1d-4f6a-9e7b-2d5c8a1f4e30',
       fullName: 'ليلى منصور',
       email: 'admin@skillloop.test',
       role: 'ADMIN',
-      pointsAvailable: 0,
-      ratingAvg: 0,
-      ratingCount: 0,
-      completedBookingsCount: 0,
     },
   },
   {
     password: 'Member123',
+    welcomeGranted: true,
     user: {
       ...baseUser,
       id: '3f6c2a9e-8b1d-4c7a-9e2f-1a2b3c4d5e6f',
@@ -61,4 +78,59 @@ export const mockAccounts: MockAccount[] = [
       completedBookingsCount: 3,
     },
   },
+  {
+    // Registered, email not verified yet: no welcome points.
+    password: 'Member123',
+    user: {
+      ...baseUser,
+      ...newMemberStats,
+      id: '5c2e8f1a-7d4b-4a9e-b3c6-8e1f2a3b4c5d',
+      fullName: 'نور السالم',
+      email: 'unverified@skillloop.test',
+      phone: '+962781112233',
+      role: 'USER',
+      emailVerified: false,
+    },
+  },
+  {
+    // Google sign-up without a phone: email verified by Google, no password, no points.
+    password: null,
+    user: {
+      ...baseUser,
+      ...newMemberStats,
+      id: '7e4a1b9c-2d6f-4c8e-a5b7-1c9d3e5f7a2b',
+      fullName: 'Omar Khatib',
+      email: 'google@skillloop.test',
+      phone: null,
+      role: 'USER',
+      needsPhone: true,
+      hasPassword: false,
+    },
+  },
 ];
+
+/*
+ * Accounts live in localStorage so a registration, a verification or a new password survives a
+ * page reload (MSW restarts with the page). Clear it with `localStorage.removeItem('__mock_auth')`.
+ */
+const STORAGE_KEY = '__mock_auth';
+
+function load(): MockAccount[] {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (saved) return JSON.parse(saved) as MockAccount[];
+  } catch {
+    // Corrupt or unavailable storage: start from the seed.
+  }
+  return structuredClone(seedAccounts);
+}
+
+export const mockAccounts: MockAccount[] = load();
+
+export function saveMockAccounts() {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(mockAccounts));
+  } catch {
+    // Storage full or blocked: changes last until the next reload.
+  }
+}
