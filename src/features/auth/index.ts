@@ -32,12 +32,20 @@ export {
   type ResetPasswordRequest,
   type Role,
 } from './schemas/auth.schema';
+export { AccountStatusBanner } from './components/AccountStatusBanner';
 export {
   AuthBrandPanel,
   type AuthBrandPanelProps,
   type AuthHero,
   type AuthRouteHandle,
 } from './components/AuthBrandPanel';
+export {
+  LoginRequiredDialog,
+  type LoginRequiredCopy,
+  type LoginRequiredDialogProps,
+} from './components/LoginRequiredDialog';
+export { useProtectedActionError } from './hooks/useProtectedActionError';
+export { useRequireAuth } from './hooks/useRequireAuth';
 export { RedirectIfAuthed } from './components/RedirectIfAuthed';
 export { RequireAuth } from './components/RequireAuth';
 export {

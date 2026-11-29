@@ -2,6 +2,8 @@ import type { RouteObject } from 'react-router';
 import { ROUTES } from '@/shared/constants/routes';
 import type { AuthRouteHandle } from './components/AuthBrandPanel';
 import { RedirectIfAuthed } from './components/RedirectIfAuthed';
+import { RequireAuth } from './components/RequireAuth';
+import { CheckEmailPage } from './pages/CheckEmailPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -33,4 +35,9 @@ export const authRoutes: RouteObject[] = [
   { path: ROUTES.resetPassword, element: <ResetPasswordPage /> },
   // The email link opens signed out, signed in, or signed in to another account.
   { path: ROUTES.verifyEmail, element: <VerifyEmailPage /> },
+  // Member-only: the email and the resend limit belong to the logged-in account.
+  {
+    element: <RequireAuth />,
+    children: [{ path: ROUTES.checkEmail, element: <CheckEmailPage /> }],
+  },
 ];
