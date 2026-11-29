@@ -50,9 +50,16 @@ export const authStrings = {
   verifyEmail: {
     verifying: 'جارٍ توثيق بريدك…',
     successTitle: 'تم توثيق بريدك',
+    successSignedIn: 'أصبح بإمكانك إنشاء الخدمات وحجزها.',
+    successGuest: 'سجّل دخولك لتبدأ استخدام حسابك.',
+    continue: 'المتابعة إلى الرئيسية',
+    login: 'تسجيل الدخول',
     invalidTitle: 'الرابط منتهي أو مستخدم',
     invalidSignedIn: 'اطلب رابطاً جديداً وسنرسله إلى بريدك.',
     invalidGuest: 'سجّل دخولك لنرسل لك رابطاً جديداً.',
+    requestNewLink: 'اطلب رابطاً جديداً',
+    failedTitle: 'تعذّر توثيق بريدك',
+    missingTitle: 'رابط غير صالح',
     missingToken: 'رابط التوثيق غير مكتمل. افتح الرابط من البريد مرة أخرى.',
   },
   welcome: {

@@ -40,4 +40,8 @@ export {
 } from './components/AuthBrandPanel';
 export { RedirectIfAuthed } from './components/RedirectIfAuthed';
 export { RequireAuth } from './components/RequireAuth';
+export {
+  WelcomePointsDialog,
+  type WelcomePointsDialogProps,
+} from './components/WelcomePointsDialog';
 export { authRoutes } from './routes';
