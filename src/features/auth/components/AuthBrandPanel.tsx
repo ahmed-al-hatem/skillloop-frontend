@@ -1,8 +1,8 @@
-import { useMatches } from 'react-router';
 import { cn } from '@/shared/lib/cn';
 import cafeUrl from '../assets/auth-hero-cafe.webp';
 import tabletUrl from '../assets/auth-hero-tablet.webp';
 import { authStrings } from '../auth.strings';
+import { useAuthRouteHandle } from '../hooks/useAuthRouteHandle';
 
 /** Photos of the Figma auth screens. The rounded inner edge is part of the image. */
 const HEROES = {
@@ -12,17 +12,13 @@ const HEROES = {
 
 export type AuthHero = keyof typeof HEROES;
 
-/** Route `handle` of an auth page. `authHero` picks the photo (default `cafe`, register uses `tablet`). */
-export type AuthRouteHandle = { authHero?: AuthHero };
-
-function useAuthHero(): AuthHero {
-  const matches = useMatches();
-  for (let i = matches.length - 1; i >= 0; i--) {
-    const hero = (matches[i]?.handle as AuthRouteHandle | undefined)?.authHero;
-    if (hero) return hero;
-  }
-  return 'cafe';
-}
+/**
+ * Route `handle` of an auth page.
+ * - `authHero` picks the photo (default `cafe`, register uses `tablet`).
+ * - `unverifiedRedirect`: on a guest-only page, where `RedirectIfAuthed` sends a signed-in member
+ *   whose email is not verified yet (register → check email), instead of `?next=` or home.
+ */
+export type AuthRouteHandle = { authHero?: AuthHero; unverifiedRedirect?: string };
 
 export type AuthBrandPanelProps = { className?: string };
 
@@ -31,7 +27,7 @@ export type AuthBrandPanelProps = { className?: string };
  * The photo hugs the outer screen edge and its bottom, so its rounded edge faces the form.
  */
 export function AuthBrandPanel({ className }: AuthBrandPanelProps) {
-  const hero = HEROES[useAuthHero()];
+  const hero = HEROES[useAuthRouteHandle('authHero') ?? 'cafe'];
 
   return (
     <aside className={cn('relative overflow-hidden', className)}>

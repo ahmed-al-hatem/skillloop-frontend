@@ -1,0 +1,147 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router';
+import { toApiError } from '@/shared/api/client';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
+import { Label } from '@/shared/components/ui/Label';
+import { PasswordInput } from '@/shared/components/ui/PasswordInput';
+import { PhoneInput } from '@/shared/components/ui/PhoneInput';
+import { ROUTES } from '@/shared/constants/routes';
+import { useRegister } from '../api/auth.queries';
+import { authStrings, getAuthErrorMessage } from '../auth.strings';
+import { RegisterRequestSchema, type RegisterRequest } from '../schemas/auth.schema';
+
+/** Form fields in screen order: the first one with a server error gets the focus. */
+const FIELDS = ['fullName', 'email', 'phone', 'password', 'passwordConfirmation'] as const;
+type Field = (typeof FIELDS)[number];
+
+/** Error codes that belong to one field, used when the server sends no `details` for it. */
+const CODE_FIELD: Partial<Record<string, Field>> = {
+  EMAIL_TAKEN: 'email',
+  PHONE_TAKEN: 'phone',
+};
+
+const t = authStrings.register;
+
+/** Sign-up form (`POST /auth/register`). On success the member is logged in and sent to "check your email". */
+export function RegisterForm() {
+  const navigate = useNavigate();
+  const registerMutation = useRegister();
+  const [formError, setFormError] = useState<string>();
+  const {
+    register,
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<RegisterRequest>({
+    resolver: zodResolver(RegisterRequestSchema),
+    defaultValues: { fullName: '', email: '', phone: '', password: '', passwordConfirmation: '' },
+  });
+
+  /** Field errors go under their fields (first one focused); anything else to the alert box. */
+  const showServerError = (cause: unknown) => {
+    const error = toApiError(cause);
+    const messages: Partial<Record<Field, string>> = {};
+    for (const field of FIELDS) {
+      if (error.fieldErrors[field]) messages[field] = error.fieldErrors[field];
+    }
+    const codeField = CODE_FIELD[error.code];
+    if (codeField && !messages[codeField]) {
+      messages[codeField] = getAuthErrorMessage(error.code, error.message);
+    }
+
+    const invalid = FIELDS.filter((field) => messages[field]);
+    if (invalid.length === 0) {
+      setFormError(getAuthErrorMessage(error.code, error.message));
+      return;
+    }
+    invalid.forEach((field, i) => {
+      setError(field, { type: 'server', message: messages[field] }, { shouldFocus: i === 0 });
+    });
+  };
+
+  const onSubmit = (values: RegisterRequest) => {
+    if (registerMutation.isPending) return;
+    setFormError(undefined);
+    registerMutation.mutate(values, {
+      onSuccess: () => void navigate(ROUTES.checkEmail, { replace: true }),
+      onError: showServerError,
+    });
+  };
+
+  return (
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="register-full-name">{t.fullNameLabel}</Label>
+        <Input
+          id="register-full-name"
+          autoComplete="name"
+          error={errors.fullName?.message}
+          {...register('fullName')}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="register-email">{authStrings.common.emailLabel}</Label>
+        <Input
+          id="register-email"
+          type="email"
+          dir="ltr"
+          autoComplete="email"
+          inputMode="email"
+          spellCheck={false}
+          error={errors.email?.message}
+          {...register('email')}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="register-phone">{t.phoneLabel}</Label>
+        <Controller
+          name="phone"
+          control={control}
+          render={({ field, fieldState }) => (
+            <PhoneInput {...field} id="register-phone" error={fieldState.error?.message} />
+          )}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="register-password">{authStrings.common.passwordLabel}</Label>
+        <PasswordInput
+          id="register-password"
+          autoComplete="new-password"
+          hint={authStrings.common.passwordHint}
+          error={errors.password?.message}
+          {...register('password')}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="register-password-confirmation">{t.passwordConfirmationLabel}</Label>
+        <PasswordInput
+          id="register-password-confirmation"
+          autoComplete="new-password"
+          error={errors.passwordConfirmation?.message}
+          {...register('passwordConfirmation')}
+        />
+      </div>
+
+      {formError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-danger/40 bg-danger-muted px-4 py-3 text-sm text-danger"
+        >
+          {formError}
+        </div>
+      )}
+
+      <Button type="submit" size="lg" isLoading={registerMutation.isPending} className="w-full">
+        {t.submit}
+      </Button>
+    </form>
+  );
+}

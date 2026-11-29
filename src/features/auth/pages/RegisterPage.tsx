@@ -1,0 +1,34 @@
+import { Link, useSearchParams } from 'react-router';
+import { ROUTES } from '@/shared/constants/routes';
+import { withNext } from '@/shared/lib/next';
+import { authStrings } from '../auth.strings';
+import { RegisterForm } from '../components/RegisterForm';
+
+const t = authStrings.register;
+
+/** `/register` (guest only). After sign-up the member lands on `/check-email`. */
+export function RegisterPage() {
+  const [params] = useSearchParams();
+  const next = params.get('next');
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-2 text-start">
+        <h1 className="text-3xl font-bold">{t.title}</h1>
+        <p className="text-muted-foreground">{t.subtitle}</p>
+      </header>
+
+      <RegisterForm />
+
+      <p className="text-center text-sm text-muted-foreground">
+        {t.haveAccount}{' '}
+        <Link
+          to={next ? withNext(ROUTES.login, next) : ROUTES.login}
+          className="font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {t.loginLink}
+        </Link>
+      </p>
+    </div>
+  );
+}

@@ -1,5 +1,8 @@
 import type { RouteObject } from 'react-router';
+import { ROUTES } from '@/shared/constants/routes';
+import type { AuthRouteHandle } from './components/AuthBrandPanel';
 import { RedirectIfAuthed } from './components/RedirectIfAuthed';
+import { RegisterPage } from './pages/RegisterPage';
 
 /**
  * Rendered inside `AuthLayout`. Pages are added when the screens are built (plan §5).
@@ -9,6 +12,15 @@ import { RedirectIfAuthed } from './components/RedirectIfAuthed';
 export const authRoutes: RouteObject[] = [
   {
     element: <RedirectIfAuthed />,
-    children: [],
+    children: [
+      {
+        path: ROUTES.register,
+        element: <RegisterPage />,
+        handle: {
+          authHero: 'tablet',
+          unverifiedRedirect: ROUTES.checkEmail,
+        } satisfies AuthRouteHandle,
+      },
+    ],
   },
 ];
