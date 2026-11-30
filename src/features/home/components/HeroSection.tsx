@@ -14,7 +14,7 @@ export function HeroSection() {
             منصة تفاعلية لنتبادل المهارات بالتعاون
           </h1>
           <p className="max-w-[733px] text-lg text-foreground md:text-xl md:leading-[22px] xl:w-[733px] xl:max-w-none">
-            علّم ما تتقنه، وتعلّم ما تحب، وتبادل الساعات مع الآخرين دون أي مال.
+            تعلّم وعلّم وتبادل الساعات مع الآخرين عن طريق رصيد نقاطك.
           </p>
           <div className="mt-4 w-full lg:mt-8">
             <HeroSearchForm />

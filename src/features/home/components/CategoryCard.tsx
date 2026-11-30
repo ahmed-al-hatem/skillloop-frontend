@@ -12,10 +12,10 @@ export function CategoryCard({ category }: CategoryCardProps) {
   return (
     <Link
       to={{ pathname: ROUTES.skills, search: `?categoryId=${category.id}` }}
-      className="flex h-full flex-col items-center justify-center gap-4 rounded-3xl border border-primary/12 bg-surface px-3 py-4 text-center shadow-lg transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xl"
+      className="flex h-full min-w-0 flex-col items-center justify-center gap-4 rounded-[23px] border border-primary/12 bg-surface px-3 py-4 text-center shadow-card transition hover:-translate-y-0.5 hover:border-primary/40"
     >
-      <CategoryIcon icon={category.icon} name={category.nameAr} />
-      <span className="text-lg leading-snug font-bold tracking-tight text-foreground md:text-2xl md:leading-[34px] lg:px-1 lg:whitespace-nowrap">
+      <CategoryIcon icon={category.icon} name={category.nameAr} className="size-16 md:size-20" />
+      <span className="text-base leading-snug font-bold tracking-tight text-foreground sm:text-lg md:text-2xl md:leading-[34px] xl:whitespace-nowrap">
         {category.nameAr}
       </span>
     </Link>

@@ -89,22 +89,13 @@ export function SiteHeader() {
       </Link>
     </>
   ) : (
-    <>
-      <Link
-        to={ROUTES.login}
-        onClick={close}
-        className={cn(buttonClass, 'border border-primary text-primary hover:bg-accent')}
-      >
-        تسجيل دخول
-      </Link>
-      <Link
-        to={ROUTES.register}
-        onClick={close}
-        className={cn(buttonClass, 'bg-primary text-primary-foreground hover:bg-primary/90')}
-      >
-        إنشاء حساب
-      </Link>
-    </>
+    <Link
+      to={ROUTES.login}
+      onClick={close}
+      className={cn(buttonClass, 'bg-primary text-primary-foreground hover:bg-primary/90')}
+    >
+      تسجيل دخول
+    </Link>
   );
 
   return (

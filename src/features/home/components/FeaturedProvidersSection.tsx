@@ -13,7 +13,7 @@ export function FeaturedProvidersSection() {
 
   return (
     <section aria-labelledby="featured-title" className="px-4 py-8 sm:px-6">
-      <SectionHeading id="featured-title" title="مقدمو المهنة المميزون" />
+      <SectionHeading id="featured-title" title="مقدمو المهارات المميزون" />
       <div className="mx-auto mt-4 max-w-[1194px]" aria-busy={isPending}>
         {isPending ? (
           <ul className="flex flex-wrap justify-center gap-4">

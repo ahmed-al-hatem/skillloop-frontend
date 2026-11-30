@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { ROUTES } from '@/shared/constants/routes';
 import decorEndUrl from '../assets/how-decor-end.svg';
 import decorStartUrl from '../assets/how-decor-start.svg';
@@ -37,24 +36,31 @@ export function HowItWorksSection() {
 
       <SectionHeading id="how-it-works-title" title="كيف تعمل SKILL LOOP؟" />
 
-      <ol className="mx-auto mt-4 grid max-w-[966px] grid-cols-2 gap-6 lg:flex lg:items-start lg:gap-4">
+      {/* Figma: 4 steps of 229px with a 16px gap; the arrows sit over the gaps, so they take no width. */}
+      <ol className="mx-auto mt-4 grid max-w-[966px] grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
         {HOW_IT_WORKS_STEPS.map((step, index) => (
-          <Fragment key={step.title}>
+          <li
+            key={step.title}
+            className="relative flex flex-col items-center gap-4 rounded-[21px] p-[11px] text-center"
+          >
             {index > 0 && (
-              <li
+              <span
                 aria-hidden="true"
-                className="mt-10 hidden size-[62px] shrink-0 items-center justify-center rounded-full bg-surface/10 lg:flex"
+                className="absolute -start-[39px] top-[40px] hidden size-[62px] items-center justify-center rounded-full bg-surface/10 lg:flex"
               >
                 <img src={stepArrowUrl} alt="" className="size-[35px] rtl:rotate-180" />
-              </li>
-            )}
-            <li className="flex flex-1 flex-col items-center gap-4 rounded-[21px] p-[11px] text-center">
-              <img src={step.iconUrl} alt="" aria-hidden="true" className="h-[100px] w-auto" />
-              <span className="max-w-[160px] text-lg leading-6 font-bold text-foreground">
-                {step.title}
               </span>
-            </li>
-          </Fragment>
+            )}
+            <img
+              src={step.iconUrl}
+              alt=""
+              aria-hidden="true"
+              className="size-[100px] lg:size-[120px]"
+            />
+            <span className="max-w-[160px] text-lg leading-6 font-bold text-foreground lg:max-w-none">
+              {step.title}
+            </span>
+          </li>
         ))}
       </ol>
     </section>

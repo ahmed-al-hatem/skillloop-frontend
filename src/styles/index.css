@@ -168,13 +168,15 @@
   --color-brand-charcoal: var(--brand-charcoal);
 
   /*
-   * Public site shadows (home page design): shadow-header, shadow-footer, shadow-lift.
+   * Public site shadows (home page design): shadow-header, shadow-footer, shadow-lift, shadow-card.
    * Plain values, not built from --foreground: that variable resolves at :root (dark theme = white),
    * so a shadow made from it would be invisible on the light public pages.
    */
   --shadow-header: 0 8px 10px rgb(0 0 0 / 0.18);
   --shadow-footer: 8px 9px 66px -3px rgb(0 0 0 / 0.17);
   --shadow-lift: 0 4px 2px rgb(0 0 0 / 0.25);
+  /* Popular-skill cards. */
+  --shadow-card: 0 4px 19.9px rgb(0 0 0 / 0.25);
 
   /* 6 (badge) · 8 · 10 (button, input) · 14 (card, dialog) */
   --radius-sm: calc(var(--radius) - 4px);
