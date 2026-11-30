@@ -75,3 +75,9 @@ puts the component in `src/shared/components/ui/`. Rename the file to PascalCase
 ## Text
 
 UI text is Arabic for now, written directly in components. If we add i18n later we'll extract it — don't build an i18n system before it's decided.
+
+## Header icons
+
+- The shared theme toggle shows `moon.svg` in light mode and `sun.svg` in dark mode. Its accessible label describes the theme it switches to.
+- The site header shows `bell.svg` for signed-in members. Set `SiteHeader`'s `hasUnreadNotifications` prop from an unread status to show `bell_n.svg` and announce unread notifications in the link's accessible label. With the current placeholder notifications page, the header defaults to the plain bell.
+- The desktop header and mobile menu use the same icon rules.

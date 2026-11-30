@@ -7,6 +7,7 @@ import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/lib/cn';
 import bellUrl from '../assets/bell.svg';
+import unreadBellUrl from '../assets/bell_n.svg';
 import { HeaderPoints } from './HeaderPoints';
 
 type NavItem = {
@@ -55,8 +56,12 @@ const idleClass = 'border-transparent hover:text-primary';
 const buttonClass =
   'inline-flex h-12 items-center justify-center rounded-xl px-4 text-lg font-bold transition-colors';
 
+type SiteHeaderProps = {
+  hasUnreadNotifications?: boolean;
+};
+
 /** Shared header of every public page (from the home page design). */
-export function SiteHeader() {
+export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) {
   const { data: user } = useCurrentUser();
   const [menuOpen, setMenuOpen] = useState(false);
   const close = () => setMenuOpen(false);
@@ -84,8 +89,13 @@ export function SiteHeader() {
   const actions = user ? (
     <>
       <HeaderPoints onNavigate={close} />
-      <Link to={ROUTES.notifications} onClick={close} aria-label="الإشعارات" className="rounded-md">
-        <img src={bellUrl} alt="" className="size-6" />
+      <Link
+        to={ROUTES.notifications}
+        onClick={close}
+        aria-label={hasUnreadNotifications ? 'الإشعارات، توجد إشعارات غير مقروءة' : 'الإشعارات'}
+        className="rounded-md"
+      >
+        <img src={hasUnreadNotifications ? unreadBellUrl : bellUrl} alt="" className="size-6" />
       </Link>
     </>
   ) : (
