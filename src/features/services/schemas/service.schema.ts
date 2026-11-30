@@ -37,6 +37,21 @@ export const ServiceCardSchema = z.object({
 });
 export type ServiceCard = z.infer<typeof ServiceCardSchema>;
 
+export const ServiceStatusSchema = z.enum(['ACTIVE', 'PAUSED', 'ARCHIVED']);
+export type ServiceStatus = z.infer<typeof ServiceStatusSchema>;
+
+/** `Service` (`GET /services/{id}`): `ServiceCard` + description, status and dates. */
+export const ServiceSchema = ServiceCardSchema.extend({
+  description: z.string(),
+  /** Only ACTIVE services can be booked. Paused / archived ones still open from old links. */
+  status: ServiceStatusSchema,
+  /** What the pricing formula suggested. For admins; not shown to members. */
+  suggestedPoints: z.number().int(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+export type Service = z.infer<typeof ServiceSchema>;
+
 export const ServiceSortSchema = z.enum(['rating', 'newest', 'price_asc', 'price_desc']);
 export type ServiceSort = z.infer<typeof ServiceSortSchema>;
 

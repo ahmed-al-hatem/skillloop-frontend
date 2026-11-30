@@ -1,22 +1,35 @@
 import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
-import { paginate, withScenario } from '@/mocks/utils';
-import type { ServiceCard } from '../schemas/service.schema';
+import { apiError, paginate, withScenario } from '@/mocks/utils';
+import type { Service } from '../schemas/service.schema';
 import { mockServices } from './services.data';
 
-function matches(s: ServiceCard, params: URLSearchParams) {
+/** Same filters as `GET /services` in openapi.yaml (`q` searches title and description). */
+function matches(s: Service, params: URLSearchParams) {
   const q = params.get('q')?.trim().toLowerCase();
-  const categoryId = params.get('categoryId');
-  const type = params.get('type');
-  if (categoryId && s.category.id !== categoryId) return false;
-  if (type && s.type !== type) return false;
+  const number = (key: string) => {
+    const value = params.get(key);
+    return value === null || value === '' ? undefined : Number(value);
+  };
+  const minPrice = number('minPrice');
+  const maxPrice = number('maxPrice');
+  const equals = (key: 'categoryId' | 'type' | 'level' | 'complexity' | 'mode') => {
+    const value = params.get(key);
+    if (!value) return true;
+    return key === 'categoryId' ? s.category.id === value : s[key] === value;
+  };
+
+  if (s.status !== 'ACTIVE') return false;
+  if (!(['categoryId', 'type', 'level', 'complexity', 'mode'] as const).every(equals)) return false;
+  if (minPrice !== undefined && s.pricePoints < minPrice) return false;
+  if (maxPrice !== undefined && s.pricePoints > maxPrice) return false;
   if (!q) return true;
-  return [s.title, s.category.nameAr, s.provider.fullName].some((v) => v.toLowerCase().includes(q));
+  return [s.title, s.description].some((v) => v.toLowerCase().includes(q));
 }
 
-const sorters: Record<string, (a: ServiceCard, b: ServiceCard) => number> = {
+const sorters: Record<string, (a: Service, b: Service) => number> = {
   rating: (a, b) => b.ratingAvg - a.ratingAvg || b.completedCount - a.completedCount,
-  newest: () => 0,
+  newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
   price_asc: (a, b) => a.pricePoints - b.pricePoints,
   price_desc: (a, b) => b.pricePoints - a.pricePoints,
 };
@@ -29,5 +42,12 @@ export const servicesHandlers = [
     const sort = sorters[params.get('sort') ?? 'rating'] ?? sorters.rating;
     const items = empty ? [] : mockServices.filter((s) => matches(s, params)).sort(sort);
     return HttpResponse.json(paginate(items, request.url));
+  }),
+
+  http.get(`${env.API_URL}/services/:id`, async ({ request, params }) => {
+    const { response } = await withScenario(request);
+    if (response) return response;
+    const service = mockServices.find((s) => s.id === params.id);
+    return service ? HttpResponse.json(service) : apiError('NOT_FOUND', 404);
   }),
 ];
