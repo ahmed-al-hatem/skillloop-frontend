@@ -7,7 +7,7 @@ description: Wire one API endpoint end-to-end in a SkillLoop feature — Zod sch
 
 ## 1. Find it in the contract
 
-The contract is the backend's `openapi.yaml`, kept locally at `local-docs/api/openapi.yaml` (gitignored). Rules in `docs/05-api-contract.md`.
+The contract is the backend's `openapi.yaml`, kept at `docs/back-docs/openapi.yaml`. Rules in `docs/05-api-contract.md`.
 
 - **File missing?** STOP. Ask the user for the latest `openapi.yaml` from the backend team.
 - **Endpoint not there?** STOP. Tell the user the backend team must add it to `openapi.yaml` first. Do not invent it.
