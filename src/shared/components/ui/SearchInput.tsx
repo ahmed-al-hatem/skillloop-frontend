@@ -13,7 +13,22 @@ export type SearchInputProps = Omit<
   /** Accessible name; visually hidden (the design shows the icon + placeholder only). */
   label: string;
   delay?: number;
+  /** `large`: the public-site search bar (skills page design: 47px, tinted, 18px text). */
+  appearance?: keyof typeof appearances;
 };
+
+const appearances = {
+  default: {
+    box: 'h-10 rounded-lg border-input bg-surface ps-3 pe-1 pointer-coarse:h-11',
+    icon: 'size-4.5',
+    input: 'text-sm',
+  },
+  large: {
+    box: 'h-12 rounded-[14px] border-input bg-band ps-6 pe-2',
+    icon: 'size-6',
+    input: 'text-base sm:text-lg',
+  },
+} as const;
 
 /**
  * `type="search"` input with a search icon and a clear button.
@@ -26,6 +41,7 @@ export function SearchInput({
   onChange,
   label,
   delay = 300,
+  appearance = 'default',
   id,
   className,
   ...props
@@ -56,9 +72,9 @@ export function SearchInput({
   return (
     <div
       className={cn(
-        'flex h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-input bg-surface ps-3 pe-1',
+        'flex w-full min-w-0 items-center gap-2 border',
         'transition-colors duration-micro focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/25',
-        'pointer-coarse:h-11',
+        appearances[appearance].box,
         className,
       )}
     >
@@ -72,7 +88,7 @@ export function SearchInput({
         strokeWidth={1.8}
         strokeLinecap="round"
         aria-hidden="true"
-        className="size-4.5 shrink-0 text-muted-foreground"
+        className={cn('shrink-0 text-muted-foreground', appearances[appearance].icon)}
       >
         <circle cx="11" cy="11" r="7" />
         <path d="m20 20-3.5-3.5" />
@@ -90,7 +106,8 @@ export function SearchInput({
           }
         }}
         className={cn(
-          'h-full min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground',
+          'h-full min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted-foreground',
+          appearances[appearance].input,
           'focus:outline-none focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none',
         )}
         {...props}
