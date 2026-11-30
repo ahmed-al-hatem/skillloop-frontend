@@ -24,6 +24,7 @@ const baseUser = {
   emailVerified: true,
   needsPhone: false,
   hasPassword: true,
+  hasVerifiedBadge: false,
   pointsHeld: 0,
   memberSince: '2026-11-01T09:00:00Z',
 } as const;
@@ -57,6 +58,7 @@ const seedAccounts: MockAccount[] = [
       email: 'member@skillloop.test',
       role: 'USER',
       bio: 'Graphic designer, 5 years of logo and brand work.',
+      hasVerifiedBadge: true,
       pointsAvailable: 60,
       ratingAvg: 4.9,
       ratingCount: 12,
@@ -111,9 +113,10 @@ const seedAccounts: MockAccount[] = [
 
 /*
  * Accounts live in localStorage so a registration, a verification or a new password survives a
- * page reload (MSW restarts with the page). Clear it with `localStorage.removeItem('__mock_auth')`.
+ * page reload (MSW restarts with the page). Clear it with `localStorage.removeItem('__mock_auth.v2')`.
+ * Bump the version when `Me` gains a field, so old saved accounts don't fail `MeSchema`.
  */
-const STORAGE_KEY = '__mock_auth';
+const STORAGE_KEY = '__mock_auth.v2';
 
 function load(): MockAccount[] {
   try {
