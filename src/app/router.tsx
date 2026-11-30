@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import { adminRoutes } from '@/admin-features/core';
 import { authRoutes } from '@/features/auth';
 import { homeRoutes } from '@/features/home';
+import { servicesRoutes } from '@/features/services';
 import { AuthLayout } from './layouts/AuthLayout';
 import { MainLayout } from './layouts/MainLayout';
 import { PlaceholderPage } from './pages/PlaceholderPage';
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       ...homeRoutes,
+      ...servicesRoutes,
       // Linked pages that aren't built yet (see placeholderRoutes.tsx).
       ...placeholderRoutes,
       { path: '*', element: <PlaceholderPage title="الصفحة غير موجودة" description="404" /> },

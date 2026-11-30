@@ -1,61 +1,34 @@
 import type { Category } from '../schemas/category.schema';
 
-/** Fake active categories, shaped like `Category` in openapi.yaml. */
+const category = (
+  n: number,
+  icon: string,
+  nameAr: string,
+  nameEn: string,
+  isOther = false,
+): Category => ({
+  id: `6b1f0c2e-1a4d-4c8e-9f10-${String(n).padStart(12, '0')}`,
+  nameAr,
+  nameEn,
+  icon,
+  isOther,
+  sortOrder: n,
+});
+
+/**
+ * Fake active categories, shaped like `Category` in openapi.yaml.
+ * The list and order follow the skills page in Figma. `icon` uses the same keys as the footer
+ * links (`SKILL_CATEGORIES` slugs), so `?category=<slug>` links can find their category.
+ */
 export const mockCategories: Category[] = [
-  {
-    id: '6b1f0c2e-1a4d-4c8e-9f10-000000000001',
-    nameAr: 'التصميم والهوية البصرية',
-    nameEn: 'Design & Branding',
-    icon: 'design',
-    isOther: false,
-    sortOrder: 1,
-  },
-  {
-    id: '6b1f0c2e-1a4d-4c8e-9f10-000000000002',
-    nameAr: 'اللغات والتواصل',
-    nameEn: 'Languages & Communication',
-    icon: 'languages',
-    isOther: false,
-    sortOrder: 2,
-  },
-  {
-    id: '6b1f0c2e-1a4d-4c8e-9f10-000000000003',
-    nameAr: 'موسيقى',
-    nameEn: 'Music',
-    icon: 'music',
-    isOther: false,
-    sortOrder: 3,
-  },
-  {
-    id: '6b1f0c2e-1a4d-4c8e-9f10-000000000004',
-    nameAr: 'البرمجة والتقنية',
-    nameEn: 'Programming & Tech',
-    icon: 'programming',
-    isOther: false,
-    sortOrder: 4,
-  },
-  {
-    id: '6b1f0c2e-1a4d-4c8e-9f10-000000000005',
-    nameAr: 'الأعمال والمهارات العملية',
-    nameEn: 'Business & Practical Skills',
-    icon: 'business',
-    isOther: false,
-    sortOrder: 5,
-  },
-  {
-    id: '6b1f0c2e-1a4d-4c8e-9f10-000000000006',
-    nameAr: 'تصميم واجهات المستخدم UI/UX',
-    nameEn: 'UI/UX',
-    icon: 'uiux',
-    isOther: false,
-    sortOrder: 6,
-  },
-  {
-    id: '6b1f0c2e-1a4d-4c8e-9f10-000000000099',
-    nameAr: 'أخرى',
-    nameEn: 'Other',
-    icon: null,
-    isOther: true,
-    sortOrder: 99,
-  },
+  category(1, 'design', 'التصميم', 'Design'),
+  category(2, 'programming', 'البرمجة', 'Programming'),
+  category(3, 'languages', 'اللغات', 'Languages'),
+  category(4, 'music', 'الموسيقى', 'Music'),
+  category(5, 'cooking', 'الطبخ', 'Cooking'),
+  category(6, 'business', 'الأعمال', 'Business'),
+  category(7, 'digital-marketing', 'التسويق الرقمي', 'Digital marketing'),
+  category(8, 'voice-over', 'التعليق الصوتي', 'Voice-over'),
+  category(9, 'ai-services', 'ذكاء اصطناعي', 'AI services'),
+  category(99, 'general', 'مهارات وخدمات أخرى', 'Other skills and services', true),
 ];

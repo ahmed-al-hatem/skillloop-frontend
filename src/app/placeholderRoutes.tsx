@@ -13,7 +13,6 @@ const planned: { path: string; title: string }[] = [
   // Owned by the auth feature: remove these two when the login / register screens land.
   { path: ROUTES.login, title: 'تسجيل الدخول' },
 
-  { path: ROUTES.skills, title: 'استكشف المهارات' },
   { path: ROUTES.user(':id'), title: 'الملف الشخصي للعضو' },
   { path: ROUTES.profile, title: 'ملفي الشخصي' },
   { path: ROUTES.newService, title: 'أضف خدمة جديدة' },

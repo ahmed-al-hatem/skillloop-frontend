@@ -2,7 +2,9 @@ import { api } from '@/shared/api/client';
 import { paginatedSchema, type Paginated } from '@/shared/api/types';
 import {
   ServiceCardSchema,
+  ServiceSchema,
   type SearchServicesParams,
+  type Service,
   type ServiceCard,
 } from '../schemas/service.schema';
 
@@ -12,4 +14,10 @@ export async function searchServices(
 ): Promise<Paginated<ServiceCard>> {
   const res = await api.get('/services', { params });
   return paginatedSchema(ServiceCardSchema).parse(res.data);
+}
+
+/** `GET /services/{id}` — full service details. Public. Paused / archived services too. */
+export async function getService(id: string): Promise<Service> {
+  const res = await api.get(`/services/${id}`);
+  return ServiceSchema.parse(res.data);
 }

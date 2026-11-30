@@ -1,0 +1,84 @@
+import { Link } from 'react-router';
+import { CategoryGlyph } from '@/features/categories';
+import { Avatar } from '@/shared/components/ui/Avatar';
+import { cn } from '@/shared/lib/cn';
+import { categoryLabel, priceUnitLabel, SERVICE_TYPE_LABELS } from '../lib/serviceLabels';
+import type { ServiceCard as ServiceCardData } from '../schemas/service.schema';
+import { PointsPrice } from './PointsPrice';
+import { RatingSummary } from './RatingSummary';
+import { VerifiedBadge } from './VerifiedBadge';
+
+export type ServiceCardProps = {
+  service: ServiceCardData;
+  /** Link that opens the details dialog (`?service=<id>`). */
+  href: string;
+};
+
+/**
+ * A service in the skills grid (Figma "Container (إنشاء User Flow)": 250px wide, radius 20).
+ * The whole card is clickable through the button's stretched link; it is one tab stop.
+ */
+export function ServiceCard({ service, href }: ServiceCardProps) {
+  const { provider } = service;
+
+  return (
+    <article
+      className={cn(
+        'group relative flex h-full flex-col gap-3 rounded-[20px] border border-border-subtle bg-surface-raised px-3 py-4 shadow-service',
+        'transition-[translate,box-shadow,border-color] duration-micro motion-reduce:transition-none',
+        'hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-service-hover',
+        'has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-primary/40',
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-2">
+          <CategoryGlyph icon={service.category.icon} />
+          <span className="truncate text-base leading-6 font-bold">{categoryLabel(service)}</span>
+        </span>
+        <span className="shrink-0 rounded-[9px] bg-band px-2.5 py-1 text-sm leading-5">
+          {SERVICE_TYPE_LABELS[service.type]}
+        </span>
+      </div>
+
+      <h3
+        className="line-clamp-2 min-h-11 text-base leading-[22px] font-medium"
+        title={service.title}
+      >
+        {service.title}
+      </h3>
+
+      <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 items-center gap-2">
+          <Avatar name={provider.fullName} src={provider.photoUrl} decorative />
+          <span className="truncate text-sm font-semibold">{provider.fullName}</span>
+          {provider.hasVerifiedBadge && <VerifiedBadge />}
+        </div>
+        <RatingSummary
+          ratingAvg={service.ratingAvg}
+          ratingCount={service.ratingCount}
+          className="ms-11 min-h-6 self-start"
+        />
+      </div>
+
+      <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+        <Link
+          to={href}
+          preventScrollReset
+          className={cn(
+            'inline-flex h-8 shrink-0 items-center justify-center rounded-xl bg-primary px-3 text-sm font-bold text-primary-foreground',
+            'transition-colors duration-micro group-hover:bg-primary/90 focus-visible:outline-none',
+            // Stretch the click area over the whole card.
+            'after:absolute after:inset-0 after:rounded-[20px]',
+          )}
+        >
+          عرض التفاصيل
+          <span className="sr-only">: {service.title}</span>
+        </Link>
+        <span className="flex min-w-0 flex-col items-end">
+          <PointsPrice value={service.pricePoints} className="text-sm leading-7" />
+          <span className="truncate text-xs text-muted-foreground">{priceUnitLabel(service)}</span>
+        </span>
+      </div>
+    </article>
+  );
+}
