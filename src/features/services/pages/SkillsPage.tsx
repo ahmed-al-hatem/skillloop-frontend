@@ -1,11 +1,11 @@
 import { SearchInput } from '@/shared/components/ui/SearchInput';
-import { Select } from '@/shared/components/ui/Select';
 import { useBrowseServices } from '../api/services.queries';
 import { CategoryFilterBar } from '../components/CategoryFilterBar';
 import { ServiceDetailsDialog } from '../components/ServiceDetailsDialog';
 import { ServiceResults } from '../components/ServiceResults';
 import { ServiceResultsEmpty } from '../components/ServiceResultsEmpty';
 import { ServiceTypeFilter } from '../components/ServiceTypeFilter';
+import { SortMenu } from '../components/SortMenu';
 import { useSkillsFilters } from '../hooks/useSkillsFilters';
 import { servicesCount, SORT_OPTIONS } from '../lib/serviceLabels';
 
@@ -29,16 +29,36 @@ export function SkillsPage() {
         <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.4]">
           المهارات والخدمات
         </h1>
-        <form role="search" onSubmit={(event) => event.preventDefault()}>
-          <SearchInput
-            appearance="large"
-            label="ابحث عن مهارة أو خدمة"
-            placeholder="ابحث عن مهارة أو خدمة (برمجة، تصميم، لغات…)"
-            value={params.q}
-            onChange={filters.setSearch}
-            maxLength={100}
-          />
-        </form>
+        {/* Search, then (at its end side) the type filter and the sort menu. */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <form
+            role="search"
+            onSubmit={(event) => event.preventDefault()}
+            className="min-w-0 flex-1"
+          >
+            <SearchInput
+              appearance="large"
+              label="ابحث عن مهارة أو خدمة"
+              placeholder="ابحث عن مهارة أو خدمة (برمجة، تصميم، لغات…)"
+              value={params.q}
+              onChange={filters.setSearch}
+              maxLength={100}
+            />
+          </form>
+          <div className="flex items-center gap-3">
+            <ServiceTypeFilter
+              value={params.type}
+              onChange={filters.setType}
+              className="flex-1 lg:w-[340px] lg:flex-none"
+            />
+            <SortMenu
+              options={SORT_OPTIONS}
+              value={params.sort}
+              onChange={filters.setSort}
+              defaultValue="rating"
+            />
+          </div>
+        </div>
         <CategoryFilterBar
           categories={categories.data}
           isPending={categories.isPending}
@@ -49,31 +69,14 @@ export function SkillsPage() {
         />
       </header>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {total !== undefined && !results.isPlaceholderData && (
-            <>
-              {servicesCount(total)}
-              {activeCategory && <> في «{activeCategory.nameAr}»</>}
-            </>
-          )}
-        </p>
-        <div className="flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-center">
-          <ServiceTypeFilter
-            value={params.type}
-            onChange={filters.setType}
-            className="min-[480px]:w-[340px]"
-          />
-          <Select
-            label="ترتيب النتائج"
-            hideLabel
-            options={SORT_OPTIONS}
-            value={params.sort}
-            onChange={filters.setSort}
-            className="min-[480px]:w-44 [&_button]:h-11 [&_button]:rounded-[14px]"
-          />
-        </div>
-      </div>
+      <p className="-mt-2 min-h-5 text-sm text-muted-foreground" aria-live="polite">
+        {total !== undefined && !results.isPlaceholderData && (
+          <>
+            {servicesCount(total)}
+            {activeCategory && <> في «{activeCategory.nameAr}»</>}
+          </>
+        )}
+      </p>
 
       <ServiceResults
         services={services}

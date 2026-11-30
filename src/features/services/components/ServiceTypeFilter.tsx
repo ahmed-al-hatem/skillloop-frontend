@@ -24,7 +24,7 @@ export function ServiceTypeFilter({ value, onChange, className }: ServiceTypeFil
   return (
     <fieldset className={cn('min-w-0', className)}>
       <legend className="sr-only">نوع الخدمة</legend>
-      <div className="flex h-11 rounded-[14px] bg-band p-1">
+      <div className="flex h-12 rounded-[14px] border border-input bg-band p-1">
         {OPTIONS.map((option) => {
           const checked = option.value === value;
           return (
