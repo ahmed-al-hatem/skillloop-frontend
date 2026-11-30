@@ -33,13 +33,12 @@ export function HeroIllustration() {
           className="h-[64.14%] w-[90.83%] max-w-none rotate-[17.28deg]"
         />
       </div>
-      <div className="absolute inset-x-0 top-[4.27%] h-[77.26%] overflow-hidden rounded-[10%]">
-        <img
-          src={studentsUrl}
-          alt=""
-          className="absolute start-[-1.65%] top-[10.13%] h-[89.76%] w-[103.32%] max-w-none"
-        />
-      </div>
+      {/* Transparent cut-out (600 × 401): drawn over the blobs, not clipped. */}
+      <img
+        src={studentsUrl}
+        alt=""
+        className="absolute start-[6%] top-[13%] aspect-[600/401] w-[94%] max-w-none"
+      />
       <img
         src={spark1Url}
         alt=""

@@ -7,7 +7,7 @@ import { ROUTES } from '@/shared/constants/routes';
 import arrowLeftUrl from '../assets/arrow-left.svg';
 import { CategoryCard } from './CategoryCard';
 
-const SHOWN = 5;
+const SHOWN = 4;
 
 /** "المهارات الأكثر طلباً": the first active categories (`GET /categories`, without 'Other'). */
 export function PopularSkillsSection() {
@@ -34,12 +34,15 @@ export function PopularSkillsSection() {
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-[1312px] px-4 sm:px-6 lg:px-0" aria-busy={isPending}>
+      <div
+        className="mx-auto w-full max-w-[1312px] px-4 sm:px-6 lg:px-10 2xl:px-0"
+        aria-busy={isPending}
+      >
         {isPending ? (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {Array.from({ length: SHOWN }, (_, i) => (
               <li key={i}>
-                <Skeleton className="h-[156px] rounded-3xl" />
+                <Skeleton className="h-[164px] rounded-[23px]" />
               </li>
             ))}
           </ul>
@@ -48,10 +51,11 @@ export function PopularSkillsSection() {
         ) : categories.length === 0 ? (
           <EmptyState title="لا توجد تصنيفات بعد" description="ستظهر المهارات هنا قريباً." />
         ) : (
-          // Wide screens: each card is as wide as its name (like Figma); smaller screens: a grid.
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:flex lg:justify-center">
+          // Phones and tablets: 2 per row. Laptops: 4 equal columns. Wide screens (like Figma):
+          // each card as wide as its name (min 210px), centered in one row.
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:flex xl:justify-center">
             {categories.map((category) => (
-              <li key={category.id} className="lg:min-w-[210px] lg:flex-auto">
+              <li key={category.id} className="xl:min-h-[164px] xl:min-w-[210px]">
                 <CategoryCard category={category} />
               </li>
             ))}

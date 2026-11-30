@@ -22,7 +22,10 @@ export const ROUTES = {
   addPhone: '/add-phone',
   /** Home page sections, for links like `{ pathname: ROUTES.home, hash: ROUTES.homeSections.faq }`. */
   homeSections: { howItWorks: 'how-it-works', faq: 'faq' },
-  /** Browse skills (`GET /services`). Filters go in the query string: `?q=…&categoryId=…`. */
+  /**
+   * Browse skills (`GET /services`). Filters go in the query string: `?q=…&categoryId=…`.
+   * Footer links preselect a category by slug: `?category=<slug>` (see `SKILL_CATEGORIES`).
+   */
   skills: '/skills',
   user: (id: Id) => `/users/${id}`,
   profile: '/me',

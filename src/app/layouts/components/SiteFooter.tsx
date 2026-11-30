@@ -1,6 +1,5 @@
 import { Link, type To } from 'react-router';
-import { useCategories } from '@/features/categories';
-import { Skeleton } from '@/shared/components/ui/Skeleton';
+import { SKILL_CATEGORIES, SKILL_CATEGORY_PARAM } from '@/features/categories';
 import { ROUTES } from '@/shared/constants/routes';
 import facebookUrl from '../assets/facebook.svg';
 import decorEndUrl from '../assets/footer-decor-end.svg';
@@ -16,7 +15,6 @@ import { FooterColumn } from './FooterColumn';
 const darkIconClass = 'size-[18px] invert light:invert-0';
 
 const linkClass = 'text-foreground transition-colors hover:text-primary';
-const FOOTER_CATEGORIES = 6;
 
 function FooterLink({ to, children }: { to: To; children: string }) {
   return (
@@ -30,31 +28,11 @@ function FooterLink({ to, children }: { to: To; children: string }) {
 
 const home = (hash: string): To => ({ pathname: ROUTES.home, hash });
 
-/** Skill links from `GET /categories` (shared cache with the home page). */
-function CategoryLinks() {
-  const { data, isPending, isError } = useCategories();
-
-  if (isPending) {
-    return Array.from({ length: 4 }, (_, i) => (
-      <li key={i} aria-hidden="true">
-        <Skeleton className="h-4 w-28" />
-      </li>
-    ));
-  }
-  const categories = (data ?? []).filter((c) => !c.isOther).slice(0, FOOTER_CATEGORIES);
-  // On error or with no categories, still offer a way to browse.
-  if (isError || categories.length === 0) {
-    return <FooterLink to={ROUTES.skills}>كل المهارات</FooterLink>;
-  }
-  return categories.map((category) => (
-    <FooterLink
-      key={category.id}
-      to={{ pathname: ROUTES.skills, search: `?categoryId=${category.id}` }}
-    >
-      {category.nameAr}
-    </FooterLink>
-  ));
-}
+/** The skills page with one category preselected (`/skills?category=<slug>`). */
+const skillsIn = (slug: string): To => ({
+  pathname: ROUTES.skills,
+  search: `?${new URLSearchParams({ [SKILL_CATEGORY_PARAM]: slug })}`,
+});
 
 /** Shared footer of every public page (from the home page design). */
 export function SiteFooter() {
@@ -134,7 +112,11 @@ export function SiteFooter() {
           </FooterColumn>
 
           <FooterColumn title="مهارات">
-            <CategoryLinks />
+            {SKILL_CATEGORIES.map(({ slug, nameAr }) => (
+              <FooterLink key={slug} to={skillsIn(slug)}>
+                {nameAr}
+              </FooterLink>
+            ))}
           </FooterColumn>
 
           <FooterColumn title="حسابك">

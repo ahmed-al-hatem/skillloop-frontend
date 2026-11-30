@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import type { UserSummary } from '@/shared/schemas/user-summary.schema';
 import { Avatar } from '@/shared/components/ui/Avatar';
 import { ROUTES } from '@/shared/constants/routes';
-import arrowLeftUrl from '../assets/arrow-left.svg';
+import arrowLeftUrl from '../assets/arrow-left-primary.svg';
 
 export type ProviderCardProps = {
   provider: UserSummary;
@@ -30,7 +30,7 @@ export function ProviderCard({ provider, skill }: ProviderCardProps) {
       <Link
         to={ROUTES.user(provider.id)}
         aria-label={`الملف الشخصي لـ ${provider.fullName}`}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+        className="inline-flex h-[47px] w-full items-center justify-center gap-2 rounded-[14px] px-4 text-lg leading-6 font-bold text-primary transition-colors hover:bg-accent"
       >
         الملف الشخصي
         <img src={arrowLeftUrl} alt="" aria-hidden="true" className="size-4 ltr:rotate-180" />
