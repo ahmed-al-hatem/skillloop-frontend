@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24" fill="none"><g transform="translate(13.760,11.490) rotate(-148.48) translate(-5.202,-8.549)"><svg x="-0.398" y="-0.645" width="11.167" height="18.054" viewBox="0 0 11.1667 18.0541" preserveAspectRatio="none" overflow="visible">
+<g id="l0_Group 45">
+<path id="l0_Vector 13" d="M0.398955 9.62809C1.98017 10.8764 2.65288 13.6852 2.79159 14.9335L8.72115 14.9335C8.38827 13.1858 9.96948 10.599 10.8017 9.52406L6.51431 0.645009C5.47404 2.30945 2.14662 6.38243 0.398955 9.62809Z" fill="#0B2349" stroke-width="0.624165" stroke="white"/>
+<path id="l0_Vector 12" d="M2.16781 15.0373V17.742H9.03363V15.0373H2.16781Z" fill="#0B2349" stroke-width="0.624165" stroke="white"/>
+<circle id="l0_Ellipse 2" cx="5.80881" cy="8.79607" r="0.83222" fill="white" stroke-width="0.624165" stroke="white"/>
+</g>
+</svg></g><svg x="1.730" y="11.700" width="4.992" height="5.625" viewBox="0 0 4.99222 5.62484" preserveAspectRatio="none" overflow="visible">
+<g id="l1_Group 61">
+<g id="l1_Star 5">
+<path d="M1.86334 0L2.15452 1.57213L3.72665 1.86331L2.15452 2.15449L1.86334 3.72662L1.57216 2.15449L2.91725e-05 1.86331L1.57216 1.57213L1.86334 0Z" fill="#BC99FA"/>
+<mask id="l1_stroke0_0_289" fill="white">
+<path d="M1.86334 0L2.15452 1.57213L3.72665 1.86331L2.15452 2.15449L1.86334 3.72662L1.57216 2.15449L2.91725e-05 1.86331L1.57216 1.57213L1.86334 0Z"/>
+</mask>
+<path d="M1.86334 0L2.15452 1.57213L3.72665 1.86331L2.15452 2.15449L1.86334 3.72662L1.57216 2.15449L2.91725e-05 1.86331L1.57216 1.57213L1.86334 0Z" stroke-width="0.140627" stroke="#BC99FA" mask="url(#l1_stroke0_0_289)"/>
+</g>
+<g id="l1_Star 6">
+<use xlink:href="#l1_stroke1_0_289" fill="#BC99FA"/>
+<mask id="l1_stroke2_0_289" fill="white">
+<use xlink:href="#l1_stroke1_0_289"/>
+</mask>
+<path d="M4.04292 3.72637L4.19126 4.52726L4.99216 4.6756L4.19126 4.82394L4.04292 5.62484L3.89459 4.82394L3.09369 4.6756L3.89459 4.52726L4.04292 3.72637Z" stroke-width="0.140627" stroke="#BC99FA" mask="url(#l1_stroke2_0_289)"/>
+</g>
+</g>
+<defs>
+<path id="l1_stroke1_0_289" d="M4.04292 3.72637L4.19126 4.52726L4.99216 4.6756L4.19126 4.82394L4.04292 5.62484L3.89459 4.82394L3.09369 4.6756L3.89459 4.52726L4.04292 3.72637Z"/>
+</defs>
+</svg><g transform="translate(13.070,10.920) rotate(-148.48) translate(-5.202,-8.582)"><svg x="-0.398" y="-0.609" width="11.176" height="18.086" viewBox="0 0 11.1759 18.0851" preserveAspectRatio="none" overflow="visible">
+<g id="l2_Group 45">
+<path id="l2_Vector 13" d="M0.398955 9.65905C1.98017 10.9074 2.65288 13.7161 2.79159 14.9645L8.72115 14.9645C8.38827 13.2168 9.96948 10.63 10.8017 9.55502L5.70436 0.60866C4.66408 2.2731 2.14662 6.41339 0.398955 9.65905Z" fill="#8038FF" stroke-width="0.624165" stroke="white"/>
+<path id="l2_Vector 14" d="M5.70488 0.921807V7.89165" stroke-width="0.624165" stroke="white"/>
+<path id="l2_Vector 12" d="M2.1679 15.0683V17.773H9.03372V15.0683H2.1679Z" fill="#B8ED50" stroke-width="0.624165" stroke="white"/>
+<circle id="l2_Ellipse 2" cx="5.8089" cy="8.82707" r="0.83222" fill="white" stroke-width="0.624165" stroke="white"/>
+</g>
+</svg></g><g transform="translate(22.366,3.502) rotate(-35.72) translate(-1.137,-1.649)"><svg x="-0.225" y="-0.225" width="2.724" height="3.747" viewBox="0 0 2.72417 3.74756" preserveAspectRatio="none" overflow="visible">
+<path id="l3_Vector 89" d="M0.225058 1.021L2.07277 0.225058M0.225058 1.90222H2.49917M0.225058 2.72658L1.5611 3.52252" stroke-width="0.45" stroke-linecap="round" stroke="#BC99FA"/>
+</svg></g></svg>
