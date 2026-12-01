@@ -64,6 +64,9 @@ export function useMyVerification() {
   return useQuery({ queryKey: profileKeys.verification(), queryFn: getMyVerification });
 }
 
+/** Request errors that mean the badge status shown is out of date. */
+const STALE_STATUS = ['ALREADY_EXISTS', 'BADGE_REAPPLY_TOO_SOON'];
+
 /**
  * Requests the verified badge (`POST /me/verification`). Errors to show: `ALREADY_EXISTS`,
  * `BADGE_REAPPLY_TOO_SOON`, `EMAIL_NOT_VERIFIED`, `PHONE_REQUIRED`, `RATE_LIMITED`.
@@ -73,6 +76,13 @@ export function useRequestVerification() {
   return useMutation({
     mutationFn: (body: CreateVerificationRequest) => requestVerification(body),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: profileKeys.verification() }),
+    // The status changed elsewhere (a pending request, a new wait date): show the current one
+    // (plan §2.1: `canRequestAt` comes from `GET /me/verification`).
+    onError: (error) => {
+      if (error instanceof ApiRequestError && STALE_STATUS.includes(error.code)) {
+        void queryClient.invalidateQueries({ queryKey: profileKeys.verification() });
+      }
+    },
   });
 }
 
