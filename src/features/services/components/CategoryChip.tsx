@@ -25,8 +25,9 @@ export function CategoryChip({ label, icon, selected, onSelect }: CategoryChipPr
           : 'bg-band text-foreground hover:bg-accent hover:text-accent-foreground',
       )}
     >
-      {label}
+      {/* Icon first: in RTL it sits at the right of the label. */}
       <CategoryGlyph icon={icon} />
+      {label}
     </button>
   );
 }
