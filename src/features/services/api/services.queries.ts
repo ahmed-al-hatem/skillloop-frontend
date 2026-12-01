@@ -1,11 +1,27 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import type { PriceQuoteParams } from '../schemas/service-request.schema';
-import type { SearchServicesParams } from '../schemas/service.schema';
 import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
+import { meQueryKey } from '@/features/auth';
+import { walletKeys } from '@/features/wallet';
+import type {
+  CreateServiceRequest,
+  PriceQuoteParams,
+  UpdateServiceRequest,
+} from '../schemas/service-request.schema';
+import type { SearchServicesParams, Service, ServiceStatus } from '../schemas/service.schema';
+import {
+  changeServiceStatus,
+  createService,
   getMyServices,
   getPriceQuote,
   getService,
   searchServices,
+  updateService,
   type MyServicesParams,
 } from './services.api';
 
@@ -77,5 +93,50 @@ export function usePriceQuote(params: PriceQuoteParams | undefined) {
     enabled: Boolean(params),
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+/** After a write: my services, search lists and the service's details change; quotes don't. */
+function refreshServices(queryClient: QueryClient, service: Service) {
+  queryClient.setQueryData(servicesKeys.detail(service.id), service);
+  void queryClient.invalidateQueries({
+    queryKey: servicesKeys.all,
+    predicate: ({ queryKey }) => queryKey[1] !== 'quote',
+  });
+}
+
+/**
+ * Creates a service (`POST /services`). The first one earns gift points (`FIRST_SERVICE_BONUS`),
+ * so the wallet and `me` balances are refetched too.
+ */
+export function useCreateService() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateServiceRequest) => createService(body),
+    onSuccess: (service) => {
+      refreshServices(queryClient, service);
+      void queryClient.invalidateQueries({ queryKey: walletKeys.all });
+      void queryClient.invalidateQueries({ queryKey: meQueryKey });
+    },
+  });
+}
+
+/** Edits my service (`PATCH /services/{id}`). */
+export function useUpdateService() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: UpdateServiceRequest }) =>
+      updateService(id, body),
+    onSuccess: (service) => refreshServices(queryClient, service),
+  });
+}
+
+/** Pauses, activates or archives my service (`PATCH /services/{id}/status`). */
+export function useChangeServiceStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: ServiceStatus }) =>
+      changeServiceStatus(id, status),
+    onSuccess: (service) => refreshServices(queryClient, service),
   });
 }

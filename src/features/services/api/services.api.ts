@@ -2,8 +2,10 @@ import { api } from '@/shared/api/client';
 import { paginatedSchema, type PageParams, type Paginated } from '@/shared/api/types';
 import {
   PriceQuoteSchema,
+  type CreateServiceRequest,
   type PriceQuote,
   type PriceQuoteParams,
+  type UpdateServiceRequest,
 } from '../schemas/service-request.schema';
 import {
   ServiceCardSchema,
@@ -41,4 +43,22 @@ export async function getMyServices(params: MyServicesParams = {}): Promise<Pagi
 export async function getPriceQuote(params: PriceQuoteParams): Promise<PriceQuote> {
   const res = await api.get('/pricing/quote', { params });
   return PriceQuoteSchema.parse(res.data);
+}
+
+/** `POST /services` — creates an ACTIVE service. Needs a verified email and a phone. */
+export async function createService(body: CreateServiceRequest): Promise<Service> {
+  const res = await api.post('/services', body);
+  return ServiceSchema.parse(res.data);
+}
+
+/** `PATCH /services/{id}` — edits my service (only the fields sent). */
+export async function updateService(id: string, body: UpdateServiceRequest): Promise<Service> {
+  const res = await api.patch(`/services/${id}`, body);
+  return ServiceSchema.parse(res.data);
+}
+
+/** `PATCH /services/{id}/status` — pause, activate or archive my service. ARCHIVED is final. */
+export async function changeServiceStatus(id: string, status: ServiceStatus): Promise<Service> {
+  const res = await api.patch(`/services/${id}/status`, { status });
+  return ServiceSchema.parse(res.data);
 }
