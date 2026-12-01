@@ -27,8 +27,8 @@ export function ForbiddenPage({ email }: ForbiddenPageProps) {
   return (
     <div className="flex min-h-dvh flex-col bg-background p-8 text-foreground">
       <header>
-        <img src={logoOnDarkUrl} alt="SkillLoop" className="h-9 w-auto light:hidden" />
-        <img src={logoOnLightUrl} alt="SkillLoop" className="hidden h-9 w-auto light:block" />
+        <img src={logoOnDarkUrl} alt="SkillLoop" className="h-6.5 w-auto light:hidden" />
+        <img src={logoOnLightUrl} alt="SkillLoop" className="hidden h-6.5 w-auto light:block" />
       </header>
 
       <main className="flex flex-1 items-center justify-center py-12">
