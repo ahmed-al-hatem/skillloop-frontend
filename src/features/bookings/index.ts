@@ -1,5 +1,6 @@
 // Public API of the bookings feature. Other code imports ONLY from '@/features/bookings'.
 // Mocks are never exported here, so fake data stays out of the production bundle.
+export { BookingsTab } from './components/BookingsTab';
 export {
   bookingsKeys,
   useBooking,
