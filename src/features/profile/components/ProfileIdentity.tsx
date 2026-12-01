@@ -32,6 +32,8 @@ export type ProfileIdentityProps = {
   nameId: string;
   /** `h1` on a page of its own (public profile), `h2` under a page title (`/me`). */
   nameAs?: 'h1' | 'h2';
+  /** Replaces the plain avatar, e.g. with the editable photo on `/me`. */
+  photo?: ReactNode;
   /** Extra rows under the stats, e.g. the social links. */
   children?: ReactNode;
 };
@@ -44,16 +46,19 @@ export function ProfileIdentity({
   profile,
   nameId,
   nameAs: Name = 'h2',
+  photo,
   children,
 }: ProfileIdentityProps) {
   return (
     <>
-      <Avatar
-        name={profile.fullName}
-        src={profile.photoUrl}
-        decorative
-        className="size-24 text-4xl sm:size-28 sm:text-[44px]"
-      />
+      {photo ?? (
+        <Avatar
+          name={profile.fullName}
+          src={profile.photoUrl}
+          decorative
+          className="size-24 text-4xl sm:size-28 sm:text-[44px]"
+        />
+      )}
 
       <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
         <div className="flex flex-wrap items-center justify-center gap-1.5">
