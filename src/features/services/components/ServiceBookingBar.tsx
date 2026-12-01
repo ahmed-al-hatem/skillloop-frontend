@@ -1,6 +1,5 @@
 import { LoginRequiredDialog, useCurrentUser, useRequireAuth } from '@/features/auth';
 import { Button } from '@/shared/components/ui/Button';
-import { priceUnitLabel } from '../lib/serviceLabels';
 import type { Service } from '../schemas/service.schema';
 import { FactIcon } from './FactIcon';
 import { PointsPrice } from './PointsPrice';
@@ -24,10 +23,7 @@ export function ServiceBookingBar({ service, onBook }: ServiceBookingBarProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle bg-surface px-5 py-4 sm:px-6">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <div className="flex items-baseline gap-2">
-          <PointsPrice value={service.pricePoints} className="text-2xl" iconClassName="size-6" />
-          <span className="text-sm text-muted-foreground">{priceUnitLabel(service)}</span>
-        </div>
+        <PointsPrice value={service.pricePoints} className="text-2xl" iconClassName="size-6" />
         {!bookable ? (
           <p className="text-xs font-semibold text-warning">
             هذه الخدمة متوقفة حالياً ولا يمكن حجزها.

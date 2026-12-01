@@ -3,7 +3,7 @@ import { CategoryGlyph } from '@/features/categories';
 import { Avatar } from '@/shared/components/ui/Avatar';
 import { VerifiedBadge } from '@/shared/components/ui/VerifiedBadge';
 import { ROUTES } from '@/shared/constants/routes';
-import { categoryLabel, completedCount, SERVICE_TYPE_LABELS } from '../lib/serviceLabels';
+import { categoryLabel, SERVICE_TYPE_LABELS } from '../lib/serviceLabels';
 import type { Service } from '../schemas/service.schema';
 import { RatingSummary } from './RatingSummary';
 import { ServiceFacts } from './ServiceFacts';
@@ -40,15 +40,6 @@ export function ServiceDetailsContent({ service, titleId }: ServiceDetailsConten
         >
           {service.title}
         </h2>
-        <div className="relative mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          <RatingSummary ratingAvg={service.ratingAvg} ratingCount={service.ratingCount} />
-          {service.completedCount > 0 && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{completedCount(service.completedCount)}</span>
-            </>
-          )}
-        </div>
       </header>
 
       <div className="flex flex-col gap-6 px-5 py-5 sm:px-6">
@@ -73,6 +64,7 @@ export function ServiceDetailsContent({ service, titleId }: ServiceDetailsConten
                 <RatingSummary
                   ratingAvg={provider.ratingAvg}
                   ratingCount={provider.ratingCount}
+                  compact
                   className="text-xs"
                 />
               )}

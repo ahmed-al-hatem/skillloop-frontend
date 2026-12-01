@@ -95,15 +95,6 @@ export const activeServicesCount = (n: number) =>
     other: '{n} خدمة نشطة',
   });
 
-export const completedCount = (n: number) =>
-  pluralize(n, {
-    one: 'تمّ تنفيذها مرة واحدة',
-    two: 'تمّ تنفيذها مرتين',
-    few: 'تمّ تنفيذها {n} مرات',
-    many: 'تمّ تنفيذها {n} مرة',
-    other: 'تمّ تنفيذها {n} مرة',
-  });
-
 export const daysCount = (n: number) =>
   pluralize(n, {
     one: 'يوم واحد',
