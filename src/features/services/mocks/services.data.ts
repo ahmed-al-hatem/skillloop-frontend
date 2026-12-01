@@ -1,6 +1,12 @@
 import type { Category } from '@/features/categories';
 import type { UserSummary } from '@/shared/schemas/user-summary.schema';
-import type { Complexity, Service, SessionLevel, SessionMode } from '../schemas/service.schema';
+import type {
+  Complexity,
+  Service,
+  ServiceStatus,
+  SessionLevel,
+  SessionMode,
+} from '../schemas/service.schema';
 import adnanPhoto from './assets/provider-adnan.webp';
 import linazPhoto from './assets/provider-linaz.webp';
 import mohammadPhoto from './assets/provider-mohammad.webp';
@@ -30,6 +36,20 @@ const voiceOver = category(8, 'voice-over', 'التعليق الصوتي', 'Voic
 const ai = category(9, 'ai-services', 'ذكاء اصطناعي', 'AI services');
 const other = category(99, 'general', 'مهارات وخدمات أخرى', 'Other skills and services');
 
+/** Every category a service can use (`POST /services` checks `categoryId` against it). */
+export const mockCategories: Category[] = [
+  design,
+  programming,
+  languages,
+  music,
+  cooking,
+  business,
+  marketing,
+  voiceOver,
+  ai,
+  other,
+];
+
 const provider = (
   n: number,
   fullName: string,
@@ -58,6 +78,15 @@ const mona = provider(10, 'منى الزهراني', null, 4.6, 9);
 const khaled = provider(11, 'خالد المطيري', null, 4.4, 11);
 const yousef = provider(12, 'يوسف الحربي', null, 4.5, 8);
 const dana = provider(13, 'دانا سمير', null, 0, 0);
+/** member@skillloop.test (same id as the auth mock): owns the services of `GET /me/services`. */
+const member: UserSummary = {
+  id: '3f6c2a9e-8b1d-4c7a-9e2f-1a2b3c4d5e6f',
+  fullName: 'Samer Haddad',
+  photoUrl: null,
+  ratingAvg: 4.9,
+  ratingCount: 12,
+  hasVerifiedBadge: true,
+};
 
 type Base = {
   title: string;
@@ -69,6 +98,8 @@ type Base = {
   /** [ratingAvg, ratingCount, completedCount] of the service itself. */
   stats: [number, number, number];
   customCategoryName?: string;
+  /** ACTIVE unless set. */
+  status?: ServiceStatus;
 };
 
 function session(
@@ -101,7 +132,7 @@ function deliverable(n: number, days: number, complexity: Complexity, base: Base
 
 function make(
   n: number,
-  { stats: [ratingAvg, ratingCount, completedCount], customCategoryName, ...base }: Base,
+  { stats: [ratingAvg, ratingCount, completedCount], customCategoryName, status, ...base }: Base,
   typeFields: Pick<
     Service,
     'type' | 'durationMinutes' | 'level' | 'mode' | 'deliveryDays' | 'complexity'
@@ -116,7 +147,7 @@ function make(
     ratingAvg,
     ratingCount,
     completedCount,
-    status: 'ACTIVE',
+    status: status ?? 'ACTIVE',
     suggestedPoints: base.pricePoints,
     updatedAt: base.createdAt,
   };
@@ -368,5 +399,47 @@ export const mockServices: Service[] = [
       'نتعلّم أدوات الخط العربي وطريقة بري القلم، ثم نكتب حروف خط الرقعة المفردة والمتصلة مع تمارين تكمل بها وحدك في البيت.',
     createdAt: '2026-11-28T12:00:00Z',
     stats: [0, 0, 0],
+  }),
+  // member@skillloop.test's own services: one per status, so «خدماتي» shows each case.
+  deliverable(101, 5, 'MEDIUM', {
+    title: 'تصميم شعار وهوية بصرية مختصرة',
+    category: design,
+    provider: member,
+    pricePoints: 155,
+    description:
+      'أصمّم لك شعاراً بثلاثة مقترحات ودليل ألوان وخطوط مختصراً، مع ملفات جاهزة للطباعة والشبكات الاجتماعية.',
+    createdAt: '2026-11-05T10:00:00Z',
+    stats: [4.9, 12, 12],
+  }),
+  session(102, 60, 'EXPERT', 'ONLINE', {
+    title: 'مراجعة ملف أعمالك في التصميم',
+    category: design,
+    provider: member,
+    pricePoints: 120,
+    description:
+      'نراجع معاً ملف أعمالك صفحة صفحة: ترتيب المشاريع، طريقة عرضها، وما ينقصه ليجذب العملاء الذين تريدهم.',
+    createdAt: '2026-11-12T14:00:00Z',
+    stats: [0, 0, 0],
+  }),
+  session(103, 120, 'INTERMEDIATE', 'BOTH', {
+    title: 'ورشة Figma للمبتدئين',
+    category: design,
+    provider: member,
+    pricePoints: 200,
+    description:
+      'ساعتان نتعلّم فيهما أساسيات Figma: الإطارات، المكوّنات، والتخطيط التلقائي، ونبني معاً شاشة تطبيق كاملة.',
+    createdAt: '2026-11-15T09:00:00Z',
+    stats: [0, 0, 0],
+    status: 'PAUSED',
+  }),
+  deliverable(104, 3, 'SIMPLE', {
+    title: 'تصميم منشورات لوسائل التواصل',
+    category: design,
+    provider: member,
+    pricePoints: 120,
+    description: 'خمسة تصاميم منشورات بمقاسات إنستغرام وفيسبوك بهوية مشروعك، مع ملف قابل للتعديل.',
+    createdAt: '2026-11-02T08:00:00Z',
+    stats: [4.5, 2, 2],
+    status: 'ARCHIVED',
   }),
 ];
