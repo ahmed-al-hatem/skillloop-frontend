@@ -85,6 +85,16 @@ export const servicesCount = (n: number) =>
     other: '{n} خدمة',
   });
 
+/** «خدماتي» header: the server sets the limit (`LIMIT_REACHED`), so no "/ 10" here (plan §2.1 #2). */
+export const activeServicesCount = (n: number) =>
+  pluralize(n, {
+    one: 'خدمة نشطة واحدة',
+    two: 'خدمتان نشطتان',
+    few: '{n} خدمات نشطة',
+    many: '{n} خدمة نشطة',
+    other: '{n} خدمة نشطة',
+  });
+
 export const completedCount = (n: number) =>
   pluralize(n, {
     one: 'تمّ تنفيذها مرة واحدة',
