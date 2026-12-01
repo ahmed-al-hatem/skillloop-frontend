@@ -51,7 +51,7 @@ export type ApiErrorCode =
   | 'RATE_LIMITED'
   | 'INTERNAL_ERROR';
 
-export type ApiErrorDetail = { field: string; message: string };
+export type ApiErrorDetail = { field: string; message: string; value?: number | string };
 
 /** Error response in the contract shape: `{ error: { code, message, details } }`. */
 export function apiError(
