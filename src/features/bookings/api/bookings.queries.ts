@@ -1,0 +1,66 @@
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
+import {
+  BookingStatusSchema,
+  type BookingListRole,
+  type BookingStatus,
+  type ListBookingsParams,
+} from '../schemas/booking.schema';
+import { getBooking, listBookings } from './bookings.api';
+
+export const bookingsKeys = {
+  all: ['bookings'] as const,
+  lists: () => [...bookingsKeys.all, 'list'] as const,
+  list: (params: ListBookingsParams) => [...bookingsKeys.lists(), params] as const,
+  details: () => [...bookingsKeys.all, 'detail'] as const,
+  detail: (id: string) => [...bookingsKeys.details(), id] as const,
+};
+
+/** One page of `GET /bookings`. Invalidate `bookingsKeys.all` after any booking action. */
+export function useBookings(params: ListBookingsParams) {
+  return useQuery({
+    queryKey: bookingsKeys.list(params),
+    queryFn: () => listBookings(params),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** `GET /bookings/{id}`. Pass `null` to send nothing (no booking open). */
+export function useBooking(id: string | null) {
+  return useQuery({
+    queryKey: bookingsKeys.detail(id ?? ''),
+    queryFn: () => getBooking(id ?? ''),
+    enabled: Boolean(id),
+  });
+}
+
+export type BookingCounts = { total: number | undefined } & Partial<Record<BookingStatus, number>>;
+
+/**
+ * How many bookings a side has, in total and per status. The API has no counts endpoint, so this
+ * reads `meta.total` of `GET /bookings?role=&status=&pageSize=1` (one tiny request per status).
+ */
+export function useBookingCounts(role: BookingListRole) {
+  const statuses = BookingStatusSchema.options;
+  const queries = useQueries({
+    queries: [undefined, ...statuses].map((status) => {
+      const params: ListBookingsParams = { role, status, pageSize: 1 };
+      return { queryKey: bookingsKeys.list(params), queryFn: () => listBookings(params) };
+    }),
+  });
+  const counts: BookingCounts = { total: queries[0].data?.meta.total };
+  statuses.forEach((status, i) => {
+    const total = queries[i + 1].data?.meta.total;
+    if (total !== undefined) counts[status] = total;
+  });
+  return counts;
+}
+
+/** Requests waiting for my answer as a provider (badge on the tab and the role switcher). */
+export function usePendingProviderCount() {
+  const params: ListBookingsParams = { role: 'provider', status: 'PENDING', pageSize: 1 };
+  const query = useQuery({
+    queryKey: bookingsKeys.list(params),
+    queryFn: () => listBookings(params),
+  });
+  return query.data?.meta.total;
+}
