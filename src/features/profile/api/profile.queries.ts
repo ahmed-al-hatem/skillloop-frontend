@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ApiRequestError } from '@/shared/api/client';
+import { QUERY_RETRY } from '@/shared/constants/query';
 import type { LinkInput, LinkUpdate } from '../schemas/profile.schema';
 import { addMyLink, deleteMyLink, getMyLinks, getPublicProfile, updateMyLink } from './profile.api';
 
@@ -49,5 +51,8 @@ export function usePublicProfile(id: string | undefined) {
     queryKey: profileKeys.publicProfile(id ?? ''),
     queryFn: () => getPublicProfile(id ?? ''),
     enabled: Boolean(id),
+    // A missing or suspended member won't appear on a retry: show «غير متاح» right away.
+    retry: (failureCount, error) =>
+      !(error instanceof ApiRequestError && error.status === 404) && failureCount < QUERY_RETRY,
   });
 }
