@@ -106,6 +106,7 @@ export const LINK_PLATFORMS: readonly LinkPlatform[] = [
 
 const byKey = new Map(LINK_PLATFORMS.map((platform) => [platform.key, platform]));
 const OTHER = byKey.get('other')!;
+const GENERIC = ['portfolio', 'other'];
 
 /** `example.com` from `https://www.example.com/x` (also without the scheme). */
 export function hostOf(url: string) {
@@ -128,4 +129,97 @@ export function platformOf(link: Pick<Link, 'name' | 'url'>) {
     LINK_PLATFORMS.find((p) => !p.hosts && p.label.toLowerCase() === link.name.toLowerCase()) ??
     OTHER
   );
+}
+
+/** `linkedin.com/in/samer` for lists. */
+export const shortUrl = (url: string) =>
+  url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+
+export type ResolvedLink = {
+  platform?: LinkPlatform;
+  /** The https URL that will be saved, when valid. */
+  url?: string;
+  error?: string;
+  /** The error can be fixed by adding `https://`. */
+  canAddHttps?: boolean;
+  /** The platform was recognised from the domain. */
+  detected?: boolean;
+};
+
+/**
+ * Turns what the member typed (a full URL or a username) into the link to save, with the design's
+ * messages. `chosen` is the platform picked in the form; `others` are the member's other links.
+ */
+export function resolveLink(
+  raw: string,
+  chosen: LinkPlatform | undefined,
+  others: readonly Link[],
+): ResolvedLink {
+  const value = raw.trim();
+  if (!value) return { platform: chosen, error: 'الصق الرابط أو اكتب اسم المستخدم' };
+
+  const known = detectPlatform(value);
+  const urlLike =
+    /^[a-z]+:\/\//i.test(value) ||
+    /^www\./i.test(value) ||
+    value.includes('/') ||
+    Boolean(known) ||
+    /\.[a-z]{2,}$/i.test(value);
+  const used = (platform: LinkPlatform) =>
+    others.some((link) => platformOf(link).key === platform.key);
+
+  let result: ResolvedLink;
+  if (known) {
+    const rest = value.replace(/^[a-z]+:\/\//i, '').replace(/^www\./i, '');
+    result = /^[^/]+\/\S+/.test(rest)
+      ? { platform: known, url: `https://${rest}`, detected: true }
+      : { platform: known, error: `أكمل الرابط بعد ${known.hosts![0]}/`, detected: true };
+  } else if (urlLike) {
+    const platform =
+      chosen && GENERIC.includes(chosen.key)
+        ? chosen
+        : chosen
+          ? undefined
+          : byKey.get(used(byKey.get('portfolio')!) ? 'other' : 'portfolio');
+    if (chosen?.hosts) {
+      result = {
+        platform: chosen,
+        error: `هذا ليس رابط ${chosen.label}. الصق رابطاً من ${chosen.hosts[0]} أو اكتب اسم المستخدم فقط`,
+      };
+    } else if (/^http:\/\//i.test(value)) {
+      result = { platform, error: 'استخدم رابطاً آمناً يبدأ بـ https://' };
+    } else if (!/^https:\/\//i.test(value)) {
+      result = {
+        platform,
+        error: `روابط ${platform?.label ?? ''} يجب أن تبدأ بـ https://`,
+        canAddHttps: true,
+      };
+    } else if (!/\.[a-z]{2,}/i.test(hostOf(value))) {
+      result = { platform, error: 'الرابط غير مكتمل' };
+    } else {
+      result = { platform, url: value };
+    }
+  } else {
+    const user = value.replace(/^@/, '');
+    if (!chosen) result = { error: 'اختر المنصة من الأيقونة، أو الصق الرابط كاملاً' };
+    else if (!chosen.userPrefix)
+      result = { platform: chosen, error: `روابط ${chosen.label} تُكتب كاملة وتبدأ بـ https://` };
+    else if (!/^[A-Za-z0-9._-]{1,50}$/.test(user))
+      result = { platform: chosen, error: 'اسم المستخدم فيه رموز غير مسموحة' };
+    else result = { platform: chosen, url: chosen.userPrefix + user };
+  }
+
+  const platform = result.platform ?? chosen;
+  if (!result.error && platform?.one && used(platform)) {
+    return {
+      ...result,
+      url: undefined,
+      error: `أضفت رابط ${platform.label} من قبل. عدّله من القائمة بدل إضافته مرة ثانية.`,
+    };
+  }
+  const same = (a: string, b: string) => a.replace(/\/$/, '') === b.replace(/\/$/, '');
+  if (!result.error && result.url && others.some((link) => same(link.url, result.url!))) {
+    return { ...result, url: undefined, error: 'هذا الرابط مضاف من قبل.' };
+  }
+  return result;
 }

@@ -9,11 +9,10 @@ import { ServiceCardSkeleton } from './ServiceCardSkeleton';
 const SKELETON_CARDS = 6;
 
 /**
- * 1 column on phones, 2 on tablets, 3 from `lg` up (never more). Flex + centered wrap
- * so an incomplete last row stays centered instead of hugging one side.
+ * 1 column on phones, 2 on tablets, 3 from `lg` up (never more). A real grid, so an
+ * incomplete last row keeps the cards at the start side and leaves the rest empty.
  */
-const GRID = 'flex flex-wrap justify-center gap-6';
-const GRID_ITEM = 'w-full min-[560px]:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]';
+const GRID = 'grid grid-cols-1 gap-6 min-[560px]:grid-cols-2 lg:grid-cols-3';
 
 export type ServiceResultsProps = {
   services: ServiceCardData[];
@@ -51,7 +50,7 @@ export function ServiceResults({
     return (
       <ul className={GRID} aria-busy="true" aria-label="جارٍ تحميل الخدمات">
         {Array.from({ length: SKELETON_CARDS }, (_, i) => (
-          <li key={i} className={GRID_ITEM}>
+          <li key={i}>
             <ServiceCardSkeleton />
           </li>
         ))}
@@ -79,7 +78,7 @@ export function ServiceResults({
         aria-busy={isUpdating}
       >
         {services.map((service) => (
-          <li key={service.id} className={GRID_ITEM}>
+          <li key={service.id}>
             <ServiceCard service={service} href={serviceHref(service.id)} />
           </li>
         ))}
