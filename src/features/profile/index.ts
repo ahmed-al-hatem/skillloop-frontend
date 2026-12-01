@@ -10,7 +10,10 @@ export {
   profileKeys,
   useAddMyLink,
   useDeleteMyLink,
+  useAddMySkill,
+  useDeleteMySkill,
   useMyLinks,
+  useMySkills,
   useMyVerification,
   usePublicProfile,
   useRequestVerification,
@@ -43,3 +46,8 @@ export {
   type VerificationRequest,
   type VerificationStatus,
 } from './schemas/profile.schema';
+export {
+  AddSkillRequestSchema,
+  MAX_SKILLS_PER_KIND,
+  type AddSkillRequest,
+} from './schemas/skill.schema';

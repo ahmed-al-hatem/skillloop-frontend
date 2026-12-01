@@ -2,10 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiRequestError } from '@/shared/api/client';
 import { QUERY_RETRY } from '@/shared/constants/query';
 import type { CreateVerificationRequest, LinkInput, LinkUpdate } from '../schemas/profile.schema';
+import type { AddSkillRequest } from '../schemas/skill.schema';
 import {
   addMyLink,
+  addMySkill,
   deleteMyLink,
+  deleteMySkill,
   getMyLinks,
+  getMySkills,
   getMyVerification,
   getPublicProfile,
   requestVerification,
@@ -15,6 +19,7 @@ import {
 export const profileKeys = {
   all: ['profile'] as const,
   links: () => [...profileKeys.all, 'links'] as const,
+  skills: () => [...profileKeys.all, 'skills'] as const,
   verification: () => [...profileKeys.all, 'verification'] as const,
   publicProfiles: () => [...profileKeys.all, 'public'] as const,
   publicProfile: (id: string) => [...profileKeys.publicProfiles(), id] as const,
@@ -81,4 +86,31 @@ export function usePublicProfile(id: string | undefined) {
     retry: (failureCount, error) =>
       !(error instanceof ApiRequestError && error.status === 404) && failureCount < QUERY_RETRY,
   });
+}
+
+/** My skills, both kinds (`GET /me/skills`). */
+export function useMySkills() {
+  return useQuery({ queryKey: profileKeys.skills(), queryFn: getMySkills });
+}
+
+/** Skill writes change my skills and my public profile. */
+function useSkillMutation<TVars>(mutationFn: (vars: TVars) => Promise<unknown>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: profileKeys.skills() });
+      void queryClient.invalidateQueries({ queryKey: profileKeys.publicProfiles() });
+    },
+  });
+}
+
+/** Adds a skill (`POST /me/skills`). */
+export function useAddMySkill() {
+  return useSkillMutation((body: AddSkillRequest) => addMySkill(body));
+}
+
+/** Removes a skill (`DELETE /me/skills/{id}`). */
+export function useDeleteMySkill() {
+  return useSkillMutation((id: string) => deleteMySkill(id));
 }
