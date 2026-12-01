@@ -5,6 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { meQueryKey } from '@/features/auth';
 import { walletKeys } from '@/features/wallet';
 import { toApiError } from '@/shared/api/client';
 import {
@@ -14,6 +15,7 @@ import {
   type ListBookingsParams,
 } from '../schemas/booking.schema';
 import {
+  createBooking,
   getBooking,
   listBookings,
   runBookingAction,
@@ -76,6 +78,25 @@ export function usePendingProviderCount() {
     queryFn: () => listBookings(params),
   });
   return query.data?.meta.total;
+}
+
+/**
+ * `POST /bookings`. On success the new booking seeds its detail cache. After any answer the
+ * bookings lists, the wallet and `me` are refetched: the server holds the points, so the
+ * balance shown anywhere comes from it again (the UI never subtracts points itself).
+ */
+export function useCreateBooking() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createBooking,
+    onSuccess: (booking) => queryClient.setQueryData(bookingsKeys.detail(booking.id), booking),
+    // Not awaited: the result screen shows at once while the balances refresh behind it.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: bookingsKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: walletKeys.all });
+      void queryClient.invalidateQueries({ queryKey: meQueryKey });
+    },
+  });
 }
 
 /**

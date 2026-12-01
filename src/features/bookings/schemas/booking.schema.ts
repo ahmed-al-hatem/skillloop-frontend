@@ -130,6 +130,27 @@ export const BookingDetailsSchema = z.object({
 });
 export type BookingDetails = z.infer<typeof BookingDetailsSchema>;
 
+/** `note` limits of `CreateBookingRequest`. */
+export const BOOKING_NOTE_MIN = 10;
+export const BOOKING_NOTE_MAX = 500;
+
+/** `CreateBookingRequest`: body of `POST /bookings`. */
+export const CreateBookingRequestSchema = z.object({
+  /** An ACTIVE service of another member. */
+  serviceId: z.string().min(1),
+  /** What the receiver needs and when they are free. */
+  note: z
+    .string()
+    .trim()
+    .min(BOOKING_NOTE_MIN, `اكتب ${BOOKING_NOTE_MIN} أحرف على الأقل.`)
+    .max(BOOKING_NOTE_MAX, `الحد الأقصى ${BOOKING_NOTE_MAX} حرف.`),
+});
+export type CreateBookingRequest = z.infer<typeof CreateBookingRequestSchema>;
+
+/** The booking form: the member types only the note. */
+export const BookingNoteFormSchema = CreateBookingRequestSchema.pick({ note: true });
+export type BookingNoteForm = z.infer<typeof BookingNoteFormSchema>;
+
 /** Query of `GET /bookings`. */
 export type ListBookingsParams = PageParams & {
   role?: BookingListRole;
