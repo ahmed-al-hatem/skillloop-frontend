@@ -15,6 +15,8 @@ import {
   mockVerifications,
   NOT_ACTIVATED,
 } from './profile.data';
+import { skillsHandlers } from './skills.handlers';
+import { mockSkills } from './skills.data';
 
 /** Member id from a valid fake access token `mock-access.<userId>.<expiresAtMs>` (see auth mocks). */
 function userIdFromRequest(request: Request) {
@@ -158,6 +160,9 @@ export const profileHandlers = [
       ...profile,
       hasVerifiedBadge: hasBadge(profile.id),
       links: mockLinks[profile.id] ?? [],
+      skills: mockSkills[profile.id] ?? [],
     });
   }),
+
+  ...skillsHandlers,
 ];
