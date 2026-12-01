@@ -53,7 +53,7 @@ export function ServiceFacts({ service }: ServiceFactsProps) {
       {facts.map((fact) => (
         <li
           key={fact.icon}
-          className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-band/60 py-2 ps-4 pe-2"
+          className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-band/60 px-3 py-2"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
             <FactIcon name={fact.icon} className="size-5" />
