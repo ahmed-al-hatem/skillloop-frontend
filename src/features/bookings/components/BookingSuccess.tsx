@@ -46,7 +46,7 @@ export function BookingSuccess({ booking, titleId, decoration, onClose }: Bookin
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-        <header className="relative flex shrink-0 flex-col items-center gap-2 overflow-hidden bg-band px-4 pt-3 pb-14 text-center sm:gap-3 sm:px-6 sm:pt-5 sm:pb-16">
+        <header className="relative flex shrink-0 flex-col items-center gap-2 overflow-hidden bg-accent px-4 pt-3 pb-14 text-center sm:gap-3 sm:px-6 sm:pt-5 sm:pb-16 light:bg-band">
           {decoration && (
             <span className="pointer-events-none absolute -end-2.5 -bottom-10 size-40 -rotate-12 opacity-12 [&>*]:size-full">
               {decoration}

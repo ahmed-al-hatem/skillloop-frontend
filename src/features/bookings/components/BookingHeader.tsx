@@ -40,11 +40,13 @@ export function BookingHeader({
   return (
     <header
       className={cn(
-        'relative flex shrink-0 flex-col overflow-hidden bg-band px-4 pt-3 sm:px-6 sm:pt-4',
+        // Dark `band` is almost the dialog's own color, so dark mode uses the purple tint instead.
+        'relative flex shrink-0 flex-col overflow-hidden bg-accent px-4 pt-3 sm:px-6 sm:pt-4 light:bg-band',
         full ? 'gap-4 pb-5 sm:gap-[18px] sm:pb-6' : 'gap-3 pb-4 sm:pb-5',
       )}
     >
-      {decoration && (
+      {/* Full header only: in the compact row it would sit behind the price chip. */}
+      {full && decoration && (
         <span className="pointer-events-none absolute end-2 -bottom-8 size-36 -rotate-12 opacity-15 [&>*]:size-full">
           {decoration}
         </span>
