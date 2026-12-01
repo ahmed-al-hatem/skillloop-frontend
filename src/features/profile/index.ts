@@ -11,7 +11,9 @@ export {
   useAddMyLink,
   useDeleteMyLink,
   useMyLinks,
+  useMyVerification,
   usePublicProfile,
+  useRequestVerification,
   useUpdateMyLink,
 } from './api/profile.queries';
 export { profileRoutes } from './routes';
@@ -26,12 +28,18 @@ export {
   type UpdateMeRequest,
 } from './schemas/account.schema';
 export {
+  CreateVerificationRequestSchema,
   LinkInputSchema,
   LinkUpdateSchema,
   MAX_LINKS,
+  MAX_PROOF_LINKS,
+  type CreateVerificationRequest,
   type Link,
   type LinkInput,
   type LinkUpdate,
+  type MyVerification,
   type PublicProfile,
   type Skill,
+  type VerificationRequest,
+  type VerificationStatus,
 } from './schemas/profile.schema';

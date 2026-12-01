@@ -1,10 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { LinkInput, LinkUpdate } from '../schemas/profile.schema';
-import { addMyLink, deleteMyLink, getMyLinks, getPublicProfile, updateMyLink } from './profile.api';
+import type { CreateVerificationRequest, LinkInput, LinkUpdate } from '../schemas/profile.schema';
+import {
+  addMyLink,
+  deleteMyLink,
+  getMyLinks,
+  getMyVerification,
+  getPublicProfile,
+  requestVerification,
+  updateMyLink,
+} from './profile.api';
 
 export const profileKeys = {
   all: ['profile'] as const,
   links: () => [...profileKeys.all, 'links'] as const,
+  verification: () => [...profileKeys.all, 'verification'] as const,
   publicProfiles: () => [...profileKeys.all, 'public'] as const,
   publicProfile: (id: string) => [...profileKeys.publicProfiles(), id] as const,
 };
@@ -41,6 +50,23 @@ export function useUpdateMyLink() {
 /** Removes a link (`DELETE /me/links/{id}`). */
 export function useDeleteMyLink() {
   return useLinkMutation((id: string) => deleteMyLink(id));
+}
+
+/** My verified-badge status (`GET /me/verification`). */
+export function useMyVerification() {
+  return useQuery({ queryKey: profileKeys.verification(), queryFn: getMyVerification });
+}
+
+/**
+ * Requests the verified badge (`POST /me/verification`). Errors to show: `ALREADY_EXISTS`,
+ * `BADGE_REAPPLY_TOO_SOON`, `EMAIL_NOT_VERIFIED`, `PHONE_REQUIRED`, `RATE_LIMITED`.
+ */
+export function useRequestVerification() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateVerificationRequest) => requestVerification(body),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: profileKeys.verification() }),
+  });
 }
 
 /** A member's public profile (`GET /users/{id}`). `NOT_FOUND` for unknown or suspended members. */

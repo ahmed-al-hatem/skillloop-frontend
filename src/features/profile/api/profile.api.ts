@@ -2,11 +2,16 @@ import { api } from '@/shared/api/client';
 import { listSchema } from '@/shared/api/types';
 import {
   LinkSchema,
+  MyVerificationSchema,
   PublicProfileSchema,
+  VerificationRequestSchema,
+  type CreateVerificationRequest,
   type Link,
   type LinkInput,
   type LinkUpdate,
+  type MyVerification,
   type PublicProfile,
+  type VerificationRequest,
 } from '../schemas/profile.schema';
 
 /** `GET /me/links` — my links. */
@@ -30,6 +35,20 @@ export async function updateMyLink(id: string, body: LinkUpdate): Promise<Link> 
 /** `DELETE /me/links/{id}` (204). */
 export async function deleteMyLink(id: string): Promise<void> {
   await api.delete(`/me/links/${id}`);
+}
+
+/** `GET /me/verification` — my verified-badge status and latest request (VER-08). */
+export async function getMyVerification(): Promise<MyVerification> {
+  const res = await api.get('/me/verification');
+  return MyVerificationSchema.parse(res.data);
+}
+
+/** `POST /me/verification` — requests the badge (PENDING). Needs a verified email and a phone. */
+export async function requestVerification(
+  body: CreateVerificationRequest,
+): Promise<VerificationRequest> {
+  const res = await api.post('/me/verification', body);
+  return VerificationRequestSchema.parse(res.data);
 }
 
 /** `GET /users/{id}` — a member's public profile. Public. Suspended members answer 404. */
