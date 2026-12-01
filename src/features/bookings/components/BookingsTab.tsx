@@ -8,7 +8,10 @@ import { ROUTES } from '@/shared/constants/routes';
 import { useBookingCounts, useBookings, usePendingProviderCount } from '../api/bookings.queries';
 import { BOOKING_STATUS } from '../lib/bookingLabels';
 import type { BookingListRole, BookingStatus } from '../schemas/booking.schema';
+import { BookingActionButtons } from './BookingActionButtons';
+import { BookingActionDialogs, type BookingActionTarget } from './BookingActionDialogs';
 import { BookingCard } from './BookingCard';
+import { BookingDetailDrawer } from './BookingDetailDrawer';
 import { BookingListSkeleton } from './BookingListSkeleton';
 import { BookingStatusFilter } from './BookingStatusFilter';
 
@@ -36,7 +39,8 @@ export function BookingsTab() {
   const [role, setRole] = useState<BookingListRole>('receiver');
   const [status, setStatus] = useState<BookingStatus | null>(null);
   const [page, setPage] = useState(1);
-  const [, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [target, setTarget] = useState<BookingActionTarget | null>(null);
 
   const receiverTotal = useBookings({ role: 'receiver', pageSize: 1 }).data?.meta.total;
   const providerTotal = useBookings({ role: 'provider', pageSize: 1 }).data?.meta.total;
@@ -113,7 +117,13 @@ export function BookingsTab() {
       <>
         <ul aria-label={copy.heading} className="flex flex-col gap-2.5">
           {items.map((booking) => (
-            <BookingCard key={booking.id} booking={booking} onOpen={setOpenId} />
+            <BookingCard
+              key={booking.id}
+              booking={booking}
+              onOpen={setOpenId}
+              onAccept={(b) => setTarget({ booking: b, action: 'ACCEPT' })}
+              onDecline={(b) => setTarget({ booking: b, action: 'DECLINE' })}
+            />
           ))}
         </ul>
         {list.data.meta.total > PAGE_SIZE && (
@@ -152,6 +162,17 @@ export function BookingsTab() {
         <BookingStatusFilter value={status} onChange={changeStatus} counts={counts} />
       )}
       {renderList()}
+      <BookingDetailDrawer
+        bookingId={openId}
+        onClose={() => setOpenId(null)}
+        renderActions={(booking) => (
+          <BookingActionButtons
+            booking={booking}
+            onAction={(action) => setTarget({ booking, action })}
+          />
+        )}
+      />
+      <BookingActionDialogs target={target} onClose={() => setTarget(null)} />
     </section>
   );
 }
