@@ -1,0 +1,108 @@
+import { Link, useParams } from 'react-router';
+import { useCurrentUser } from '@/features/auth';
+import { ApiRequestError } from '@/shared/api/client';
+import { ErrorState } from '@/shared/components/ErrorState';
+import { Skeleton } from '@/shared/components/ui/Skeleton';
+import { ROUTES } from '@/shared/constants/routes';
+import { cn } from '@/shared/lib/cn';
+import { usePublicProfile } from '../api/profile.queries';
+import { ProfileIcon } from '../components/ProfileIcon';
+import { ProfileIdentity } from '../components/ProfileIdentity';
+import { ProfileLinks } from '../components/ProfileLinks';
+import { PublicReviews } from '../components/PublicReviews';
+import { PublicServices } from '../components/PublicServices';
+
+const EYE = 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z';
+const card = 'rounded-[14px] border border-border bg-surface-raised p-5';
+
+/**
+ * `/users/:id` (design `ProfilePublic`): what anyone can see of a member. Never the email or the
+ * phone (PROF-07). The member viewing their own profile gets a «هكذا يرى الآخرون ملفك» banner.
+ * Skills are in the contract but have no place in the design yet (plan §2, conflict #1).
+ */
+export function PublicProfilePage() {
+  const { id } = useParams<{ id: string }>();
+  const { data: me } = useCurrentUser();
+  const profile = usePublicProfile(id);
+
+  const notFound = profile.error instanceof ApiRequestError && profile.error.status === 404;
+
+  return (
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pt-6 pb-14 sm:px-8 sm:pt-7">
+      {profile.data && <title>{`${profile.data.fullName} · SkillLoop`}</title>}
+
+      {me && me.id === id && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-accent px-4 py-3 text-sm text-accent-foreground"
+        >
+          <span className="inline-flex items-center gap-2">
+            <ProfileIcon d={EYE} />
+            هكذا يرى الآخرون ملفك. البريد والهاتف لا يظهران هنا.
+          </span>
+          <Link to={ROUTES.profile} className="font-semibold text-primary hover:underline">
+            العودة إلى ملفي
+          </Link>
+        </div>
+      )}
+
+      {profile.isPending ? (
+        <div aria-busy="true" aria-label="جارٍ تحميل الملف" className="flex flex-col gap-5">
+          <Skeleton className="h-44 rounded-[14px]" />
+          <Skeleton className="h-28 rounded-[14px]" />
+          <Skeleton className="h-56 rounded-[14px]" />
+        </div>
+      ) : notFound ? (
+        <div
+          role="alert"
+          className={cn(card, 'flex flex-col items-center gap-3 py-12 text-center')}
+        >
+          <h1 className="text-2xl font-bold">هذا الملف غير متاح</h1>
+          <p className="text-muted-foreground">ربما أُغلق الحساب أو أن الرابط غير صحيح.</p>
+          <Link
+            to={ROUTES.skills}
+            className="mt-2 inline-flex h-11 items-center rounded-[10px] bg-primary px-5 text-sm font-bold text-primary-foreground hover:bg-primary/90"
+          >
+            استكشف المهارات
+          </Link>
+        </div>
+      ) : profile.isError ? (
+        <ErrorState
+          error={profile.error}
+          onRetry={() => void profile.refetch()}
+          isRetrying={profile.isRefetching}
+        />
+      ) : (
+        <>
+          <section
+            aria-labelledby="public-name"
+            className={cn(
+              card,
+              'flex flex-col items-center gap-5 text-center sm:flex-row sm:gap-6 sm:p-6 sm:text-start',
+            )}
+          >
+            <ProfileIdentity profile={profile.data} nameId="public-name" nameAs="h1">
+              <ProfileLinks links={profile.data.links} />
+            </ProfileIdentity>
+          </section>
+
+          <section aria-labelledby="public-about" className={cn(card, 'flex flex-col gap-3')}>
+            <h2 id="public-about" className="text-lg font-bold">
+              نبذة
+            </h2>
+            {profile.data.bio ? (
+              <p dir="auto" className="leading-[1.9] whitespace-pre-line text-foreground/90">
+                {profile.data.bio}
+              </p>
+            ) : (
+              <p className="text-muted-foreground">لم يكتب نبذة بعد.</p>
+            )}
+          </section>
+
+          <PublicServices services={profile.data.services} />
+          <PublicReviews userId={profile.data.id} ratingCount={profile.data.ratingCount} />
+        </>
+      )}
+    </div>
+  );
+}
