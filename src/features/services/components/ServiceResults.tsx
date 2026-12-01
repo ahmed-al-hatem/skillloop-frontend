@@ -6,10 +6,14 @@ import type { ServiceCard as ServiceCardData } from '../schemas/service.schema';
 import { ServiceCard } from './ServiceCard';
 import { ServiceCardSkeleton } from './ServiceCardSkeleton';
 
-const SKELETON_CARDS = 8;
+const SKELETON_CARDS = 6;
 
-/** 1 column on phones, then 2 / 3 / 4 — cards stay close to the 250px of the design. */
-const GRID = 'grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
+/**
+ * 1 column on phones, 2 on tablets, 3 from `lg` up (never more). Flex + centered wrap
+ * so an incomplete last row stays centered instead of hugging one side.
+ */
+const GRID = 'flex flex-wrap justify-center gap-6';
+const GRID_ITEM = 'w-full min-[560px]:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]';
 
 export type ServiceResultsProps = {
   services: ServiceCardData[];
@@ -47,7 +51,7 @@ export function ServiceResults({
     return (
       <ul className={GRID} aria-busy="true" aria-label="جارٍ تحميل الخدمات">
         {Array.from({ length: SKELETON_CARDS }, (_, i) => (
-          <li key={i}>
+          <li key={i} className={GRID_ITEM}>
             <ServiceCardSkeleton />
           </li>
         ))}
@@ -75,7 +79,7 @@ export function ServiceResults({
         aria-busy={isUpdating}
       >
         {services.map((service) => (
-          <li key={service.id}>
+          <li key={service.id} className={GRID_ITEM}>
             <ServiceCard service={service} href={serviceHref(service.id)} />
           </li>
         ))}

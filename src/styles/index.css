@@ -74,6 +74,7 @@
 
   /* Public site (home page design): tinted section bands and star ratings. */
   --band: #23202e;
+  --results-band: #1b1a22;
   --rating: #fbbf24;
 
   /* Motion (admin design). All of it is turned off under prefers-reduced-motion. */
@@ -118,6 +119,7 @@
   --danger-foreground: var(--brand-white);
 
   --band: #e8eaff;
+  --results-band: #f7f7f7;
   --rating: #ffcc00;
 }
 
@@ -160,6 +162,7 @@
   --color-danger-muted: var(--danger-muted);
   --color-danger-foreground: var(--danger-foreground);
   --color-band: var(--band);
+  --color-results-band: var(--results-band);
   --color-rating: var(--rating);
 
   /* Raw brand colors — for marketing/illustration only; prefer the semantic tokens above. */

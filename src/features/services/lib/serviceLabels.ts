@@ -76,15 +76,6 @@ export const reviewsCount = (n: number) =>
     other: '{n} تقييم',
   });
 
-export const servicesCount = (n: number) =>
-  pluralize(n, {
-    one: 'خدمة واحدة',
-    two: 'خدمتان',
-    few: '{n} خدمات',
-    many: '{n} خدمة',
-    other: '{n} خدمة',
-  });
-
 /** «خدماتي» header: the server sets the limit (`LIMIT_REACHED`), so no "/ 10" here (plan §2.1 #2). */
 export const activeServicesCount = (n: number) =>
   pluralize(n, {
