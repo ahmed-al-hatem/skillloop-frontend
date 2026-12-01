@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import { adminRoutes } from '@/admin-features/core';
 import { authRoutes } from '@/features/auth';
 import { homeRoutes } from '@/features/home';
+import { profileRoutes } from '@/features/profile';
 import { servicesRoutes } from '@/features/services';
 import { AuthLayout } from './layouts/AuthLayout';
 import { MainLayout } from './layouts/MainLayout';
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       ...homeRoutes,
+      ...profileRoutes,
       ...servicesRoutes,
       // Linked pages that aren't built yet (see placeholderRoutes.tsx).
       ...placeholderRoutes,

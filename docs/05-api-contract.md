@@ -6,7 +6,7 @@ The agreement between frontend and backend is the backend team's **OpenAPI file*
 
 ## Where to find it
 
-- Ask the backend team for the latest `openapi.yaml`. Keep a local copy at `local-docs/api/openapi.yaml`. The `local-docs/` folder is in `.gitignore`, so it is **not** committed to this repo.
+- Ask the backend team for the latest `openapi.yaml`. The current copy is committed at `docs/back-docs/openapi.yaml`, next to the SRS, ERD and flows. Replace it with the new file in its own PR and don't edit it by hand.
 - To read it comfortably, open it in VS Code with an OpenAPI preview extension, or paste it into https://editor.swagger.io.
 - Each endpoint lists who can call it (anyone / member / verified member / admin) and the SRS requirement it implements.
 

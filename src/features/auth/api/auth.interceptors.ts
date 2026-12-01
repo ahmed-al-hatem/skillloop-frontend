@@ -68,6 +68,8 @@ export function registerAuthInterceptors(
     // Reject as is: returning nothing would make the client clear the tokens, and a signed-in
     // member who opens a used verify link must stay signed in.
     if (isAuthEndpoint(request.url)) return Promise.reject(error);
+    // A wrong current password (`POST /me/change-password`) is not an expired session.
+    if (error.code === 'INVALID_CREDENTIALS') return Promise.reject(error);
 
     const expire = () => {
       tokenStorage.clear();

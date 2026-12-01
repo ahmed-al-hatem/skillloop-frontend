@@ -30,7 +30,7 @@ Thumbs.db
 # Claude Code personal settings
 .claude/settings.local.json
 
-# Local backend docs (SRS, ERD, openapi.yaml) — see docs/05-api-contract.md
+# Local working notes and plans (the backend docs live in docs/back-docs/)
 local-docs/
 
 # Design from figma

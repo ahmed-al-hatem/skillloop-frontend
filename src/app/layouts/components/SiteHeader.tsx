@@ -9,6 +9,8 @@ import { cn } from '@/shared/lib/cn';
 import bellUrl from '../assets/bell.svg';
 import unreadBellUrl from '../assets/bell_n.svg';
 import { HeaderPoints } from './HeaderPoints';
+import { MobileUserLinks } from './MobileUserLinks';
+import { UserMenu } from './UserMenu';
 
 type NavItem = {
   label: string;
@@ -133,6 +135,7 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
         <div className="hidden items-center gap-4 justify-self-end lg:flex">
           <ThemeToggle />
           {actions}
+          {user && <UserMenu user={user} />}
         </div>
 
         <button
@@ -166,6 +169,7 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
             <ThemeToggle />
             {actions}
           </div>
+          {user && <MobileUserLinks onNavigate={close} />}
         </div>
       )}
     </header>

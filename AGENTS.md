@@ -6,7 +6,7 @@ Human docs live in `docs/` (start at `docs/README.md`).
 
 ## Project
 
-SkillLoop is a skill-exchange platform where people trade skills using **points** instead of money: members offer services, others book them with points, the points are held until the work is confirmed, and both sides review each other. The full model is in the backend's SRS and `openapi.yaml`.
+SkillLoop is a skill-exchange platform where people trade skills using **points** instead of money: members offer services, others book them with points, the points are held until the work is confirmed, and both sides review each other. The full model is in the backend's reference docs in `docs/back-docs/` (`SRS-ar.md`, `ERD.md`, `FLOWS.md`, `openapi.yaml`). They are copied verbatim from the backend team; never edit them by hand.
 
 Screens are built from the **Figma designs**. Until a design arrives for a feature, there is no screen for it — don't invent UI.
 
@@ -44,7 +44,7 @@ Package manager: **npm only**. Never use yarn/pnpm, never delete `package-lock.j
 - Types come from Zod: write the schema, export `type X = z.infer<typeof XSchema>`. No duplicate hand-written types.
 - Validate every API response with its schema inside the api function.
 - Never import mock data into components. Fake data goes through MSW handlers in `features/<f>/mocks/`.
-- The API contract is the backend's `openapi.yaml` (local copy in `local-docs/api/openapi.yaml`, gitignored; rules in `docs/05-api-contract.md`). **Never invent an endpoint.** If one is missing, stop and tell the user the backend team must add it to `openapi.yaml` first.
+- The API contract is the backend's `openapi.yaml` (`docs/back-docs/openapi.yaml`; rules in `docs/05-api-contract.md`). **Never invent an endpoint.** If one is missing, stop and tell the user the backend team must add it to `openapi.yaml` first.
 - Point balances, prices and match scores are computed by the backend. The frontend only displays them.
 - Forms: react-hook-form + `zodResolver(schema)`. Show server field errors with `ApiRequestError.fieldErrors` (from the API's `error.details`).
 
