@@ -1,6 +1,7 @@
 import type { Me } from '@/features/auth';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { PROFILE_TAB_META, type ProfileTab } from '../lib/profileTabs';
+import { PendingRequestsBadge } from './PendingRequestsBadge';
 import { ProfileIcon } from './ProfileIcon';
 
 const STAR = 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z';
@@ -12,7 +13,7 @@ export type ProfileTabLabelProps = {
   user: Me;
 };
 
-/** Icon + label, plus the balance (wallet) or rating (reviews) chip on wide screens. */
+/** Icon + label, the pending-requests count (bookings), and the balance (wallet) or rating (reviews) chip on wide screens. */
 export function ProfileTabLabel({ tab, user }: ProfileTabLabelProps) {
   const { label, icon } = PROFILE_TAB_META[tab];
 
@@ -20,6 +21,7 @@ export function ProfileTabLabel({ tab, user }: ProfileTabLabelProps) {
     <span className="inline-flex items-center gap-2">
       <ProfileIcon d={icon} className="hidden size-4.5 md:block" />
       {label}
+      {tab === 'bookings' && <PendingRequestsBadge />}
       {tab === 'wallet' && <PointsAmount value={user.pointsAvailable} className={chip} />}
       {tab === 'reviews' && user.ratingCount > 0 && (
         <span dir="ltr" className={chip}>
