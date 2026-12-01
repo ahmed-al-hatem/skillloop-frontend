@@ -19,12 +19,12 @@ export const NOT_ACTIVATED: Record<string, 'EMAIL_NOT_VERIFIED' | 'PHONE_REQUIRE
 
 const linkId = (n: number) => `d7c1a3e5-4b2f-4a8c-9e61-${String(n).padStart(12, '0')}`;
 
-/** Links per member (`GET /me/links`). In memory: changes last until the page reloads. */
+/** Links per member (`GET /me/links`), `name` = platform (plan §2.1 #11). In memory until reload. */
 export const mockLinks: Record<string, Link[]> = {
   [MEMBER]: [
     { id: linkId(1), name: 'LinkedIn', url: 'https://www.linkedin.com/in/samer-haddad' },
-    { id: linkId(2), name: 'Behance', url: 'https://www.behance.net/samerhaddad' },
-    { id: linkId(3), name: 'معرض أعمالي', url: 'https://samerhaddad.design' },
+    { id: linkId(2), name: 'GitHub', url: 'https://github.com/samerhaddad' },
+    { id: linkId(3), name: 'Portfolio', url: 'https://samerhaddad.design' },
   ],
 };
 
