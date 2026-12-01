@@ -7,7 +7,6 @@ import { categoryLabel, completedCount, SERVICE_TYPE_LABELS } from '../lib/servi
 import type { Service } from '../schemas/service.schema';
 import { RatingSummary } from './RatingSummary';
 import { ServiceFacts } from './ServiceFacts';
-import { ServiceReviews } from './ServiceReviews';
 
 export type ServiceDetailsContentProps = {
   service: Service;
@@ -109,8 +108,6 @@ export function ServiceDetailsContent({ service, titleId }: ServiceDetailsConten
             {service.description}
           </p>
         </section>
-
-        <ServiceReviews serviceId={service.id} ratingCount={service.ratingCount} />
       </div>
     </>
   );
