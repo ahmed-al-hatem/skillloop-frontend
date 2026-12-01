@@ -5,6 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { reviewsKeys } from '@/features/reviews';
 import { walletKeys } from '@/features/wallet';
 import { toApiError } from '@/shared/api/client';
 import {
@@ -13,9 +14,12 @@ import {
   type BookingStatus,
   type ListBookingsParams,
 } from '../schemas/booking.schema';
+import type { DisputeForm, ReviewForm } from '../schemas/review-dispute.schema';
 import {
   getBooking,
   listBookings,
+  createReview,
+  openDispute,
   runBookingAction,
   type BookingActionRequest,
 } from './bookings.api';
@@ -100,5 +104,31 @@ export function useBookingAction() {
     onError: (error) => {
       if (toApiError(error).code === 'INVALID_STATE_TRANSITION') void refresh();
     },
+  });
+}
+
+/** Leave a review on a finished booking. Refreshes the booking (REVIEW disappears) and reviews. */
+export function useCreateReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: ReviewForm }) => createReview(id, body),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: bookingsKeys.all }),
+        queryClient.invalidateQueries({ queryKey: reviewsKeys.all }),
+      ]),
+  });
+}
+
+/** Open a dispute. Refreshes bookings and the wallet (the held points are frozen). */
+export function useOpenDispute() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: DisputeForm }) => openDispute(id, body),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: bookingsKeys.all }),
+        queryClient.invalidateQueries({ queryKey: walletKeys.all }),
+      ]),
   });
 }
