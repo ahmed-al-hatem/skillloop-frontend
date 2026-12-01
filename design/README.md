@@ -38,14 +38,12 @@ These derived tokens are mixed from the four colors in [`src/styles/index.css`](
 
 ### In the app: `src/shared/assets/brand/`
 
-| File                  | Background                  | Colors                 |
-| --------------------- | --------------------------- | ---------------------- |
-| `logo-on-light.svg`   | White or light              | Charcoal + purple      |
-| `logo-on-dark.svg`    | Charcoal or dark            | White + purple         |
-| `logo-on-primary.svg` | Purple                      | White + charcoal       |
-| `logo-mono-black.svg` | Single-color printing       | Black                  |
-| `logo-mono-white.svg` | Photo or busy background    | White                  |
-| `app-icon.svg`        | Square icon (the two loops) | Charcoal tile + purple |
+| File                | Background                  | Colors                 |
+| ------------------- | --------------------------- | ---------------------- |
+| `logo-on-light.svg` | White or light              | Charcoal + purple      |
+| `logo-on-dark.svg`  | Charcoal or dark            | White + purple         |
+| `points.svg`        | The points coin icon        | Lime + dark green      |
+| `app-icon.svg`      | Square icon (the two loops) | Charcoal tile + purple |
 
 The wordmark SVGs are cropped tight with a small clear space. Use them as images, which Vite turns into URLs:
 
