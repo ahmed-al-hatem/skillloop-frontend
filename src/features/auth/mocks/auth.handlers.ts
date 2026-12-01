@@ -286,18 +286,113 @@ export const authHandlers = [
     const account = accountFromRequest(request);
     if (!account) return apiError('UNAUTHENTICATED', 401);
 
-    const { phone } = await readBody(request);
-    if (phone === undefined) return HttpResponse.json(account.user);
-    if (typeof phone !== 'string' || !PHONE_PATTERN.test(phone)) {
-      return fieldError('phone', 'رقم الهاتف غير صحيح');
+    // `UpdateMeRequest`: only the fields sent change.
+    const { fullName, phone, bio, city, language } = await readBody(request);
+    const text = (value: unknown, max: number) =>
+      value === null || (typeof value === 'string' && value.trim().length <= max);
+    if (
+      fullName !== undefined &&
+      (typeof fullName !== 'string' || fullName.trim().length < 3 || fullName.trim().length > 100)
+    ) {
+      return fieldError('fullName', 'الاسم من 3 إلى 100 حرف');
     }
-    if (mockAccounts.some((a) => a !== account && a.user.phone === phone)) {
-      return apiError('PHONE_TAKEN', 409, [{ field: 'phone', message: 'رقم الهاتف مستخدم مسبقاً' }]);
+    if (bio !== undefined && !text(bio, 500)) return fieldError('bio', 'النبذة 500 حرف كحد أقصى');
+    if (city !== undefined && !text(city, 60))
+      return fieldError('city', 'المدينة 60 حرفاً كحد أقصى');
+    if (language !== undefined && language !== 'ar' && language !== 'en') {
+      return fieldError('language', 'لغة غير مدعومة');
     }
-    account.user.phone = phone;
-    account.user.needsPhone = false;
-    grantWelcomePoints(account);
+    if (phone !== undefined) {
+      if (typeof phone !== 'string' || !PHONE_PATTERN.test(phone)) {
+        return fieldError('phone', 'رقم الهاتف غير صحيح');
+      }
+      if (mockAccounts.some((a) => a !== account && a.user.phone === phone)) {
+        return apiError('PHONE_TAKEN', 409, [
+          { field: 'phone', message: 'رقم الهاتف مستخدم مسبقاً' },
+        ]);
+      }
+    }
+
+    const { user } = account;
+    if (typeof fullName === 'string') user.fullName = fullName.trim();
+    if (bio !== undefined) user.bio = typeof bio === 'string' && bio.trim() ? bio.trim() : null;
+    if (city !== undefined)
+      user.city = typeof city === 'string' && city.trim() ? city.trim() : null;
+    if (language === 'ar' || language === 'en') user.language = language;
+    if (typeof phone === 'string') {
+      user.phone = phone;
+      user.needsPhone = false;
+      grantWelcomePoints(account);
+    }
+    saveMockAccounts();
+    return HttpResponse.json(user);
+  }),
+
+  // `PUT /me/photo` (multipart `photo`): JPG / PNG / WEBP up to 5 MB. Stored as a data URL so it
+  // survives a reload (a cropped square photo is small).
+  http.put(`${env.API_URL}/me/photo`, async ({ request }) => {
+    const { response } = await withScenario(request);
+    if (response) return response;
+
+    const account = accountFromRequest(request);
+    if (!account) return apiError('UNAUTHENTICATED', 401);
+
+    const photo = (await request.formData().catch(() => null))?.get('photo');
+    if (!(photo instanceof Blob)) return fieldError('photo', 'اختر صورة');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(photo.type)) {
+      return fieldError('photo', 'الصيغ المسموحة: JPG وPNG وWEBP');
+    }
+    if (photo.size > 5 * 1024 * 1024) return fieldError('photo', 'حجم الصورة 5 MB كحد أقصى');
+
+    account.user.photoUrl = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsDataURL(photo);
+    });
     saveMockAccounts();
     return HttpResponse.json(account.user);
+  }),
+
+  http.delete(`${env.API_URL}/me/photo`, async ({ request }) => {
+    const { response } = await withScenario(request);
+    if (response) return response;
+
+    const account = accountFromRequest(request);
+    if (!account) return apiError('UNAUTHENTICATED', 401);
+    account.user.photoUrl = null;
+    saveMockAccounts();
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  // `POST /me/change-password`: Google-only members have no password to check (they create one
+  // with "Forgot password"), so they get `INVALID_CREDENTIALS` like a wrong password.
+  http.post(`${env.API_URL}/me/change-password`, async ({ request }) => {
+    const { response } = await withScenario(request);
+    if (response) return response;
+
+    const account = accountFromRequest(request);
+    if (!account) return apiError('UNAUTHENTICATED', 401);
+
+    const { currentPassword, newPassword, newPasswordConfirmation } = await readBody(request);
+    if (
+      typeof newPassword !== 'string' ||
+      newPassword.length < 8 ||
+      newPassword.length > 64 ||
+      !/\p{L}/u.test(newPassword) ||
+      !/\d/.test(newPassword)
+    ) {
+      return fieldError('newPassword', 'كلمة المرور من 8 إلى 64 حرفاً، فيها حرف ورقم');
+    }
+    if (newPasswordConfirmation !== newPassword) {
+      return fieldError('newPasswordConfirmation', 'كلمتا المرور غير متطابقتين');
+    }
+    if (account.password === null || currentPassword !== account.password) {
+      return apiError('INVALID_CREDENTIALS', 401, [
+        { field: 'currentPassword', message: 'كلمة المرور الحالية غير صحيحة' },
+      ]);
+    }
+    account.password = newPassword;
+    saveMockAccounts();
+    return new HttpResponse(null, { status: 204 });
   }),
 ];
