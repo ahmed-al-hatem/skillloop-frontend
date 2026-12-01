@@ -22,6 +22,8 @@ export const MeSchema = z.object({
   emailVerified: z.boolean(),
   needsPhone: z.boolean(),
   hasPassword: z.boolean(),
+  /** Verified badge approved by an admin (SRS 5.8). Not the same as `emailVerified`. */
+  hasVerifiedBadge: z.boolean(),
   pointsAvailable: z.number().int().min(0),
   pointsHeld: z.number().int().min(0),
   ratingAvg: z.number(),

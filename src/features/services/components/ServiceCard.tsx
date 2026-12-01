@@ -1,12 +1,12 @@
 import { Link } from 'react-router';
 import { CategoryGlyph } from '@/features/categories';
 import { Avatar } from '@/shared/components/ui/Avatar';
+import { VerifiedBadge } from '@/shared/components/ui/VerifiedBadge';
 import { cn } from '@/shared/lib/cn';
 import { categoryLabel, priceUnitLabel, SERVICE_TYPE_LABELS } from '../lib/serviceLabels';
 import type { ServiceCard as ServiceCardData } from '../schemas/service.schema';
 import { PointsPrice } from './PointsPrice';
 import { RatingSummary } from './RatingSummary';
-import { VerifiedBadge } from './VerifiedBadge';
 
 export type ServiceCardProps = {
   service: ServiceCardData;
@@ -51,7 +51,8 @@ export function ServiceCard({ service, href }: ServiceCardProps) {
         <div className="flex min-w-0 items-center gap-2">
           <Avatar name={provider.fullName} src={provider.photoUrl} decorative />
           <span className="truncate text-sm font-semibold">{provider.fullName}</span>
-          {provider.hasVerifiedBadge && <VerifiedBadge />}
+          {/* Above the card-wide link overlay, so hovering shows the tooltip. */}
+          {provider.hasVerifiedBadge && <VerifiedBadge className="relative z-10" />}
         </div>
         <RatingSummary
           ratingAvg={service.ratingAvg}
