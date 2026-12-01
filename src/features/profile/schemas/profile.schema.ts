@@ -18,11 +18,13 @@ export type Link = z.infer<typeof LinkSchema>;
 const linkName = z
   .string()
   .trim()
-  .min(LINK_NAME_MIN, `الاسم ${LINK_NAME_MIN} حرفان على الأقل`)
+  .min(1, 'اكتب اسماً')
+  .min(LINK_NAME_MIN, 'الاسم حرفان على الأقل')
   .max(LINK_NAME_MAX, `الاسم ${LINK_NAME_MAX} حرفاً كحد أقصى`);
 const httpsUrl = z
   .string()
   .trim()
+  .min(1, 'الصق الرابط')
   .regex(/^https:\/\//, 'الرابط يبدأ بـ https://')
   .pipe(z.url('الرابط غير صحيح'));
 
