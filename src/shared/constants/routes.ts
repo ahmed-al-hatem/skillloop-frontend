@@ -29,6 +29,10 @@ export const ROUTES = {
   skills: '/skills',
   user: (id: Id) => `/users/${id}`,
   profile: '/me',
+  /** A tab of the profile page: `profile`, `bookings`, `wallet` or `reviews`. */
+  profileTab: (tab: string) => `/me?tab=${tab}`,
+  /** Wallet tab with the buy-points dialog open. */
+  buyPoints: '/me?tab=wallet&buy=1',
   newService: '/me/services/new',
   wallet: '/wallet',
   notifications: '/notifications',

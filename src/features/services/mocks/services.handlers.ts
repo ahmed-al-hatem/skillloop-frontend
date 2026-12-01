@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
 import { apiError, paginate, withScenario } from '@/mocks/utils';
 import type { Service } from '../schemas/service.schema';
+import { myServicesHandlers } from './my-services.handlers';
 import { mockServices } from './services.data';
 
 /** Same filters as `GET /services` in openapi.yaml (`q` searches title and description). */
@@ -50,4 +51,6 @@ export const servicesHandlers = [
     const service = mockServices.find((s) => s.id === params.id);
     return service ? HttpResponse.json(service) : apiError('NOT_FOUND', 404);
   }),
+
+  ...myServicesHandlers,
 ];
