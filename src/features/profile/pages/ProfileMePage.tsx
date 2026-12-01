@@ -1,4 +1,5 @@
 import { useCurrentUser } from '@/features/auth';
+import { BookingsTab } from '@/features/bookings';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { Tabs } from '@/shared/components/ui/Tabs';
 import { useTabParam } from '@/shared/hooks/useTabParam';
@@ -33,10 +34,14 @@ export function ProfileMePage() {
           }))}
           panelClassName="pt-5"
         >
-          <EmptyState
-            title={`قسم «${PROFILE_TAB_META[tab].label}» قيد الإنشاء`}
-            description="سيظهر محتوى هذا القسم هنا قريباً."
-          />
+          {tab === 'bookings' ? (
+            <BookingsTab />
+          ) : (
+            <EmptyState
+              title={`قسم «${PROFILE_TAB_META[tab].label}» قيد الإنشاء`}
+              description="سيظهر محتوى هذا القسم هنا قريباً."
+            />
+          )}
         </Tabs>
       </div>
     </>
