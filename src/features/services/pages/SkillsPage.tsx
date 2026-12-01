@@ -100,7 +100,13 @@ export function SkillsPage() {
         }
       />
 
-      <ServiceDetailsDialog serviceId={params.service} onClose={filters.closeService} />
+      <ServiceDetailsDialog
+        serviceId={params.service}
+        booking={params.book === '1'}
+        onBook={filters.openBooking}
+        onCloseBooking={filters.closeBooking}
+        onClose={filters.closeService}
+      />
     </div>
   );
 }
