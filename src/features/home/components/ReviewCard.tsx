@@ -13,12 +13,12 @@ const MAX_STARS = 5;
 export function ReviewCard({ review, serviceTitle }: ReviewCardProps) {
   return (
     <figure className="relative flex h-full flex-col gap-4 rounded-[21px] bg-surface px-4 py-7 text-foreground xl:px-[35px]">
-      {/* Figma: top-right corner of the card (RTL start), 16px above it and 6px outside its edge. */}
+      {/* Figma: centered on the card's top-right corner (RTL start). Figma's -79.65° is clockwise. */}
       <img
         src={sparkleUrl}
         alt=""
         aria-hidden="true"
-        className="absolute start-[-31px] top-[-16px] size-[25px] rotate-[79.65deg]"
+        className="absolute start-[-10px] top-[-23px] size-[21.633px] rotate-[79.65deg]"
       />
       <figcaption className="flex items-center gap-2">
         <Avatar

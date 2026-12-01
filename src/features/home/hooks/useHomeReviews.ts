@@ -1,6 +1,6 @@
 import { useServicesReviews, type Review } from '@/features/reviews';
 import { useSearchServices } from '@/features/services';
-import { FEATURED_SEARCH, pickFeaturedServices } from '../lib/featured';
+import { REVIEWS_COUNT, REVIEWS_SEARCH, pickReviewCandidates } from '../lib/homeReviews';
 
 /** Reviews worth showing on the landing page: with a written comment and 4 stars or more. */
 const MIN_RATING = 4;
@@ -10,23 +10,25 @@ export type HomeReview = { review: Review; serviceTitle: string };
 
 /**
  * Real reviews for the home page, built only from documented endpoints:
- * the featured services (`GET /services?sort=rating`), then the newest good review of each
+ * the top-rated services (`GET /services?sort=rating`), then the newest good review of each
  * (`GET /services/{id}/reviews`). openapi.yaml has no platform-wide "testimonials" endpoint.
  */
 export function useHomeReviews() {
-  const services = useSearchServices(FEATURED_SEARCH);
-  const featured = pickFeaturedServices(services.data?.data ?? []);
+  const services = useSearchServices(REVIEWS_SEARCH);
+  const candidates = pickReviewCandidates(services.data?.data ?? []);
   const reviewQueries = useServicesReviews(
-    featured.map((s) => s.id),
+    candidates.map((s) => s.id),
     REVIEWS_PER_SERVICE,
   );
 
-  const reviews: HomeReview[] = featured.flatMap((service, i) => {
-    const best = reviewQueries[i]?.data?.data.find(
-      (r) => r.rating >= MIN_RATING && r.comment?.trim(),
-    );
-    return best ? [{ review: best, serviceTitle: service.title }] : [];
-  });
+  const reviews: HomeReview[] = candidates
+    .flatMap((service, i) => {
+      const best = reviewQueries[i]?.data?.data.find(
+        (r) => r.rating >= MIN_RATING && r.comment?.trim(),
+      );
+      return best ? [{ review: best, serviceTitle: service.title }] : [];
+    })
+    .slice(0, REVIEWS_COUNT);
 
   const isPending = services.isPending || reviewQueries.some((q) => q.isPending);
   // One failed service still lets the others show; fail only when nothing could load.

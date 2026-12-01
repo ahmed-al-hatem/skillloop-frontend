@@ -1,10 +1,7 @@
-import { Link } from 'react-router';
 import { useCategories } from '@/features/categories';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
-import { ROUTES } from '@/shared/constants/routes';
-import arrowLeftUrl from '../assets/arrow-left.svg';
 import { CategoryCard } from './CategoryCard';
 
 const SHOWN = 4;
@@ -17,20 +14,13 @@ export function PopularSkillsSection() {
   return (
     <section aria-labelledby="popular-skills-title" className="flex flex-col gap-8">
       <div className="bg-band">
-        <div className="mx-auto flex max-w-[1312px] flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] md:py-8 lg:px-4">
+        <div className="mx-auto max-w-[1312px] px-4 py-6 text-center sm:px-6 md:py-8 lg:px-4">
           <h2
             id="popular-skills-title"
-            className="text-2xl font-bold tracking-tight text-foreground md:col-start-2 md:text-4xl md:leading-[50px]"
+            className="text-2xl font-bold tracking-tight text-foreground md:text-4xl md:leading-[50px]"
           >
             المهارات الأكثر طلباً
           </h2>
-          <Link
-            to={ROUTES.skills}
-            className="inline-flex h-12 items-center justify-center gap-2 justify-self-end rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            عرض الكل
-            <img src={arrowLeftUrl} alt="" aria-hidden="true" className="size-4 ltr:rotate-180" />
-          </Link>
         </div>
       </div>
 
