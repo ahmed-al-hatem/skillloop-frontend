@@ -21,7 +21,7 @@ export function MyServicesSection() {
       className="flex flex-col gap-4 rounded-[14px] border border-border bg-surface-raised p-5"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id="my-services-title" className="text-lg font-bold">
+        <h2 id="my-services-title" tabIndex={-1} className="text-lg font-bold focus:outline-none">
           خدماتي
         </h2>
         {data && (
