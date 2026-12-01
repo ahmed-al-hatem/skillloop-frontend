@@ -10,6 +10,7 @@ export {
   useSearchServices,
   useUpdateService,
 } from './api/services.queries';
+export { MyServiceCard, type MyServiceCardProps } from './components/MyServiceCard';
 export { categoryLabel, priceUnitLabel } from './lib/serviceLabels';
 export { servicesRoutes } from './routes';
 export {
