@@ -11,6 +11,10 @@ export {
   useUpdateService,
 } from './api/services.queries';
 export { MyServiceCard, type MyServiceCardProps } from './components/MyServiceCard';
+export {
+  ServiceWizardDialog,
+  type ServiceWizardDialogProps,
+} from './components/ServiceWizardDialog';
 export { activeServicesCount, categoryLabel, priceUnitLabel } from './lib/serviceLabels';
 export { servicesRoutes } from './routes';
 export {
