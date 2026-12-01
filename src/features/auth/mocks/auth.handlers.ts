@@ -101,6 +101,7 @@ function newMember(fields: Pick<Me, 'fullName' | 'email' | 'phone' | 'emailVerif
     role: 'USER',
     needsPhone: !fields.phone,
     hasPassword: false,
+    hasVerifiedBadge: false,
     pointsAvailable: 0,
     pointsHeld: 0,
     ratingAvg: 0,
