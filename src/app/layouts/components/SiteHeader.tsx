@@ -104,7 +104,10 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
     <Link
       to={ROUTES.login}
       onClick={close}
-      className={cn(buttonClass, 'bg-primary text-primary-foreground hover:bg-primary/90')}
+      className={cn(
+        buttonClass,
+        'border border-foreground text-foreground hover:bg-accent light:border-primary light:text-primary',
+      )}
     >
       تسجيل دخول
     </Link>

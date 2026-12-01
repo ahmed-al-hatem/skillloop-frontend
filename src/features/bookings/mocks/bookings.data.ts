@@ -246,3 +246,70 @@ export const mockBookings: BookingDetails[] = SEEDS.map(build).sort((a, b) =>
 
 /** A list row: the same booking without the detail-only fields (Zod drops unknown keys). */
 export const toListItem = (b: BookingDetails): BookingListItem => BookingListItemSchema.parse(b);
+
+/** The bits of `GET /services/{id}` the fake `POST /bookings` needs for its snapshot. */
+export type BookedService = {
+  id: string;
+  title: string;
+  type: BookingServiceType;
+  categoryId: string;
+  durationMinutes: number | null;
+  deliveryDays: number | null;
+  pricePoints: number;
+  provider: UserSummary;
+};
+
+/** A new booking as `POST /bookings` returns it: PENDING, points held, 48h to answer (BOOK-04). */
+export function newPendingBooking(service: BookedService, note: string): BookingDetails {
+  const now = at(0);
+  const id = crypto.randomUUID();
+  return {
+    id,
+    status: 'PENDING',
+    serviceId: service.id,
+    serviceTitle: service.title,
+    serviceType: service.type,
+    categoryId: service.categoryId,
+    durationMinutes: service.durationMinutes,
+    deliveryDays: service.deliveryDays,
+    pricePoints: service.pricePoints,
+    note,
+    scheduledAt: null,
+    dueAt: null,
+    deliveryNote: null,
+    deliveryLinks: [],
+    changeRequestsCount: 0,
+    lastChangeRequestNote: null,
+    declineReason: null,
+    cancelledBy: null,
+    cancelReason: null,
+    expiresAt: at(48 * HOUR),
+    autoCompleteAt: null,
+    acceptedAt: null,
+    deliveredAt: null,
+    completedAt: null,
+    cancelledAt: null,
+    createdAt: now,
+    updatedAt: now,
+    myRole: 'RECEIVER',
+    otherParty: { ...service.provider, phone: null, whatsappUrl: null },
+    allowedActions: allowedFor('PENDING', 'RECEIVER', service.type),
+    disputeId: null,
+    myReviewSubmitted: false,
+    events: [
+      {
+        id: `${id}-e0`,
+        action: 'CREATED',
+        fromStatus: null,
+        toStatus: 'PENDING',
+        actorRole: 'RECEIVER',
+        actor: null,
+        note: null,
+        createdAt: now,
+      },
+    ],
+  };
+}
+
+/** Open = still holding points for the receiver (BOOK-16: one open booking per service). */
+export const OPEN_STATUSES: BookingStatus[] = ['PENDING', 'ACCEPTED', 'DELIVERED', 'DISPUTED'];

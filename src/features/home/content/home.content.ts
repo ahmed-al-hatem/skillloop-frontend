@@ -2,6 +2,9 @@
  * Static marketing copy of the home page (from the Figma design). This is page text, not API data:
  * nothing here comes from or imitates a backend response.
  */
+import featuredAdnanUrl from '../assets/featured-adnan.webp';
+import featuredLinazUrl from '../assets/featured-linaz.webp';
+import featuredMohammadUrl from '../assets/featured-mohammad.webp';
 import stepCreateUrl from '../assets/step-create.svg';
 import stepExchangeUrl from '../assets/step-exchange.svg';
 import stepFindUrl from '../assets/step-find.svg';
@@ -43,6 +46,39 @@ export const BENEFITS: Benefit[] = [
     title: 'مجتمع موثوق وشهادات تقوي سيرتك',
     description: 'نظام تقييم متبادل من الأعضاء الموثوقين.',
     iconUrl: whyTrustUrl,
+  },
+];
+
+export type FeaturedProvider = {
+  /** Member id: the profile link opens `/users/<id>`. */
+  id: string;
+  name: string;
+  skill: string;
+  photoUrl: string;
+};
+
+/**
+ * "Featured providers" are hand-picked for the landing page (the API has no such list), so they
+ * are fixed content, in reading order (right to left on screen).
+ */
+export const FEATURED_PROVIDERS: FeaturedProvider[] = [
+  {
+    id: '9a7c3e10-52b4-4f6a-8d21-000000000001',
+    name: 'عدنان يبرودي',
+    skill: 'أساسيات استخدام ال AI',
+    photoUrl: featuredAdnanUrl,
+  },
+  {
+    id: '9a7c3e10-52b4-4f6a-8d21-000000000002',
+    name: 'محمد حبش',
+    skill: 'التسويق عبر السوشال ميديا',
+    photoUrl: featuredMohammadUrl,
+  },
+  {
+    id: '9a7c3e10-52b4-4f6a-8d21-000000000003',
+    name: 'ليناز آرت',
+    skill: 'الرسم الهندسي',
+    photoUrl: featuredLinazUrl,
   },
 ];
 

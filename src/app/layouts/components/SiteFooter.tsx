@@ -1,5 +1,7 @@
 import { Link, type To } from 'react-router';
 import { SKILL_CATEGORIES, SKILL_CATEGORY_PARAM } from '@/features/categories';
+import logoOnDarkUrl from '@/shared/assets/brand/logo-on-dark.svg';
+import logoOnLightUrl from '@/shared/assets/brand/logo-on-light.svg';
 import { ROUTES } from '@/shared/constants/routes';
 import facebookUrl from '../assets/facebook.svg';
 import decorEndUrl from '../assets/footer-decor-end.svg';
@@ -60,9 +62,14 @@ export function SiteFooter() {
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:flex lg:justify-center lg:gap-20">
           <div className="col-span-2 flex flex-col gap-4 sm:col-span-3 lg:w-[251px]">
             <div className="flex flex-col gap-1.5">
-              <p dir="ltr" className="text-end text-[32px] leading-6 font-bold text-foreground">
-                SKILL LOOP
-              </p>
+              <div dir="ltr" className="flex justify-end">
+                <img src={logoOnDarkUrl} alt="SkillLoop" className="h-[47px] w-auto light:hidden" />
+                <img
+                  src={logoOnLightUrl}
+                  alt="SkillLoop"
+                  className="hidden h-[47px] w-auto light:block"
+                />
+              </div>
               <p dir="ltr" className="pt-3 text-end leading-6 text-foreground">
                 Give. Gain. Grow
               </p>

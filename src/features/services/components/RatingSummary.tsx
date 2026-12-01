@@ -5,11 +5,18 @@ import { formatRating, reviewsCount } from '../lib/serviceLabels';
 export type RatingSummaryProps = {
   ratingAvg: number;
   ratingCount: number;
+  /** Hides the review count — ★ 4.8 — for tight spaces like cards. */
+  compact?: boolean;
   className?: string;
 };
 
 /** ★ 4.8 (40 تقييماً). With no reviews yet: a "جديد" tag instead of a 0.0 rating. */
-export function RatingSummary({ ratingAvg, ratingCount, className }: RatingSummaryProps) {
+export function RatingSummary({
+  ratingAvg,
+  ratingCount,
+  compact = false,
+  className,
+}: RatingSummaryProps) {
   if (ratingCount === 0) {
     return (
       <span
@@ -29,7 +36,7 @@ export function RatingSummary({ ratingAvg, ratingCount, className }: RatingSumma
       <bdi className="font-latin font-semibold text-foreground tabular-nums">
         {formatRating(ratingAvg)}
       </bdi>
-      <span>({reviewsCount(ratingCount)})</span>
+      {!compact && <span>({reviewsCount(ratingCount)})</span>}
     </span>
   );
 }

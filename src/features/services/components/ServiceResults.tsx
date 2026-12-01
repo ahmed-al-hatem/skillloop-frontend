@@ -6,10 +6,13 @@ import type { ServiceCard as ServiceCardData } from '../schemas/service.schema';
 import { ServiceCard } from './ServiceCard';
 import { ServiceCardSkeleton } from './ServiceCardSkeleton';
 
-const SKELETON_CARDS = 8;
+const SKELETON_CARDS = 6;
 
-/** 1 column on phones, then 2 / 3 / 4 — cards stay close to the 250px of the design. */
-const GRID = 'grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
+/**
+ * 1 column on phones, 2 on tablets, 3 from `lg` up (never more). A real grid, so an
+ * incomplete last row keeps the cards at the start side and leaves the rest empty.
+ */
+const GRID = 'grid grid-cols-1 gap-6 min-[560px]:grid-cols-2 lg:grid-cols-3';
 
 export type ServiceResultsProps = {
   services: ServiceCardData[];

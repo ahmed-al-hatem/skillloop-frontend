@@ -3,6 +3,7 @@ import { env } from '@/config/env';
 import { apiError, paginate, withScenario } from '@/mocks/utils';
 import type { BookingAction, BookingDetails, BookingStatus } from '../schemas/booking.schema';
 import { allowedFor, mockBookings, toListItem, withContact } from './bookings.data';
+import { createBookingHandler } from './create-booking.handler';
 
 const ACTIONS: Record<string, { needs: BookingAction; event: string }> = {
   accept: { needs: 'ACCEPT', event: 'ACCEPTED' },
@@ -107,6 +108,8 @@ export function userIdFromRequest(request: Request) {
 }
 
 export const bookingsHandlers = [
+  createBookingHandler,
+
   http.get(`${env.API_URL}/bookings`, async ({ request }) => {
     const { response, empty } = await withScenario(request);
     if (response) return response;

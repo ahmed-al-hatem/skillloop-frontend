@@ -56,7 +56,13 @@ export function useSkillsFilters() {
     [location.search],
   );
   const closeService = useCallback(
-    () => setParams({ service: undefined }, { replace: true }),
+    () => setParams({ service: undefined, book: undefined }, { replace: true }),
+    [setParams],
+  );
+  // Opening the booking step adds a history entry, so the browser's Back returns to the details.
+  const openBooking = useCallback(() => setParams({ book: '1' }), [setParams]);
+  const closeBooking = useCallback(
+    () => setParams({ book: undefined }, { replace: true }),
     [setParams],
   );
 
@@ -80,6 +86,8 @@ export function useSkillsFilters() {
     setSort,
     serviceHref,
     closeService,
+    openBooking,
+    closeBooking,
     clearFilters,
   };
 }

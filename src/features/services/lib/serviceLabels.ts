@@ -76,22 +76,14 @@ export const reviewsCount = (n: number) =>
     other: '{n} تقييم',
   });
 
-export const servicesCount = (n: number) =>
+/** «خدماتي» header: the server sets the limit (`LIMIT_REACHED`), so no "/ 10" here (plan §2.1 #2). */
+export const activeServicesCount = (n: number) =>
   pluralize(n, {
-    one: 'خدمة واحدة',
-    two: 'خدمتان',
-    few: '{n} خدمات',
-    many: '{n} خدمة',
-    other: '{n} خدمة',
-  });
-
-export const completedCount = (n: number) =>
-  pluralize(n, {
-    one: 'تمّ تنفيذها مرة واحدة',
-    two: 'تمّ تنفيذها مرتين',
-    few: 'تمّ تنفيذها {n} مرات',
-    many: 'تمّ تنفيذها {n} مرة',
-    other: 'تمّ تنفيذها {n} مرة',
+    one: 'خدمة نشطة واحدة',
+    two: 'خدمتان نشطتان',
+    few: '{n} خدمات نشطة',
+    many: '{n} خدمة نشطة',
+    other: '{n} خدمة نشطة',
   });
 
 export const daysCount = (n: number) =>

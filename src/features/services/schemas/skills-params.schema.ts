@@ -6,6 +6,8 @@ import { ServiceSortSchema, ServiceTypeSchema } from './service.schema';
  * - `q`, `categoryId`, `type`, `sort` map 1:1 to `GET /services` params.
  * - `category`: a footer slug (`?category=design`), turned into `categoryId` on the page.
  * - `service`: id of the service open in the details dialog.
+ * - `book`: `1` while that dialog shows the booking step (Back returns to the details, and a
+ *   login link brings the member straight back to the booking).
  */
 export const SkillsParamsSchema = z.object({
   q: z.string().trim().max(100).default(''),
@@ -15,6 +17,7 @@ export const SkillsParamsSchema = z.object({
   type: ServiceTypeSchema.optional(),
   sort: ServiceSortSchema.default('rating'),
   service: z.string().min(1).optional(),
+  book: z.literal('1').optional(),
 });
 export type SkillsParams = z.infer<typeof SkillsParamsSchema>;
 

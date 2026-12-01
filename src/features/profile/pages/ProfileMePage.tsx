@@ -4,6 +4,7 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { Tabs } from '@/shared/components/ui/Tabs';
 import { useTabParam } from '@/shared/hooks/useTabParam';
 import { ProfileHeader } from '../components/ProfileHeader';
+import { ProfileOverviewTab } from '../components/ProfileOverviewTab';
 import { ProfileTabLabel } from '../components/ProfileTabLabel';
 import { PROFILE_TAB_META, PROFILE_TABS } from '../lib/profileTabs';
 
@@ -34,7 +35,9 @@ export function ProfileMePage() {
           }))}
           panelClassName="pt-5"
         >
-          {tab === 'bookings' ? (
+          {tab === 'profile' ? (
+            <ProfileOverviewTab user={user} />
+          ) : tab === 'bookings' ? (
             <BookingsTab />
           ) : (
             <EmptyState

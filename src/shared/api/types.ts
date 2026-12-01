@@ -38,10 +38,15 @@ export type Paginated<T> = {
   meta: PageMeta;
 };
 
-/** One invalid field in a `VALIDATION_ERROR`. */
+/**
+ * One item of an error's `details`: an invalid field (`VALIDATION_ERROR`), or a value the frontend
+ * acts on — `pointsNeeded` (integer) for `INSUFFICIENT_POINTS`, `canRequestAt` (date) for
+ * `BADGE_REAPPLY_TOO_SOON`.
+ */
 export const FieldErrorSchema = z.object({
   field: z.string(),
   message: z.string(),
+  value: z.union([z.number(), z.string()]).optional(),
 });
 export type FieldError = z.infer<typeof FieldErrorSchema>;
 
