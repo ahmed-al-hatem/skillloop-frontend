@@ -3,6 +3,7 @@ import type { Me } from '@/features/auth';
 import { Avatar } from '@/shared/components/ui/Avatar';
 import { VerifiedBadge } from '@/shared/components/ui/VerifiedBadge';
 import { ROUTES } from '@/shared/constants/routes';
+import { EditProfileButton } from './EditProfileButton';
 import { ProfileIcon } from './ProfileIcon';
 
 const ICONS = {
@@ -22,8 +23,8 @@ export type ProfileHeaderProps = {
 
 /**
  * Identity card at the top of `/me` (design `ProfileMe`): photo, name with the verified badge,
- * city, member since, rating and completed bookings. Read-only for now: editing, the photo
- * and the social links come with their own items.
+ * city, member since, rating and completed bookings, with «تعديل المعلومات». The photo and the
+ * social links come with their own items.
  */
 export function ProfileHeader({ user }: ProfileHeaderProps) {
   return (
@@ -93,13 +94,16 @@ export function ProfileHeader({ user }: ProfileHeaderProps) {
         </div>
       </div>
 
-      <Link
-        to={ROUTES.user(user.id)}
-        className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[10px] border border-input bg-surface-raised px-4 text-sm font-semibold transition-colors hover:bg-accent sm:w-auto"
-      >
-        <ProfileIcon d={ICONS.eye} />
-        كما يراه الآخرون
-      </Link>
+      <div className="flex w-full shrink-0 flex-col gap-2.5 sm:w-auto lg:flex-row">
+        <EditProfileButton user={user} />
+        <Link
+          to={ROUTES.user(user.id)}
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-input bg-surface-raised px-4 text-sm font-semibold transition-colors hover:bg-accent"
+        >
+          <ProfileIcon d={ICONS.eye} />
+          كما يراه الآخرون
+        </Link>
+      </div>
     </section>
   );
 }
