@@ -117,12 +117,12 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
           <img
             src={logoOnDarkUrl}
             alt="SkillLoop — الرئيسية"
-            className="h-12 w-auto lg:h-[66px] light:hidden"
+            className="h-[34px] w-auto lg:h-[47px] light:hidden"
           />
           <img
             src={logoOnLightUrl}
             alt="SkillLoop — الرئيسية"
-            className="hidden h-12 w-auto lg:h-[66px] light:block"
+            className="hidden h-[34px] w-auto lg:h-[47px] light:block"
           />
         </Link>
 

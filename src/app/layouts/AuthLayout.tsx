@@ -20,8 +20,8 @@ export function AuthLayout() {
           <ThemeToggle />
         </div>
         <div className="mx-auto mb-10 lg:hidden">
-          <img src={logoOnDarkUrl} alt="SkillLoop" className="h-9 w-auto light:hidden" />
-          <img src={logoOnLightUrl} alt="SkillLoop" className="hidden h-9 w-auto light:block" />
+          <img src={logoOnDarkUrl} alt="SkillLoop" className="h-6.5 w-auto light:hidden" />
+          <img src={logoOnLightUrl} alt="SkillLoop" className="hidden h-6.5 w-auto light:block" />
         </div>
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col lg:justify-center">
           <ErrorBoundary>
