@@ -4,7 +4,7 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { useHomeReviews } from '../hooks/useHomeReviews';
-import { FEATURED_COUNT } from '../lib/featured';
+import { REVIEWS_COUNT } from '../lib/homeReviews';
 import { ReviewCard } from './ReviewCard';
 import { SectionHeading } from './SectionHeading';
 
@@ -45,8 +45,8 @@ export function ReviewsSection() {
       <div className="relative mx-auto mt-4 max-w-[1194px]" aria-busy={isPending}>
         {isPending ? (
           <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: FEATURED_COUNT }, (_, i) => (
-              <li key={i} className={i === FEATURED_COUNT - 1 ? 'hidden lg:block' : undefined}>
+            {Array.from({ length: REVIEWS_COUNT }, (_, i) => (
+              <li key={i} className={i === REVIEWS_COUNT - 1 ? 'hidden lg:block' : undefined}>
                 <Skeleton className="h-[300px] rounded-[21px]" />
               </li>
             ))}
