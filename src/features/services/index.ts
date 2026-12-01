@@ -3,16 +3,23 @@
 export type { MyServicesParams } from './api/services.api';
 export {
   servicesKeys,
+  useChangeServiceStatus,
+  useCreateService,
   useMyServices,
   usePriceQuote,
   useSearchServices,
+  useUpdateService,
 } from './api/services.queries';
 export { servicesRoutes } from './routes';
 export {
+  CreateServiceRequestSchema,
   MAX_ACTIVE_SERVICES,
   SESSION_DURATIONS,
+  UpdateServiceRequestSchema,
+  type CreateServiceRequest,
   type PriceQuote,
   type PriceQuoteParams,
+  type UpdateServiceRequest,
 } from './schemas/service-request.schema';
 export {
   ServiceCardSchema,
