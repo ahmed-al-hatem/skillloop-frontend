@@ -1,11 +1,24 @@
-import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { walletKeys } from '@/features/wallet';
+import { toApiError } from '@/shared/api/client';
 import {
   BookingStatusSchema,
   type BookingListRole,
   type BookingStatus,
   type ListBookingsParams,
 } from '../schemas/booking.schema';
-import { getBooking, listBookings } from './bookings.api';
+import {
+  getBooking,
+  listBookings,
+  runBookingAction,
+  type BookingActionRequest,
+} from './bookings.api';
 
 export const bookingsKeys = {
   all: ['bookings'] as const,
@@ -63,4 +76,29 @@ export function usePendingProviderCount() {
     queryFn: () => listBookings(params),
   });
   return query.data?.meta.total;
+}
+
+/**
+ * Runs one booking action. Refreshes the bookings and the wallet afterwards (points move on
+ * accept/decline/cancel/confirm). On `INVALID_STATE_TRANSITION` the data is stale, so it
+ * refreshes too and lets the caller show the server message.
+ */
+export function useBookingAction() {
+  const queryClient = useQueryClient();
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: bookingsKeys.all }),
+      queryClient.invalidateQueries({ queryKey: walletKeys.all }),
+    ]);
+  return useMutation({
+    mutationFn: ({ id, request }: { id: string; request: BookingActionRequest }) =>
+      runBookingAction(id, request),
+    onSuccess: (booking) => {
+      queryClient.setQueryData(bookingsKeys.detail(booking.id), booking);
+      return refresh();
+    },
+    onError: (error) => {
+      if (toApiError(error).code === 'INVALID_STATE_TRANSITION') void refresh();
+    },
+  });
 }
