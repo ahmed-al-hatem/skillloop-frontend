@@ -17,6 +17,9 @@ const TRASH = 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3';
 const iconButton =
   'flex size-9 items-center justify-center rounded-lg transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
+/** Lets «أكمل ملفك» open this editor. */
+export const LINKS_BUTTON_ID = 'profile-links-button';
+
 type View = { kind: 'list' } | { kind: 'form'; link?: Link };
 
 /**
@@ -82,6 +85,7 @@ export function SocialLinksEditor() {
     >
       <button
         ref={buttonRef}
+        id={LINKS_BUTTON_ID}
         type="button"
         onClick={() => (view ? close() : setView({ kind: 'list' }))}
         aria-haspopup="dialog"
