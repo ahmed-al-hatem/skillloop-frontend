@@ -49,7 +49,7 @@ export function ServiceFacts({ service }: ServiceFactsProps) {
   if (facts.length === 0) return null;
 
   return (
-    <ul aria-label="تفاصيل الخدمة" className="flex flex-wrap gap-2.5">
+    <ul aria-label="تفاصيل الخدمة" className="flex flex-wrap justify-center gap-2.5">
       {facts.map((fact) => (
         <li
           key={fact.icon}
