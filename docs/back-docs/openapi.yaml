@@ -2,7 +2,7 @@
 openapi: "3.0.3"
 info:
   title: "Mahara bi Mahara API"
-  version: "1.3.0"
+  version: "1.4.2"
   description: |-
     The v1 REST API of **Mahara bi Mahara**: a platform where people exchange skills using **points** instead of paying each other. Members can also buy points packages; points never turn back into money.
 
@@ -90,7 +90,7 @@ tags:
   - name: "Services"
     description: "Create, edit and search services. SRS section 7 and 8.2."
   - name: "Matching"
-    description: "'Suggested for you' with the points picture. SRS section 8.3."
+    description: "'Find a swap': services in a category the member picks, with the swap and points picture. SRS section 8.3."
   - name: "Bookings"
     description: "The booking lifecycle. SRS section 9."
   - name: "Disputes"
@@ -474,11 +474,11 @@ paths:
               "$ref": "#/components/schemas/VerifyEmailRequest"
       responses:
         "200":
-          description: "Email verified. `pointsAvailable` shows the welcome points when granted."
+          description: "Email verified. `welcomePointsGranted` says whether the welcome points were given now."
           content:
             "application/json":
               schema:
-                "$ref": "#/components/schemas/Me"
+                "$ref": "#/components/schemas/VerifyEmailResponse"
         "400":
           description: "Invalid input: `VALIDATION_ERROR`"
           content:
@@ -1429,6 +1429,10 @@ paths:
                     error:
                       code: "BADGE_REAPPLY_TOO_SOON"
                       message: "You can send a new verification request later"
+                      details:
+                        - field: "canRequestAt"
+                          message: "You can request again on 2026-12-06"
+                          value: "2026-12-06T10:00:00Z"
         "429":
           description: "Too many requests: `RATE_LIMITED`"
           content:
@@ -1587,11 +1591,11 @@ paths:
               "$ref": "#/components/schemas/CreateServiceRequest"
       responses:
         "201":
-          description: "Service created (ACTIVE). If it is the member's first service, 80 gift points are added (`FIRST_SERVICE_BONUS`, once per account and per phone)."
+          description: "Service created (ACTIVE). If it is the member's first service, 80 gift points are added (`FIRST_SERVICE_BONUS`, once per account and per phone) and `giftPoints` says how many."
           content:
             "application/json":
               schema:
-                "$ref": "#/components/schemas/Service"
+                "$ref": "#/components/schemas/CreateServiceResponse"
         "400":
           description: "Invalid input: `VALIDATION_ERROR`"
           content:
@@ -1664,12 +1668,12 @@ paths:
       operationId: "searchServices"
       summary: "Search and browse active services"
       description: |-
-        **Who:** Anyone. When logged in, results are personalised.
+        The same results for everyone. Personal suggestions are `GET /matches`.
+
+        **Who:** Anyone (no login).
 
         **SRS:** `SRCH-01`, `SRCH-02`, `SRCH-03`, `SRCH-12`
-      security:
-        - {}
-        - bearerAuth: []
+      security: []
       parameters:
         - name: "q"
           in: "query"
@@ -1803,9 +1807,11 @@ paths:
       operationId: "updateService"
       summary: "Edit my service"
       description: |-
+        An ARCHIVED service cannot be edited (archived is final, SRV-06): `INVALID_STATE_TRANSITION`.
+
         **Who:** Logged-in member with a **verified email and a phone**.
 
-        **SRS:** `SRV-04`, `SRV-05`, `SRV-R1`
+        **SRS:** `SRV-04`, `SRV-05`, `SRV-06`, `SRV-R1`
       parameters:
         - name: "id"
           in: "path"
@@ -1894,6 +1900,19 @@ paths:
                     error:
                       code: "NOT_FOUND"
                       message: "Not found"
+        "409":
+          description: "Conflict: `INVALID_STATE_TRANSITION`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                INVALID_STATE_TRANSITION:
+                  summary: "INVALID_STATE_TRANSITION"
+                  value:
+                    error:
+                      code: "INVALID_STATE_TRANSITION"
+                      message: "This action is not allowed in the current booking status"
         "422":
           description: "Business rule not met: `PRICE_OUT_OF_RANGE`"
           content:
@@ -2052,6 +2071,22 @@ paths:
                       "$ref": "#/components/schemas/Service"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "401":
           description: "Not authenticated: `UNAUTHENTICATED`"
           content:
@@ -2069,23 +2104,42 @@ paths:
     get:
       tags: ["Matching"]
       operationId: "getMatches"
-      summary: "Suggested for you"
+      summary: "Find a swap"
       description: |-
-        Active services that teach what the member wants to learn (LEARN skills).
+        Active services in the category the member wants (`wantCategoryId`), with swap and points information. Nothing is saved in the profile and skills are not used: what the member offers = their active services.
 
-        Order: (1) mutual and balanced, (2) mutual, (3) others. Inside each group: provider rating, completed bookings, newest.
+        Same visibility rules as `GET /services`: not the member's own services, not suspended providers, not deactivated categories.
 
-        Prices do not have to be equal. Use `canAfford`, `pointsNeeded` and `mySwapService` to show the points box and the 'Offer first' tip (SRCH-09). Returns an empty list when the member has no LEARN skills (SRCH-11).
+        `isMutual` (perfect swap) is based on the provider's **past bookings as a receiver**, not on stated wants.
+
+        Order: (1) mutual and keyword match, (2) keyword match, (3) mutual, (4) others. Inside each group: balanced first, then newest. Results that don't match the keyword still show, so the list is never empty; when no item has `keywordMatch`, show "No exact match for '{keyword}', showing everything in {category}" (SRCH-11).
+
+        Prices do not have to be equal. Use `canAfford`, `pointsNeeded` and `mySwapService` to show the points box and the 'Offer first' tip (SRCH-09). A member with no active service gets no mutual results (SRCH-10).
 
         **Who:** Logged-in member.
 
         **SRS:** `SRCH-04`, `SRCH-05`, `SRCH-06`, `SRCH-07`, `SRCH-08`, `SRCH-09`, `SRCH-10`, `SRCH-11`, `8.3`
       parameters:
+        - name: "wantCategoryId"
+          in: "query"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+          description: "The category the member wants to learn. Must be an active category."
+        - name: "keyword"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+            minLength: 2
+            maxLength: 50
+          description: "Optional text searched in title and description, e.g. `English`."
         - "$ref": "#/components/parameters/page"
         - "$ref": "#/components/parameters/pageSize"
       responses:
         "200":
-          description: "Suggestions"
+          description: "Results"
           content:
             "application/json":
               schema:
@@ -2098,6 +2152,22 @@ paths:
                       "$ref": "#/components/schemas/Match"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "401":
           description: "Not authenticated: `UNAUTHENTICATED`"
           content:
@@ -2111,6 +2181,85 @@ paths:
                     error:
                       code: "UNAUTHENTICATED"
                       message: "Please log in"
+  "/files/{folder}/{name}":
+    get:
+      tags: ["Disputes"]
+      operationId: "getFile"
+      summary: "Download a private image (signed link)"
+      description: |-
+        The image URLs inside a dispute (`receiverImages`, `providerImages`) point here. The frontend uses those links as they are and never builds them: each one is valid for 15 minutes, so fetch the dispute again to get fresh links. No login needed: the signature is the permission (NFR-04).
+
+        **Who:** Anyone (no login).
+
+        **SRS:** `DISP-02`, `NFR-04`
+      security: []
+      parameters:
+        - name: "folder"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Storage folder, e.g. `disputes`."
+        - name: "name"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Random stored file name."
+        - name: "expires"
+          in: "query"
+          required: true
+          schema:
+            type: "integer"
+          description: "Expiry time (Unix seconds), part of the signed link."
+        - name: "signature"
+          in: "query"
+          required: true
+          schema:
+            type: "string"
+          description: "HMAC signature, part of the signed link."
+      responses:
+        "200":
+          description: "The image (JPG, PNG or WEBP)"
+          content:
+            "image/jpeg":
+              schema:
+                type: "string"
+                format: "binary"
+            "image/png":
+              schema:
+                type: "string"
+                format: "binary"
+            "image/webp":
+              schema:
+                type: "string"
+                format: "binary"
+        "403":
+          description: "Not allowed: `FORBIDDEN`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                FORBIDDEN:
+                  summary: "FORBIDDEN"
+                  value:
+                    error:
+                      code: "FORBIDDEN"
+                      message: "You are not allowed to do this"
+        "404":
+          description: "Not found: `NOT_FOUND`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                NOT_FOUND:
+                  summary: "NOT_FOUND"
+                  value:
+                    error:
+                      code: "NOT_FOUND"
+                      message: "Not found"
   "/bookings":
     post:
       tags: ["Bookings"]
@@ -2121,7 +2270,7 @@ paths:
 
         Checks: not own service, service ACTIVE, provider not suspended, no other open booking for this service, enough points.
 
-        On `422 INSUFFICIENT_POINTS` the error `details` contain `pointsNeeded`: open the Buy points popup (`GET /point-packages`, then `POST /payments`). After paying, the member presses Confirm again; the booking is not created automatically (PAY-09).
+        On `422 INSUFFICIENT_POINTS` the error `details` contain `{ field: "pointsNeeded", value }`: open the Buy points popup (`GET /point-packages`, then `POST /payments`). After paying, the member presses Confirm again; the booking is not created automatically (PAY-09).
 
         **Who:** Logged-in member with a **verified email and a phone**.
 
@@ -2226,6 +2375,10 @@ paths:
                     error:
                       code: "INSUFFICIENT_POINTS"
                       message: "You don't have enough points"
+                      details:
+                        - field: "pointsNeeded"
+                          message: "You need 110 more points"
+                          value: 110
                 CANNOT_BOOK_OWN_SERVICE:
                   summary: "CANNOT_BOOK_OWN_SERVICE"
                   value:
@@ -3494,6 +3647,22 @@ paths:
                       "$ref": "#/components/schemas/Review"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "404":
           description: "Not found: `NOT_FOUND`"
           content:
@@ -3544,6 +3713,22 @@ paths:
                       "$ref": "#/components/schemas/Review"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "404":
           description: "Not found: `NOT_FOUND`"
           content:
@@ -3620,6 +3805,22 @@ paths:
                       "$ref": "#/components/schemas/WalletTransaction"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "401":
           description: "Not authenticated: `UNAUTHENTICATED`"
           content:
@@ -3666,7 +3867,7 @@ paths:
       description: |-
         Creates a PENDING payment (snapshot of points and price taken from the database, never from the request) and returns the gateway's `checkoutUrl`. Redirect the member there.
 
-        Points are added **only** when the gateway confirms through `POST /payments/webhook`, never because the browser came back. No money refunds, no cash-out (PAY-11). Max 5 paid purchases per member per day.
+        Points are added **only** when the gateway confirms through `POST /payments/webhook`, never because the browser came back. No money refunds, no cash-out (PAY-11). Max 5 purchases per member in any 24 hours, counting PAID + PENDING payments (FAILED / EXPIRED don't count); over the limit returns `422 LIMIT_REACHED`. A verified paid webhook is never rejected by this limit.
 
         **Who:** Logged-in member with a **verified email and a phone**.
 
@@ -3795,6 +3996,22 @@ paths:
                       "$ref": "#/components/schemas/Payment"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "401":
           description: "Not authenticated: `UNAUTHENTICATED`"
           content:
@@ -4315,6 +4532,22 @@ paths:
                       "$ref": "#/components/schemas/CategorySuggestion"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "401":
           description: "Not authenticated: `UNAUTHENTICATED`"
           content:
@@ -4658,6 +4891,22 @@ paths:
                       "$ref": "#/components/schemas/AdminDispute"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "401":
           description: "Not authenticated: `UNAUTHENTICATED`"
           content:
@@ -4890,6 +5139,22 @@ paths:
                       "$ref": "#/components/schemas/AdminUserListItem"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "401":
           description: "Not authenticated: `UNAUTHENTICATED`"
           content:
@@ -5255,6 +5520,10 @@ paths:
                     error:
                       code: "INSUFFICIENT_POINTS"
                       message: "You don't have enough points"
+                      details:
+                        - field: "pointsNeeded"
+                          message: "You need 110 more points"
+                          value: 110
   "/admin/verification-requests":
     get:
       tags: ["Admin: Verified Badge"]
@@ -5290,6 +5559,22 @@ paths:
                       "$ref": "#/components/schemas/AdminVerificationRequest"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "401":
           description: "Not authenticated: `UNAUTHENTICATED`"
           content:
@@ -5709,6 +5994,22 @@ paths:
                       "$ref": "#/components/schemas/AdminPayment"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "401":
           description: "Not authenticated: `UNAUTHENTICATED`"
           content:
@@ -6071,6 +6372,22 @@ paths:
                       "$ref": "#/components/schemas/Service"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "401":
           description: "Not authenticated: `UNAUTHENTICATED`"
           content:
@@ -6329,6 +6646,22 @@ paths:
                       "$ref": "#/components/schemas/AdminBookingListItem"
                   meta:
                     "$ref": "#/components/schemas/PageMeta"
+        "400":
+          description: "Invalid input: `VALIDATION_ERROR`"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              examples:
+                VALIDATION_ERROR:
+                  summary: "VALIDATION_ERROR"
+                  value:
+                    error:
+                      code: "VALIDATION_ERROR"
+                      message: "Some fields are invalid"
+                      details:
+                        - field: "phone"
+                          message: "Phone number is invalid"
         "401":
           description: "Not authenticated: `UNAUTHENTICATED`"
           content:
@@ -6568,6 +6901,7 @@ components:
               type: "array"
               items:
                 type: "object"
+                required: ["field", "message"]
                 properties:
                   field:
                     type: "string"
@@ -6575,7 +6909,13 @@ components:
                   message:
                     type: "string"
                     example: "Phone number is already used"
-              description: "Present for VALIDATION_ERROR: one item per invalid field."
+                  value:
+                    description: "Optional. A number or date the frontend needs to act on: `pointsNeeded` (integer) for INSUFFICIENT_POINTS, `canRequestAt` (ISO 8601 date-time) for BADGE_REAPPLY_TOO_SOON."
+                    oneOf:
+                      - type: "integer"
+                      - type: "string"
+                    example: 110
+              description: "Present for VALIDATION_ERROR (one item per invalid field), INSUFFICIENT_POINTS (pointsNeeded) and BADGE_REAPPLY_TOO_SOON (canRequestAt)."
     PageMeta:
       type: "object"
       required: ["page", "pageSize", "total"]
@@ -6867,9 +7207,14 @@ components:
           nullable: true
         language:
           "$ref": "#/components/schemas/Language"
+    CategoryIcon:
+      type: "string"
+      enum: ["design", "programming", "languages", "music", "cooking", "business", "digital-marketing", "voice-over", "ai-services", "general"]
+      description: "Icon key. The frontend shows the matching icon from the design. `general` is the default and the icon of the 'Other' category."
+      example: "design"
     Category:
       type: "object"
-      required: ["id", "nameAr", "nameEn", "icon", "isOther", "sortOrder"]
+      required: ["id", "nameAr", "nameEn", "slug", "icon", "isOther", "sortOrder"]
       properties:
         id:
           type: "string"
@@ -6877,21 +7222,26 @@ components:
           example: "3f6c2a9e-8b1d-4c7a-9e2f-1a2b3c4d5e6f"
         nameAr:
           type: "string"
-          example: "لغات"
+          example: "اللغات"
         nameEn:
           type: "string"
           example: "Languages"
-        icon:
+        slug:
           type: "string"
+          minLength: 2
+          maxLength: 50
+          pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          description: "Stable id for links, e.g. `/skills?category=design`. Lowercase letters, digits and `-`. Unique. Never changes after creation."
           example: "languages"
-          nullable: true
+        icon:
+          "$ref": "#/components/schemas/CategoryIcon"
         isOther:
           type: "boolean"
           description: "True only for the special 'Other' category."
           example: false
         sortOrder:
           type: "integer"
-          example: 1
+          example: 3
     Skill:
       type: "object"
       required: ["id", "kind", "category", "customName"]
@@ -7213,6 +7563,18 @@ components:
               format: "date-time"
               example: "2026-11-27T18:30:00Z"
       description: "Full service details."
+    CreateServiceResponse:
+      allOf:
+        - "$ref": "#/components/schemas/Service"
+        - type: "object"
+          required: ["giftPoints"]
+          properties:
+            giftPoints:
+              type: "integer"
+              minimum: 0
+              description: "First published service gift added by this request (`FIRST_SERVICE_BONUS`, 3.8): the setting `gifts.first_service_points` (80) when given, 0 otherwise. Show \"You received {giftPoints} gift points\" when it is above 0 (7.7). Only `POST /services` returns it."
+              example: 80
+      description: "The created service plus the gift points this request gave."
     CreateServiceRequest:
       type: "object"
       description: |-
@@ -7325,18 +7687,22 @@ components:
           example: 120
     Match:
       type: "object"
-      description: "One 'Suggested for you' item (SRS 8.3)."
-      required: ["service", "isMutual", "isBalanced", "mySwapService", "pointsDifference", "canAfford", "pointsNeeded"]
+      description: "One 'Find a swap' result (SRS 8.3)."
+      required: ["service", "keywordMatch", "isMutual", "isBalanced", "mySwapService", "pointsDifference", "canAfford", "pointsNeeded"]
       properties:
         service:
           "$ref": "#/components/schemas/ServiceCard"
+        keywordMatch:
+          type: "boolean"
+          description: "The service title or description contains `keyword`. Always false when no keyword was sent."
+          example: true
         isMutual:
           type: "boolean"
-          description: "The provider wants to learn something the member offers (perfect swap)."
+          description: "Perfect swap: the provider has booked before (as a receiver, any status except DECLINED/CANCELLED) a service in a category where the member has an active service (for \"Other\", the same custom name). Based on past bookings, not on stated wants."
           example: true
         isBalanced:
           type: "boolean"
-          description: "Mutual AND the two prices differ by at most 20% of the higher price."
+          description: "Mutual AND the two prices differ by at most 20% of the higher price (setting `matching.balanced_percent`)."
           example: true
         mySwapService:
           allOf:
@@ -8234,7 +8600,8 @@ components:
               example: "2026-11-27T18:30:00Z"
     CategoryCreate:
       type: "object"
-      required: ["nameAr", "nameEn", "baseRate", "basePoints", "minPoints", "maxPoints"]
+      description: "`icon` defaults to `general` when not sent."
+      required: ["nameAr", "nameEn", "slug", "baseRate", "basePoints", "minPoints", "maxPoints"]
       properties:
         nameAr:
           type: "string"
@@ -8247,9 +8614,7 @@ components:
           maxLength: 50
           example: "Calligraphy"
         icon:
-          type: "string"
-          example: "pen"
-          nullable: true
+          "$ref": "#/components/schemas/CategoryIcon"
         baseRate:
           type: "integer"
           minimum: 1
@@ -8267,6 +8632,13 @@ components:
           minimum: 1
           description: "Must be >= minPoints."
           example: 500
+        slug:
+          type: "string"
+          minLength: 2
+          maxLength: 50
+          pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          description: "Stable id for links, e.g. `/skills?category=design`. Lowercase letters, digits and `-`. Unique. Never changes after creation."
+          example: "calligraphy"
         isActive:
           type: "boolean"
           example: true
@@ -8275,7 +8647,7 @@ components:
           example: 10
     CategoryUpdate:
       type: "object"
-      description: "Send only the fields to change."
+      description: "Send only the fields to change. `slug` cannot change, so it is not accepted here."
       properties:
         nameAr:
           type: "string"
@@ -8288,9 +8660,7 @@ components:
           maxLength: 50
           example: "Calligraphy"
         icon:
-          type: "string"
-          example: "pen"
-          nullable: true
+          "$ref": "#/components/schemas/CategoryIcon"
         baseRate:
           type: "integer"
           minimum: 1
@@ -8352,7 +8722,8 @@ components:
           example: "2026-11-27T18:30:00Z"
     ApproveSuggestionRequest:
       type: "object"
-      required: ["nameAr", "nameEn", "baseRate", "basePoints", "minPoints", "maxPoints"]
+      description: "`icon` defaults to `general` when not sent."
+      required: ["nameAr", "nameEn", "slug", "baseRate", "basePoints", "minPoints", "maxPoints"]
       properties:
         nameAr:
           type: "string"
@@ -8365,9 +8736,7 @@ components:
           maxLength: 50
           example: "Calligraphy"
         icon:
-          type: "string"
-          example: "pen"
-          nullable: true
+          "$ref": "#/components/schemas/CategoryIcon"
         baseRate:
           type: "integer"
           minimum: 1
@@ -8385,6 +8754,13 @@ components:
           minimum: 1
           description: "Must be >= minPoints."
           example: 500
+        slug:
+          type: "string"
+          minLength: 2
+          maxLength: 50
+          pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          description: "Stable id for links, e.g. `/skills?category=design`. Lowercase letters, digits and `-`. Unique. Never changes after creation."
+          example: "calligraphy"
     MergeSuggestionRequest:
       type: "object"
       required: ["categoryId"]
@@ -8937,6 +9313,19 @@ components:
           type: "integer"
           minimum: 1
           example: 60
+    VerifyEmailResponse:
+      type: "object"
+      description: "The verified member plus the welcome points this request gave."
+      required: ["user", "welcomePointsGranted"]
+      properties:
+        user:
+          "$ref": "#/components/schemas/Me"
+        welcomePointsGranted:
+          type: "integer"
+          minimum: 1
+          description: "Welcome points given by this request (setting `welcome_points`, 150), or null when not given (no phone yet, already given to this account or this phone). Show \"You received {welcomePointsGranted} points\" when it is not null."
+          example: 150
+          nullable: true
     PhotoUploadForm:
       type: "object"
       required: ["photo"]

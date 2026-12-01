@@ -53,11 +53,11 @@ export function SessionExpiredPage() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background p-8 text-foreground">
       <main className="flex w-full max-w-115 flex-col gap-5 rounded-2xl border border-border bg-card px-8 py-9 shadow-2xl">
-        <img src={logoOnDarkUrl} alt="SkillLoop" className="h-10 w-auto self-center light:hidden" />
+        <img src={logoOnDarkUrl} alt="SkillLoop" className="h-7 w-auto self-center light:hidden" />
         <img
           src={logoOnLightUrl}
           alt="SkillLoop"
-          className="hidden h-10 w-auto self-center light:block"
+          className="hidden h-7 w-auto self-center light:block"
         />
 
         <div className="flex flex-col items-center gap-2.5 text-center">

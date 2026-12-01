@@ -31,8 +31,8 @@ export function AdminSidebar({ counts, className }: AdminSidebarProps) {
       )}
     >
       <div className="flex items-center justify-between px-2 pt-1">
-        <img src={logoOnDarkUrl} alt="SkillLoop" className="h-8.5 w-auto light:hidden" />
-        <img src={logoOnLightUrl} alt="SkillLoop" className="hidden h-8.5 w-auto light:block" />
+        <img src={logoOnDarkUrl} alt="SkillLoop" className="h-6 w-auto light:hidden" />
+        <img src={logoOnLightUrl} alt="SkillLoop" className="hidden h-6 w-auto light:block" />
         <div className="flex items-center gap-2">
           <span className="rounded-md bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
             الإدارة
