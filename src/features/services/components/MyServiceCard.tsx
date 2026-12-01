@@ -19,7 +19,7 @@ const ACTIONS: Record<Exclude<ServiceStatus, 'ARCHIVED'>, { label: string; done:
 };
 
 const ERRORS: Record<string, string> = {
-  LIMIT_REACHED: 'وصلت إلى 10 خدمات نشطة، أوقف خدمة لتفعّل غيرها.',
+  LIMIT_REACHED: 'وصلت إلى الحد الأقصى للخدمات النشطة. أوقف خدمة لتفعّل غيرها.',
   INVALID_STATE_TRANSITION: 'تغيّرت حالة الخدمة. حدّثنا القائمة، حاول مرة أخرى.',
 };
 

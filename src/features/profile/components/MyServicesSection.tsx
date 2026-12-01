@@ -1,4 +1,4 @@
-import { MAX_ACTIVE_SERVICES, MyServiceCard, useMyServices } from '@/features/services';
+import { activeServicesCount, MyServiceCard, useMyServices } from '@/features/services';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
@@ -25,12 +25,7 @@ export function MyServicesSection() {
           خدماتي
         </h2>
         {data && (
-          <span className="text-sm text-muted-foreground">
-            <bdi dir="ltr" className="font-latin">
-              {active} / {MAX_ACTIVE_SERVICES}
-            </bdi>{' '}
-            نشطة
-          </span>
+          <span className="text-sm text-muted-foreground">{activeServicesCount(active)}</span>
         )}
       </div>
 
