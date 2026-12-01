@@ -8,6 +8,7 @@ import { overviewAdminHandlers } from '@/admin-features/overview/mocks/overview.
 import { servicesAdminHandlers } from '@/admin-features/services/mocks/services.handlers';
 import { settingsAdminHandlers } from '@/admin-features/settings/mocks/settings.handlers';
 import { authHandlers } from '@/features/auth/mocks/auth.handlers';
+import { bookingsHandlers } from '@/features/bookings/mocks/bookings.handlers';
 import { categoriesHandlers } from '@/features/categories/mocks/categories.handlers';
 import { reviewsHandlers } from '@/features/reviews/mocks/reviews.handlers';
 import { servicesHandlers } from '@/features/services/mocks/services.handlers';
@@ -21,6 +22,7 @@ import { walletHandlers } from '@/features/wallet/mocks/wallet.handlers';
 export const handlers: RequestHandler[] = [
   ...authHandlers,
   ...bookingsAdminHandlers,
+  ...bookingsHandlers,
   ...categoriesAdminHandlers,
   ...categoriesHandlers,
   ...categorySuggestionsAdminHandlers,
