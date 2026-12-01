@@ -1,13 +1,13 @@
 import { Link } from 'react-router';
 import { CategoryGlyph } from '@/features/categories';
 import { Avatar } from '@/shared/components/ui/Avatar';
+import { VerifiedBadge } from '@/shared/components/ui/VerifiedBadge';
 import { ROUTES } from '@/shared/constants/routes';
 import { categoryLabel, completedCount, SERVICE_TYPE_LABELS } from '../lib/serviceLabels';
 import type { Service } from '../schemas/service.schema';
 import { RatingSummary } from './RatingSummary';
 import { ServiceFacts } from './ServiceFacts';
 import { ServiceReviews } from './ServiceReviews';
-import { VerifiedBadge } from './VerifiedBadge';
 
 export type ServiceDetailsContentProps = {
   service: Service;
