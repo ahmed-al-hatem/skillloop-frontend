@@ -1,3 +1,4 @@
+import { ReviewSchema, type Review } from '@/features/reviews';
 import { api, ApiRequestError } from '@/shared/api/client';
 import { paginatedSchema, type Paginated } from '@/shared/api/types';
 import {
@@ -9,6 +10,12 @@ import {
   type CreateBookingRequest,
   type ListBookingsParams,
 } from '../schemas/booking.schema';
+import {
+  DisputeSchema,
+  type Dispute,
+  type DisputeForm,
+  type ReviewForm,
+} from '../schemas/review-dispute.schema';
 
 /**
  * Frontend-only code: the server answered 2xx but the body is not a `BookingDetails`.
@@ -64,4 +71,26 @@ export async function runBookingAction(
   const body = 'body' in request ? (request.body ?? {}) : undefined;
   const res = await api.post(`/bookings/${id}/${request.action}`, body);
   return BookingDetailsSchema.parse(res.data);
+}
+
+/** `POST /bookings/{id}/review` — once per side, COMPLETED or RESOLVED, within 14 days. */
+export async function createReview(id: string, body: ReviewForm): Promise<Review> {
+  const res = await api.post(`/bookings/${id}/review`, {
+    rating: body.rating,
+    ...(body.comment ? { comment: body.comment } : {}),
+  });
+  return ReviewSchema.parse(res.data);
+}
+
+/** `POST /bookings/{id}/dispute` (multipart) — receiver opens a dispute; points stay frozen. */
+export async function openDispute(id: string, body: DisputeForm): Promise<Dispute> {
+  const form = new FormData();
+  form.append('reason', body.reason);
+  form.append('description', body.description);
+  body.images.forEach((file) => form.append('images', file));
+  // The client defaults to JSON; multipart lets the browser add the boundary.
+  const res = await api.post(`/bookings/${id}/dispute`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return DisputeSchema.parse(res.data);
 }
