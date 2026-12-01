@@ -14,7 +14,6 @@ const planned: { path: string; title: string }[] = [
   { path: ROUTES.login, title: 'تسجيل الدخول' },
 
   { path: ROUTES.user(':id'), title: 'الملف الشخصي للعضو' },
-  { path: ROUTES.profile, title: 'ملفي الشخصي' },
   { path: ROUTES.newService, title: 'أضف خدمة جديدة' },
   { path: ROUTES.wallet, title: 'المحفظة والرصيد' },
   { path: ROUTES.notifications, title: 'الإشعارات' },
