@@ -94,7 +94,7 @@ export function useMySkills() {
 }
 
 /** Skill writes change my skills and my public profile. */
-function useSkillMutation<TVars>(mutationFn: (vars: TVars) => Promise<unknown>) {
+function useSkillMutation<TVars, TData>(mutationFn: (vars: TVars) => Promise<TData>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,

@@ -14,11 +14,16 @@ export const SKILL_NAME_MAX = 50;
 export const AddSkillRequestSchema = z.object({
   kind: SkillKindSchema,
   categoryId: z.string().min(1, 'اختر تصنيفاً.'),
+  // '' = no name (the form then asks «اكتب اسم المهارة» for «أخرى»; it never sends '').
   customName: z
-    .string()
-    .trim()
-    .min(SKILL_NAME_MIN, `الاسم ${SKILL_NAME_MIN} حرفان على الأقل`)
-    .max(SKILL_NAME_MAX, `الاسم ${SKILL_NAME_MAX} حرفاً كحد أقصى`)
+    .union([
+      z.literal(''),
+      z
+        .string()
+        .trim()
+        .min(SKILL_NAME_MIN, 'الاسم حرفان على الأقل')
+        .max(SKILL_NAME_MAX, `الاسم ${SKILL_NAME_MAX} حرفاً كحد أقصى`),
+    ])
     .optional(),
 });
 export type AddSkillRequest = z.infer<typeof AddSkillRequestSchema>;
