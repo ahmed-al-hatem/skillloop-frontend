@@ -2,6 +2,10 @@
  * Static marketing copy of the home page (from the Figma design). This is page text, not API data:
  * nothing here comes from or imitates a backend response.
  */
+import catAiUrl from '../assets/cat-ai.svg';
+import catDesignUrl from '../assets/cat-design.svg';
+import catLanguagesUrl from '../assets/cat-languages.svg';
+import catProgrammingUrl from '../assets/cat-programming.svg';
 import featuredAdnanUrl from '../assets/featured-adnan.webp';
 import featuredLinazUrl from '../assets/featured-linaz.webp';
 import featuredMohammadUrl from '../assets/featured-mohammad.webp';
@@ -13,6 +17,24 @@ import whyAgreementUrl from '../assets/why-agreement.svg';
 import whyMatchingUrl from '../assets/why-matching.svg';
 import whyPointsUrl from '../assets/why-points.svg';
 import whyTrustUrl from '../assets/why-trust.svg';
+
+export type PopularSkill = {
+  /** Skills page filter key: opens `ROUTES.skills?category=<slug>`. */
+  slug: string;
+  name: string;
+  iconUrl: string;
+};
+
+/**
+ * "المهارات الأكثر طلباً" is a fixed marketing choice (the API has no demand data), so it is page
+ * content, in reading order (right to left on screen).
+ */
+export const POPULAR_SKILLS: PopularSkill[] = [
+  { slug: 'design', name: 'التصميم', iconUrl: catDesignUrl },
+  { slug: 'programming', name: 'البرمجة', iconUrl: catProgrammingUrl },
+  { slug: 'languages', name: 'اللغات', iconUrl: catLanguagesUrl },
+  { slug: 'ai-services', name: 'الذكاء الاصطناعي', iconUrl: catAiUrl },
+];
 
 export type Step = { title: string; iconUrl: string };
 
@@ -50,8 +72,10 @@ export const BENEFITS: Benefit[] = [
 ];
 
 export type FeaturedProvider = {
-  /** Member id: the profile link opens `/users/<id>`. */
+  /** Member id (also the key of the card). */
   id: string;
+  /** The provider's showcased service: «عرض التفاصيل» opens `/skills?service=<serviceId>`. */
+  serviceId: string;
   name: string;
   skill: string;
   photoUrl: string;
@@ -64,18 +88,21 @@ export type FeaturedProvider = {
 export const FEATURED_PROVIDERS: FeaturedProvider[] = [
   {
     id: '9a7c3e10-52b4-4f6a-8d21-000000000001',
+    serviceId: 'c41d8a2f-7e3b-4b9c-a015-000000000001',
     name: 'عدنان يبرودي',
     skill: 'أساسيات استخدام ال AI',
     photoUrl: featuredAdnanUrl,
   },
   {
     id: '9a7c3e10-52b4-4f6a-8d21-000000000002',
+    serviceId: 'c41d8a2f-7e3b-4b9c-a015-000000000002',
     name: 'محمد حبش',
     skill: 'التسويق عبر السوشال ميديا',
     photoUrl: featuredMohammadUrl,
   },
   {
     id: '9a7c3e10-52b4-4f6a-8d21-000000000003',
+    serviceId: 'c41d8a2f-7e3b-4b9c-a015-000000000003',
     name: 'ليناز آرت',
     skill: 'الرسم الهندسي',
     photoUrl: featuredLinazUrl,
