@@ -11,7 +11,7 @@ export function HeroSection() {
             id="hero-title"
             className="max-w-[673px] text-4xl leading-tight font-bold text-foreground sm:text-5xl xl:text-[64px] xl:leading-[75px]"
           >
-            منصة تفاعلية لنتبادل المهارات بالتعاون
+            مساحة رقمية بتجمع المهارات والخبرات لتجربة تعلّم متبادلة
           </h1>
           <p className="max-w-[733px] text-lg text-foreground md:text-xl md:leading-[22px] xl:w-[733px] xl:max-w-none">
             تعلّم وعلّم وتبادل الساعات مع الآخرين عن طريق رصيد نقاطك.

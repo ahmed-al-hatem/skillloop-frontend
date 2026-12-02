@@ -18,14 +18,15 @@ export type PointsAmountProps = {
   className?: string;
 };
 
-/** A point number followed by the points icon (alt "نقطة"). Text size comes from the parent. */
+/** The points icon (alt "نقطة") at the start (right side in RTL), then the number. Text size comes from the parent. */
 export function PointsAmount({ value, size = 'sm', signed = false, className }: PointsAmountProps) {
   return (
     <span className={cn('inline-flex items-center', sizes[size].gap, className)}>
+      {/* First in the DOM = on the right in RTL: the icon sits at the start of the number. */}
+      <img src={pointsIconUrl} alt="نقطة" className={cn('shrink-0', sizes[size].icon)} />
       <bdi dir="ltr" className="font-latin tabular-nums">
         {formatPoints(value, { signed })}
       </bdi>
-      <img src={pointsIconUrl} alt="نقطة" className={cn('shrink-0', sizes[size].icon)} />
     </span>
   );
 }
