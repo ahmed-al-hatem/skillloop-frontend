@@ -8,6 +8,7 @@ import {
   toE164,
   type PhoneCountryCode,
 } from '@/shared/lib/phone';
+import { CountryFlag } from './CountryFlag';
 import { Select } from './Select';
 
 export type PhoneInputProps = Omit<
@@ -26,6 +27,7 @@ export type PhoneInputProps = Omit<
 const COUNTRY_OPTIONS = PHONE_COUNTRIES.map((c) => ({
   value: c.code,
   label: `${c.name} ‎+${c.dialCode}`,
+  icon: <CountryFlag code={c.code} />,
 }));
 
 const dialCodeOf = (code: PhoneCountryCode) =>
@@ -92,7 +94,7 @@ export function PhoneInput({
           hideLabel
           id={`${inputId}-country`}
           disabled={disabled}
-          className="w-40 shrink-0"
+          className="w-44 shrink-0"
         />
         <input
           id={inputId}

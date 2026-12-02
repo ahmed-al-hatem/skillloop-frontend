@@ -12,8 +12,8 @@ export type PhoneCountry = {
 
 /** Countries offered by `PhoneInput`, in display order. */
 export const PHONE_COUNTRIES = [
-  { code: 'JO', name: 'الأردن', dialCode: '962' },
   { code: 'SY', name: 'سوريا', dialCode: '963' },
+  { code: 'JO', name: 'الأردن', dialCode: '962' },
   { code: 'LB', name: 'لبنان', dialCode: '961' },
   { code: 'PS', name: 'فلسطين', dialCode: '970' },
   { code: 'IQ', name: 'العراق', dialCode: '964' },
@@ -24,8 +24,7 @@ export const PHONE_COUNTRIES = [
 
 export type PhoneCountryCode = (typeof PHONE_COUNTRIES)[number]['code'];
 
-// TODO: Ahmed has not decided the default country yet — Jordan is a placeholder.
-export const DEFAULT_PHONE_COUNTRY: PhoneCountryCode = 'JO';
+export const DEFAULT_PHONE_COUNTRY: PhoneCountryCode = 'SY';
 
 /** Keeps digits only (Arabic-Indic digits are converted to 0–9). */
 export function normalizeDigits(input: string): string {

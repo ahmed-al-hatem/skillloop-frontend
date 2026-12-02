@@ -5,6 +5,7 @@ import {
   useState,
   type KeyboardEvent,
   type FocusEvent,
+  type ReactNode,
   type Ref,
 } from 'react';
 import { cn } from '@/shared/lib/cn';
@@ -12,6 +13,8 @@ import { cn } from '@/shared/lib/cn';
 export type SelectOption<V extends string = string> = {
   value: V;
   label: string;
+  /** Decorative element shown before the label (e.g. a flag). */
+  icon?: ReactNode;
   disabled?: boolean;
 };
 
@@ -211,8 +214,11 @@ export function Select<V extends string = string>({
             error && 'border-danger',
           )}
         >
-          <span className={cn('truncate', !selected && 'text-muted-foreground')}>
-            {selected?.label ?? placeholder}
+          <span
+            className={cn('flex min-w-0 items-center gap-2', !selected && 'text-muted-foreground')}
+          >
+            {selected?.icon}
+            <span className="truncate">{selected?.label ?? placeholder}</span>
           </span>
           <svg
             viewBox="0 0 24 24"
@@ -259,7 +265,10 @@ export function Select<V extends string = string>({
                   option.disabled && 'cursor-not-allowed opacity-50',
                 )}
               >
-                <span className="truncate">{option.label}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  {option.icon}
+                  <span className="truncate">{option.label}</span>
+                </span>
                 {i === selectedIndex && (
                   <svg
                     viewBox="0 0 24 24"
