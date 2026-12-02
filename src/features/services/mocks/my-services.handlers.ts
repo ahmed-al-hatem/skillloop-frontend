@@ -191,8 +191,10 @@ export const myServicesHandlers = [
       createdAt: now,
       updatedAt: now,
     };
+    // First published service of the member: 80 gift points (`FIRST_SERVICE_BONUS`, once).
+    const giftPoints = ownedBy(userId).length === 0 ? 80 : 0;
     mockServices.push(service);
-    return HttpResponse.json(service, { status: 201 });
+    return HttpResponse.json({ ...service, giftPoints }, { status: 201 });
   }),
 
   http.patch(`${env.API_URL}/services/:id`, async ({ request, params }) => {
