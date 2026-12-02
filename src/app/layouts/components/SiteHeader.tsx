@@ -4,6 +4,7 @@ import { useCurrentUser } from '@/features/auth';
 import logoOnDarkUrl from '@/shared/assets/brand/logo-on-dark.svg';
 import logoOnLightUrl from '@/shared/assets/brand/logo-on-light.svg';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
+import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/lib/cn';
 import bellUrl from '../assets/bell.svg';
@@ -20,6 +21,8 @@ type NavItem = {
   isSection?: boolean;
   /** Shown only to logged-in members. */
   membersOnly?: boolean;
+  /** Left out of the mobile menu, whose member links already have it. */
+  desktopOnly?: boolean;
 };
 
 /**
@@ -34,7 +37,7 @@ const NAV: NavItem[] = [
     to: { pathname: ROUTES.home, hash: ROUTES.homeSections.howItWorks },
     isSection: true,
   },
-  { label: 'ملفي الشخصي', to: ROUTES.profile, end: true, membersOnly: true },
+  { label: 'ملفي الشخصي', to: ROUTES.profile, end: true, membersOnly: true, desktopOnly: true },
 ];
 
 // Inactive links keep a transparent border, so the active underline never changes the height.
@@ -64,31 +67,45 @@ type SiteHeaderProps = {
 
 /** Shared header of every public page (from the home page design). */
 export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) {
-  const { data: user } = useCurrentUser();
+  // `isLoading`: a stored token is being checked (`GET /me`). No token → idle, not loading.
+  const { data: user, isLoading: sessionLoading } = useCurrentUser();
   const [menuOpen, setMenuOpen] = useState(false);
   const close = () => setMenuOpen(false);
 
-  const navLinks = NAV.filter((item) => !item.membersOnly || user).map((item) =>
-    item.isSection ? (
-      <Link key={item.label} to={item.to} onClick={close} className={cn(navLinkClass, idleClass)}>
-        <NavLabel>{item.label}</NavLabel>
-      </Link>
-    ) : (
-      <NavLink
-        key={item.label}
-        to={item.to}
-        end={item.end}
-        onClick={close}
-        className={({ isActive }) =>
-          cn(navLinkClass, isActive ? 'border-secondary font-bold' : idleClass)
-        }
-      >
-        <NavLabel>{item.label}</NavLabel>
-      </NavLink>
-    ),
-  );
+  const navLinks = (mobile: boolean) =>
+    NAV.filter((item) => (!item.membersOnly || user) && !(mobile && item.desktopOnly)).map(
+      (item) =>
+        item.isSection ? (
+          <Link
+            key={item.label}
+            to={item.to}
+            onClick={close}
+            className={cn(navLinkClass, idleClass)}
+          >
+            <NavLabel>{item.label}</NavLabel>
+          </Link>
+        ) : (
+          <NavLink
+            key={item.label}
+            to={item.to}
+            end={item.end}
+            onClick={close}
+            className={({ isActive }) =>
+              cn(navLinkClass, isActive ? 'border-secondary font-bold' : idleClass)
+            }
+          >
+            <NavLabel>{item.label}</NavLabel>
+          </NavLink>
+        ),
+    );
 
-  const actions = user ? (
+  const actions = sessionLoading ? (
+    // Neutral placeholder while the session is checked, instead of flashing «تسجيل دخول».
+    <span role="status" aria-label="جارٍ التحقق من تسجيل الدخول" className="flex items-center gap-3">
+      <Skeleton className="h-9 w-20 rounded-full" />
+      <Skeleton className="size-10 rounded-full" />
+    </span>
+  ) : user ? (
     <>
       <HeaderPoints onNavigate={close} />
       <Link
@@ -132,7 +149,7 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
         </Link>
 
         <nav aria-label="القائمة الرئيسية" className="hidden items-center lg:flex">
-          {navLinks}
+          {navLinks(false)}
         </nav>
 
         <div className="hidden items-center gap-4 justify-self-end lg:flex">
@@ -166,7 +183,7 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
       {menuOpen && (
         <div id="site-menu" className="border-t px-4 pt-2 pb-5 sm:px-6 lg:hidden">
           <nav aria-label="القائمة الرئيسية" className="flex flex-col">
-            {navLinks}
+            {navLinks(true)}
           </nav>
           <div className="mt-4 flex flex-wrap items-center gap-4">
             <ThemeToggle />
