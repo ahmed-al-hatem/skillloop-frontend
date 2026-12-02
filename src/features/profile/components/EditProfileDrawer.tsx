@@ -13,6 +13,7 @@ import { PhoneInput } from '@/shared/components/ui/PhoneInput';
 import { Textarea } from '@/shared/components/ui/Textarea';
 import { useToast } from '@/shared/hooks/useToast';
 import { useUpdateMe } from '../api/account.queries';
+import { ChangePasswordDialog } from './ChangePasswordDialog';
 import { BIO_MAX, type UpdateMeRequest } from '../schemas/account.schema';
 import { editProfileFormSchema, type EditProfileValues } from '../schemas/edit-profile.schema';
 
@@ -40,6 +41,7 @@ export function EditProfileDrawer({ user, open, onOpenChange }: EditProfileDrawe
   const toast = useToast();
   const updateMe = useUpdateMe();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
   const [formError, setFormError] = useState<string>();
   const initial = toValues(user);
   const {
@@ -140,6 +142,49 @@ export function EditProfileDrawer({ user, open, onOpenChange }: EditProfileDrawe
           </div>
 
           <div className="flex flex-col gap-1.5">
+            <Label htmlFor="edit-email">
+              البريد الإلكتروني
+              {!user.emailVerified && (
+                <span className="ms-2 rounded-full bg-warning-muted px-2 py-0.5 text-xs font-normal text-warning">
+                  غير مفعّل
+                </span>
+              )}
+            </Label>
+            <Input
+              id="edit-email"
+              type="email"
+              dir="ltr"
+              value={user.email}
+              readOnly
+              disabled
+              className="font-latin"
+            />
+            <p className="text-xs text-muted-foreground">لا يظهر لأحد غيرك.</p>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="edit-phone">
+              رقم الهاتف
+              {(user.phone || user.hasPassword) && <span className="text-danger"> *</span>}
+            </Label>
+            <Controller
+              control={control}
+              name="phone"
+              render={({ field, fieldState }) => (
+                <PhoneInput
+                  {...field}
+                  id="edit-phone"
+                  aria-describedby="edit-phone-hint"
+                  error={fieldState.error?.message}
+                />
+              )}
+            />
+            <p id="edit-phone-hint" className="text-xs text-muted-foreground">
+              لا يظهر في ملفك العام. يراه فقط من تقبل حجزه.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="edit-city">المدينة</Label>
             <Input
               id="edit-city"
@@ -171,28 +216,25 @@ export function EditProfileDrawer({ user, open, onOpenChange }: EditProfileDrawe
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="edit-phone">
-              رقم الهاتف
-              {(user.phone || user.hasPassword) && <span className="text-danger"> *</span>}
-            </Label>
-            <Controller
-              control={control}
-              name="phone"
-              render={({ field, fieldState }) => (
-                <PhoneInput
-                  {...field}
-                  id="edit-phone"
-                  aria-describedby="edit-phone-hint"
-                  error={fieldState.error?.message}
-                />
-              )}
-            />
-            <p id="edit-phone-hint" className="text-xs text-muted-foreground">
-              لا يظهر في ملفك العام. يراه فقط من تقبل حجزه.
-            </p>
+            <span className="text-sm font-semibold">كلمة المرور</span>
+            {user.hasPassword ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setChangingPassword(true)}
+                disabled={updateMe.isPending}
+                className="self-start"
+              >
+                تغيير كلمة المرور
+              </Button>
+            ) : (
+              <p className="text-sm text-muted-foreground">تسجّل الدخول بحساب Google.</p>
+            )}
           </div>
         </form>
       </Drawer>
+
+      {changingPassword && <ChangePasswordDialog onClose={() => setChangingPassword(false)} />}
 
       <ConfirmDialog
         open={confirmDiscard}

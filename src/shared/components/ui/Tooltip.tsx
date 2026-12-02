@@ -79,7 +79,7 @@ export function Tooltip({ content, children, side = 'top', className }: TooltipP
         className={cn(
           'absolute z-50 w-max max-w-65 rounded-md bg-foreground px-2.5 py-2 text-start text-xs leading-[1.7] text-background shadow-lg transition-opacity duration-micro',
           sides[side],
-          open ? 'visible opacity-100' : 'invisible opacity-0',
+          open ? 'opacity-100' : 'hidden',
           className,
         )}
       >

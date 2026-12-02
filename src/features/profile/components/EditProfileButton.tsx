@@ -30,14 +30,15 @@ export function EditProfileButton({ user, className }: EditProfileButtonProps) {
         ref={buttonRef}
         type="button"
         onClick={() => setOpen(true)}
+        aria-label="تعديل المعلومات"
+        title="تعديل المعلومات"
         className={cn(
-          'inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-primary px-4.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90',
-          'focus-visible:ring-3 focus-visible:ring-primary/25 focus-visible:outline-none',
+          'flex size-11 items-center justify-center rounded-[14px] bg-primary text-primary-foreground shadow-service transition-colors duration-micro hover:bg-primary/90',
+          'focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none',
           className,
         )}
       >
         <ProfileIcon d={PENCIL} />
-        تعديل المعلومات
       </button>
       {open && <EditProfileDrawer user={user} open={open} onOpenChange={setOpen} />}
     </>
