@@ -61,17 +61,22 @@ export function WalletBalance() {
           </span>
         </div>
       </div>
-      <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+      {/* The chain wraps as one piece, and on phones the last sentence takes its own line. */}
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted-foreground">
         <span>عند إنشاء حجز:</span>
-        <span className={cn(step, 'text-primary')}>المتاح</span>
-        <WalletIcon d={WALLET_ICONS.arrow} className="size-3.5" />
-        <span className="sr-only">ثم</span>
-        <span className={cn(step, 'text-foreground')}>المحجوز</span>
-        <WalletIcon d={WALLET_ICONS.arrow} className="size-3.5" />
-        <span className="sr-only">ثم</span>
-        <span className={cn(step, 'text-foreground/85')}>مستهلكة عند الإتمام</span>
-        <span aria-hidden="true">·</span>
-        <span>أو تعود إلى المتاح عند الرفض أو الإلغاء</span>
+        <span className="inline-flex items-center gap-2 whitespace-nowrap">
+          <span className={cn(step, 'text-primary')}>المتاح</span>
+          <WalletIcon d={WALLET_ICONS.arrow} className="size-3.5" />
+          <span className="sr-only">ثم</span>
+          <span className={cn(step, 'text-foreground')}>المحجوز</span>
+          <WalletIcon d={WALLET_ICONS.arrow} className="size-3.5" />
+          <span className="sr-only">ثم</span>
+          <span className={cn(step, 'text-foreground/85')}>مستهلكة عند الإتمام</span>
+        </span>
+        <span aria-hidden="true" className="max-sm:hidden">
+          ·
+        </span>
+        <span className="max-sm:basis-full">أو تعود إلى المتاح عند الرفض أو الإلغاء</span>
       </p>
     </>
   );
