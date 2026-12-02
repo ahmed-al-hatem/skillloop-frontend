@@ -2,13 +2,12 @@ import { useCurrentUser } from '@/features/auth';
 import { BookingsTab } from '@/features/bookings';
 import { ReviewsTab } from '@/features/reviews';
 import { WalletTab } from '@/features/wallet';
-import { EmptyState } from '@/shared/components/EmptyState';
 import { Tabs } from '@/shared/components/ui/Tabs';
 import { useTabParam } from '@/shared/hooks/useTabParam';
 import { ProfileHeader } from '../components/ProfileHeader';
 import { ProfileOverviewTab } from '../components/ProfileOverviewTab';
 import { ProfileTabLabel } from '../components/ProfileTabLabel';
-import { PROFILE_TAB_META, PROFILE_TABS } from '../lib/profileTabs';
+import { PROFILE_TABS } from '../lib/profileTabs';
 
 /**
  * `/me` (behind `RequireAuth`, which shows the loading and error states of `me`): the member's
@@ -43,16 +42,11 @@ export function ProfileMePage() {
             <BookingsTab />
           ) : tab === 'wallet' ? (
             <WalletTab />
-          ) : tab === 'reviews' ? (
+          ) : (
             <ReviewsTab
               userId={user.id}
               ratingAvg={user.ratingAvg}
               ratingCount={user.ratingCount}
-            />
-          ) : (
-            <EmptyState
-              title={`قسم «${PROFILE_TAB_META[tab].label}» قيد الإنشاء`}
-              description="سيظهر محتوى هذا القسم هنا قريباً."
             />
           )}
         </Tabs>
