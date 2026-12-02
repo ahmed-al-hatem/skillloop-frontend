@@ -79,7 +79,9 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cn(
-        'fixed inset-0 m-0 grid size-full max-h-none max-w-none place-items-center overflow-y-auto bg-transparent p-4 text-foreground',
+        // The scrollbar's space is kept (both sides, so the panel stays centred): a panel that only
+        // just fits would otherwise get a scrollbar for a moment while it slides in, and jump sideways.
+        'fixed inset-0 m-0 grid size-full max-h-none max-w-none [scrollbar-gutter:stable_both-edges] place-items-center overflow-y-auto bg-transparent p-4 text-foreground',
         'backdrop:bg-background/75 light:backdrop:bg-foreground/40',
       )}
     >
