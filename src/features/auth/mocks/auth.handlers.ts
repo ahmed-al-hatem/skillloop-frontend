@@ -28,6 +28,21 @@ const sessionsRevokedAt = new Map<string, number>();
 const emailTokens = new Map<string, string>();
 const resendLog = new Map<string, number[]>();
 
+/**
+ * The member's balance from the fake `GET /wallet` (`__mock=off`: no delay or scenario), so `/me`
+ * reports the same `pointsAvailable` after a purchase. Features can't import each other's mocks,
+ * so it asks the other endpoint like the real server would read one table. `undefined` on error.
+ */
+async function walletBalance(request: Request) {
+  const auth = request.headers.get('Authorization');
+  const res = await fetch(`${env.API_URL}/wallet?__mock=off`, {
+    headers: auth ? { Authorization: auth } : {},
+  });
+  if (!res.ok) return undefined;
+  const { pointsAvailable } = (await res.json()) as { pointsAvailable: number };
+  return pointsAvailable;
+}
+
 const findById = (id: string | undefined) => mockAccounts.find((a) => a.user.id === id);
 const findByEmail = (email: unknown) =>
   typeof email === 'string'
@@ -276,7 +291,10 @@ export const authHandlers = [
 
     const account = accountFromRequest(request);
     if (!account) return apiError('UNAUTHENTICATED', 401);
-    return HttpResponse.json(account.user);
+    return HttpResponse.json({
+      ...account.user,
+      pointsAvailable: (await walletBalance(request)) ?? account.user.pointsAvailable,
+    });
   }),
 
   http.patch(`${env.API_URL}/me`, async ({ request }) => {

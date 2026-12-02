@@ -104,8 +104,8 @@ export function useCreateBooking() {
 }
 
 /**
- * Runs one booking action. Refreshes the bookings and the wallet afterwards (points move on
- * accept/decline/cancel/confirm). On `INVALID_STATE_TRANSITION` the data is stale, so it
+ * Runs one booking action. Refreshes the bookings, the wallet and `me` afterwards (points move on
+ * accept/decline/cancel/confirm, and a confirm raises the completed-bookings count in `me`). On `INVALID_STATE_TRANSITION` the data is stale, so it
  * refreshes too and lets the caller show the server message.
  */
 export function useBookingAction() {
@@ -114,6 +114,7 @@ export function useBookingAction() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: bookingsKeys.all }),
       queryClient.invalidateQueries({ queryKey: walletKeys.all }),
+      queryClient.invalidateQueries({ queryKey: meQueryKey }),
     ]);
   return useMutation({
     mutationFn: ({ id, request }: { id: string; request: BookingActionRequest }) =>
@@ -128,7 +129,10 @@ export function useBookingAction() {
   });
 }
 
-/** Leave a review on a finished booking. Refreshes the booking (REVIEW disappears) and reviews. */
+/**
+ * Leave a review on a finished booking. Refreshes the booking (REVIEW disappears), reviews and
+ * `me` (its rating stats).
+ */
 export function useCreateReview() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -137,6 +141,7 @@ export function useCreateReview() {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: bookingsKeys.all }),
         queryClient.invalidateQueries({ queryKey: reviewsKeys.all }),
+        queryClient.invalidateQueries({ queryKey: meQueryKey }),
       ]),
   });
 }
