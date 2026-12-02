@@ -12,6 +12,10 @@ export {
 } from './api/services.queries';
 export { MyServiceCard, type MyServiceCardProps } from './components/MyServiceCard';
 export {
+  ServiceDetailsDialog,
+  type ServiceDetailsDialogProps,
+} from './components/ServiceDetailsDialog';
+export {
   ServiceWizardDialog,
   type ServiceWizardDialogProps,
 } from './components/ServiceWizardDialog';
