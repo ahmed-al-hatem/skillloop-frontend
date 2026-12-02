@@ -1,5 +1,5 @@
-import type { Payment, PaymentStatus } from '../schemas/payment.schema';
-import { mockCheckouts, mockPayments } from './payments.data';
+import type { Payment } from '../schemas/payment.schema';
+import { mockCheckouts, mockPayments, type MockOutcome } from './payments.data';
 import { mockTransactions } from './transactions.data';
 import { mockWallets } from './wallet.data';
 
@@ -13,7 +13,7 @@ const KEY = '__mockCheckouts';
 type Stored = {
   userId: string;
   payment: Payment;
-  outcome: Exclude<PaymentStatus, 'PENDING'> | null;
+  outcome: MockOutcome | null;
   pendingPolls: number;
 };
 
@@ -31,8 +31,21 @@ function save() {
   window.sessionStorage.setItem(KEY, JSON.stringify(stored));
 }
 
-/** Adds a paid purchase to the member's balance and history, like the webhook would. */
+/**
+ * Crediting the fake balance is OFF by default: a mock payment must not change the member's
+ * points. Turn it on to demo the full "points arrive" flow: `localStorage.__mockCredit = 'on'`.
+ */
+function creditingEnabled() {
+  try {
+    return window.localStorage.getItem('__mockCredit') === 'on';
+  } catch {
+    return false;
+  }
+}
+
+/** Adds a paid purchase to the member's balance and history, like the webhook would (opt-in, see above). */
 export function creditPurchase(payment: Payment, userId: string) {
+  if (!creditingEnabled()) return;
   const wallet = (mockWallets[userId] ??= { pointsAvailable: 0, pointsHeld: 0 });
   wallet.pointsAvailable += payment.points;
   (mockTransactions[userId] ??= []).unshift({
@@ -62,12 +75,12 @@ export function storeCheckout(entry: Stored) {
     });
 }
 
-/** Keeps a settled payment's new status across reloads. */
-export function storeSettled(payment: Payment) {
+/** Keeps a payment's new status (settled, or proof sent) across reloads. */
+export function storeSettled(payment: Payment, outcome: MockOutcome | null = null) {
   const entry = stored.find((s) => s.payment.id === payment.id);
   if (!entry) return;
   entry.payment = payment;
-  entry.outcome = null;
+  entry.outcome = outcome;
   save();
 }
 

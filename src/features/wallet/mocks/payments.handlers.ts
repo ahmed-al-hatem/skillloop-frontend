@@ -2,7 +2,9 @@ import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
 import { ROUTES } from '@/shared/constants/routes';
 import { apiError, paginate, withScenario } from '@/mocks/utils';
-import { PaymentStatusSchema, type Payment } from '../schemas/payment.schema';
+import { TRANSACTION_ID_PATTERN, receiptProblem } from '../schemas/proof.schema';
+import { PaymentStatusSchema, type Payment, type PointPackage } from '../schemas/payment.schema';
+import { formatPrice } from '../lib/payments';
 import { creditPurchase, storeCheckout, storeSettled } from './checkoutStore';
 import {
   mockBuyBlocks,
@@ -16,7 +18,8 @@ import { userIdFromRequest } from './userId';
 /** Applies the fake gateway's confirmation, like `POST /payments/webhook` would. */
 function settle(payment: Payment, userId: string) {
   const checkout = mockCheckouts.get(payment.id);
-  if (!checkout || payment.status !== 'PENDING') return;
+  if (!checkout || (payment.status !== 'PENDING' && payment.status !== 'PENDING_VERIFICATION'))
+    return;
   if (checkout.pendingPolls > 0) {
     checkout.pendingPolls -= 1;
     return;
@@ -32,6 +35,8 @@ function settle(payment: Payment, userId: string) {
     payment.paidAt = now;
     creditPurchase(payment, userId);
   }
+  if (checkout.outcome === 'REJECTED')
+    payment.rejectionReason = `المبلغ في الإشعار لا يطابق قيمة الباقة (${formatPrice(payment.priceCents, payment.currency)} ${payment.currency}).`;
   storeSettled(payment);
 }
 
@@ -45,6 +50,28 @@ const DAY = 24 * 3_600_000;
 function mockOutcome() {
   const wanted = window.localStorage.getItem('__mockPayment')?.toUpperCase();
   return OUTCOMES.find((o) => o === wanted) ?? 'PAID';
+}
+
+/**
+ * What the fake admin decides about a Sham Cash proof: `localStorage.__mockSham` = `approved` or
+ * `rejected`; anything else leaves it «قيد المراجعة».
+ */
+function mockVerification(): 'PAID' | 'REJECTED' | null {
+  const wanted = window.localStorage.getItem('__mockSham')?.toLowerCase();
+  return wanted === 'approved' ? 'PAID' : wanted === 'rejected' ? 'REJECTED' : null;
+}
+
+/** Demo account of the Sham Cash wallet that receives the transfers (fake). */
+const SHAM_ACCOUNT = { accountName: 'SkillLoop', accountNumber: '0796 874 562 157' };
+
+function shamPayment(id: string, pkg: PointPackage, returnTo: string | null): Payment {
+  const payment = mockPayment(id, pkg, 'PENDING', new Date().toISOString(), returnTo);
+  const reference = `SL-${Math.floor(1000 + Math.random() * 9000)}`;
+  return {
+    ...payment,
+    method: 'SHAM_CASH',
+    instructions: { ...SHAM_ACCOUNT, amount: pkg.priceCents, currency: pkg.currency, reference },
+  };
 }
 
 export const paymentsHandlers = [
@@ -83,6 +110,13 @@ export const paymentsHandlers = [
     if (recent.length >= 5) return apiError('LIMIT_REACHED', 422);
 
     const returnTo = typeof body.returnTo === 'string' ? body.returnTo : null;
+
+    if (body.method === 'SHAM_CASH') {
+      const sham = shamPayment(crypto.randomUUID(), pkg, returnTo);
+      storeCheckout({ userId, payment: sham, outcome: null, pendingPolls: 0 });
+      return HttpResponse.json({ payment: sham, checkoutUrl: null }, { status: 201 });
+    }
+
     const payment = mockPayment(
       crypto.randomUUID(),
       pkg,
@@ -135,6 +169,43 @@ export const paymentsHandlers = [
     const payment = mockPayments[owner]?.find((p) => p.id === params.id);
     if (!payment) return apiError('NOT_FOUND', 404);
     settle(payment, userId);
+    return HttpResponse.json(payment);
+  }),
+
+  /** PROPOSED (not in openapi.yaml): the member sends the receipt and the transaction number. */
+  http.post(`${env.API_URL}/payments/:id/proof`, async ({ request, params }) => {
+    const { response } = await withScenario(request);
+    if (response) return response;
+
+    const userId = userIdFromRequest(request);
+    if (!userId) return apiError('UNAUTHENTICATED', 401);
+    const payment = mockPayments[userId]?.find((p) => p.id === params.id);
+    if (!payment) return apiError('NOT_FOUND', 404);
+    if (payment.method !== 'SHAM_CASH' || !['PENDING', 'REJECTED'].includes(payment.status))
+      return apiError('INVALID_STATE_TRANSITION', 409);
+
+    const form = await request.formData();
+    const transactionId = String(form.get('transactionId') ?? '').trim();
+    const receipt = form.get('receipt');
+    const errors = [];
+    if (!TRANSACTION_ID_PATTERN.test(transactionId))
+      errors.push({ field: 'transactionId', message: 'رقم العملية غير صحيح' });
+    if (!(receipt instanceof File)) errors.push({ field: 'receipt', message: 'الصورة مطلوبة' });
+    else {
+      const problem = receiptProblem(receipt);
+      if (problem) errors.push({ field: 'receipt', message: problem });
+    }
+    if (errors.length > 0 || !(receipt instanceof File))
+      return apiError('VALIDATION_ERROR', 400, errors);
+
+    payment.status = 'PENDING_VERIFICATION';
+    payment.transactionId = transactionId;
+    payment.receiptFileName = receipt.name;
+    payment.submittedAt = new Date().toISOString();
+    payment.rejectionReason = null;
+    const decision = mockVerification();
+    if (decision) mockCheckouts.set(payment.id, { userId, outcome: decision, pendingPolls: 1 });
+    storeSettled(payment, decision);
     return HttpResponse.json(payment);
   }),
 ];

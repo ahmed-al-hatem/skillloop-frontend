@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { meQueryKey } from '@/features/auth';
 import { toApiError } from '@/shared/api/client';
 import { ErrorState } from '@/shared/components/ErrorState';
@@ -8,6 +8,7 @@ import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { ROUTES } from '@/shared/constants/routes';
 import { PAYMENT_POLL_MAX, paymentsKeys, usePayment } from '../api/payments.queries';
 import { useWallet, walletKeys } from '../api/wallet.queries';
+import { CheckoutShell } from '../components/CheckoutShell';
 import { PaymentResultCard } from '../components/PaymentResultCard';
 import type { ResultState } from '../lib/paymentResult';
 import type { Payment } from '../schemas/payment.schema';
@@ -16,6 +17,8 @@ const STATE: Record<Exclude<Payment['status'], 'PENDING'>, ResultState> = {
   PAID: 'paid',
   FAILED: 'failed',
   EXPIRED: 'expired',
+  PENDING_VERIFICATION: 'pendingVerification',
+  REJECTED: 'rejected',
 };
 
 /**
@@ -25,6 +28,9 @@ const STATE: Record<Exclude<Payment['status'], 'PENDING'>, ResultState> = {
  */
 export function PaymentResultPage() {
   const { id } = useParams();
+  // The gateway's cancel link comes back with `?cancelled=1`.
+  const [params] = useSearchParams();
+  const cancelled = params.get('cancelled') === '1';
   const queryClient = useQueryClient();
   const payment = usePayment(id, { pollWhilePending: true });
   const status = payment.data?.status;
@@ -40,7 +46,11 @@ export function PaymentResultPage() {
   function render() {
     if (payment.isPending)
       return (
-        <div aria-busy="true" aria-label="جارٍ التحميل" className="flex flex-col gap-4">
+        <div
+          aria-busy="true"
+          aria-label="جارٍ التحميل"
+          className="mx-auto flex w-full max-w-[520px] flex-col gap-4 px-4 pt-10 pb-16"
+        >
           <Skeleton className="mx-auto size-16 rounded-full" />
           <Skeleton className="h-[180px] rounded-[18px]" />
         </div>
@@ -49,7 +59,7 @@ export function PaymentResultPage() {
       const { code } = toApiError(payment.error);
       const missing = code === 'NOT_FOUND' || code === 'FORBIDDEN';
       return (
-        <div className="flex flex-col items-center gap-3">
+        <div className="mx-auto flex w-full max-w-[520px] flex-col items-center gap-3 px-4 pt-10 pb-16">
           <ErrorState
             title={missing ? 'لم نجد هذه الدفعة' : 'تعذّر تحميل حالة الدفع'}
             message={missing ? 'تأكد من الرابط، أو تابع دفعاتك من محفظتك.' : undefined}
@@ -68,30 +78,39 @@ export function PaymentResultPage() {
     }
 
     const data = payment.data;
+    // A Sham Cash payment still waiting for its proof belongs on the transfer page.
+    if (data.method === 'SHAM_CASH' && data.status === 'PENDING')
+      return <Navigate replace to={ROUTES.checkoutSham(data.id)} />;
     // Re-read on every update so "gave up" shows once the last poll comes back still PENDING.
     const polls = queryClient.getQueryState(paymentsKeys.detail(data.id))?.dataUpdateCount ?? 0;
     const state: ResultState =
       data.status === 'PENDING'
-        ? polls > PAYMENT_POLL_MAX && payment.dataUpdatedAt > 0
-          ? 'stillPending'
-          : 'checking'
+        ? cancelled
+          ? 'cancelled'
+          : polls > PAYMENT_POLL_MAX && payment.dataUpdatedAt > 0
+            ? 'stillPending'
+            : 'checking'
         : STATE[data.status];
 
     return (
-      <PaymentResultCard
-        payment={data}
-        state={state}
-        pointsAvailable={wallet.data?.pointsAvailable}
-        onCheckAgain={() => void payment.refetch()}
-        isChecking={payment.isFetching}
-      />
+      <CheckoutShell step={4} method={data.method ?? 'STRIPE'}>
+        <div className="mx-auto w-full max-w-[560px]">
+          <PaymentResultCard
+            payment={data}
+            state={state}
+            pointsAvailable={wallet.data?.pointsAvailable}
+            onCheckAgain={() => void payment.refetch()}
+            isChecking={payment.isFetching}
+          />
+        </div>
+      </CheckoutShell>
     );
   }
 
   return (
     <>
       <title>حالة الدفع · SkillLoop</title>
-      <div className="mx-auto w-full max-w-[520px] px-4 pt-10 pb-16">{render()}</div>
+      {render()}
     </>
   );
 }

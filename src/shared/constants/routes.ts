@@ -2,6 +2,13 @@ type Id = string | number;
 
 const ADMIN = '/admin';
 
+/** `?package=<id>[&returnTo=<path>]`: the package (and where to come back to) travel in the URL, so a reload keeps them. */
+function checkoutQuery(packageId: Id, returnTo?: string) {
+  const params = new URLSearchParams({ package: String(packageId) });
+  if (returnTo) params.set('returnTo', returnTo);
+  return `?${params.toString()}`;
+}
+
 /**
  * Every URL in the app. Use these instead of hard-coded strings in links and navigate().
  * Detail pages are builders: `ROUTES.admin.dispute(id)` for links, `ROUTES.admin.dispute(':id')`
@@ -39,6 +46,16 @@ export const ROUTES = {
    * gives the gateway (plan §2.1).
    */
   paymentResult: (id: Id) => `/me/payments/${id}`,
+  /** Checkout, step 2 (choose how to pay). Route definition; link with `checkoutPackage()`. */
+  checkout: '/checkout',
+  checkoutPackage: (packageId: Id, returnTo?: string) =>
+    `/checkout${checkoutQuery(packageId, returnTo)}`,
+  /** Checkout, step 3 for a card payment: review, then the gateway. */
+  checkoutStripe: '/checkout/stripe',
+  checkoutStripeFor: (packageId: Id, returnTo?: string) =>
+    `/checkout/stripe${checkoutQuery(packageId, returnTo)}`,
+  /** Checkout, step 3 for Sham Cash: transfer details and proof of one payment. */
+  checkoutSham: (paymentId: Id) => `/checkout/sham/${paymentId}`,
   /** Redirects to the wallet tab (`profileTab('wallet')`), kept so existing links work. */
   wallet: '/wallet',
   notifications: '/notifications',
