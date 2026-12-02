@@ -27,7 +27,7 @@ export function TransactionItem({ transaction }: TransactionItemProps) {
         {transaction.note && (
           <span className="truncate text-[12.5px] text-muted-foreground">{transaction.note}</span>
         )}
-        <time dateTime={transaction.createdAt} className="text-xs text-muted-foreground/80">
+        <time dateTime={transaction.createdAt} className="text-xs text-muted-foreground">
           {formatDateTime(transaction.createdAt)}
         </time>
       </span>
