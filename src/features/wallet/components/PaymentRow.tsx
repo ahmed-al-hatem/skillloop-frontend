@@ -1,5 +1,7 @@
+import { Link } from 'react-router';
 import { Button } from '@/shared/components/ui/Button';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
+import { ROUTES } from '@/shared/constants/routes';
 import { formatDateTime, formatPoints } from '@/shared/lib/format';
 import { canRetryPayment, formatPrice, PAYMENT_STATUS, paymentRef } from '../lib/payments';
 import type { Payment } from '../schemas/payment.schema';
@@ -46,6 +48,14 @@ export function PaymentRow({ payment, onRetry }: PaymentRowProps) {
       </span>
       <span className="flex flex-wrap items-center justify-end gap-2.5 md:order-4">
         <StatusBadge variant={status.variant}>{status.label}</StatusBadge>
+        {payment.method === 'SHAM_CASH' && payment.status === 'PENDING' && (
+          <Link
+            to={ROUTES.checkoutSham(payment.id)}
+            className="inline-flex h-8 items-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            أكمل الدفع
+          </Link>
+        )}
         {onRetry && canRetryPayment(payment) && (
           <Button variant="outline" size="sm" onClick={() => onRetry(payment)}>
             <WalletIcon d={RETRY_ICON} className="size-3.5" />

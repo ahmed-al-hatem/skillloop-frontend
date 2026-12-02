@@ -1,6 +1,12 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { PaymentStatus } from '../schemas/payment.schema';
-import { createPayment, getPayment, listPayments, listPointPackages } from './payments.api';
+import type { Payment, PaymentStatus, SubmitPaymentProofRequest } from '../schemas/payment.schema';
+import {
+  createPayment,
+  getPayment,
+  listPayments,
+  listPointPackages,
+  submitPaymentProof,
+} from './payments.api';
 
 export const paymentsKeys = {
   all: ['payments'] as const,
@@ -58,5 +64,17 @@ export function useCreatePayment() {
   return useMutation({
     mutationFn: createPayment,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: paymentsKeys.all }),
+  });
+}
+
+/** Sends the Sham Cash proof of one payment. On success the payment cache holds the new status. */
+export function useSubmitPaymentProof(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: SubmitPaymentProofRequest) => submitPaymentProof(id, body),
+    onSuccess: (payment: Payment) => {
+      queryClient.setQueryData(paymentsKeys.detail(id), payment);
+      void queryClient.invalidateQueries({ queryKey: paymentsKeys.all });
+    },
   });
 }

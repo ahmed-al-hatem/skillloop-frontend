@@ -8,6 +8,7 @@ import {
   type CreatePaymentResponse,
   type Payment,
   type PaymentsParams,
+  type SubmitPaymentProofRequest,
   type PointPackage,
 } from '../schemas/payment.schema';
 
@@ -41,4 +42,22 @@ export async function listPointPackages(): Promise<PointPackage[]> {
 export async function createPayment(body: CreatePaymentRequest): Promise<CreatePaymentResponse> {
   const res = await api.post('/payments', body);
   return CreatePaymentResponseSchema.parse(res.data);
+}
+
+/**
+ * PROPOSED, not in openapi.yaml yet: `POST /payments/{id}/proof` (multipart) sends the Sham Cash
+ * receipt + transaction number. The payment becomes PENDING_VERIFICATION; points are added only
+ * after an admin approves it. Backend must add it to the contract before the real call is used.
+ */
+export async function submitPaymentProof(
+  id: string,
+  { transactionId, receipt }: SubmitPaymentProofRequest,
+): Promise<Payment> {
+  const form = new FormData();
+  form.append('transactionId', transactionId);
+  form.append('receipt', receipt);
+  const res = await api.post(`/payments/${id}/proof`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return PaymentSchema.parse(res.data);
 }

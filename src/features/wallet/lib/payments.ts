@@ -1,23 +1,54 @@
 import type { StatusBadgeVariant } from '@/shared/components/ui/StatusBadge';
-import type { Payment, PaymentStatus } from '../schemas/payment.schema';
+import type { Payment, PaymentMethod, PaymentStatus } from '../schemas/payment.schema';
 
 /** Arabic label + badge colour per payment status. PENDING is «قيد المعالجة» (plan §2.1 #9). */
 export const PAYMENT_STATUS: Record<PaymentStatus, { label: string; variant: StatusBadgeVariant }> =
   {
     PENDING: { label: 'قيد المعالجة', variant: 'info' },
+    PENDING_VERIFICATION: { label: 'قيد المراجعة', variant: 'warning' },
     PAID: { label: 'مدفوعة', variant: 'success' },
     FAILED: { label: 'فشلت', variant: 'danger' },
     EXPIRED: { label: 'انتهت صلاحيتها', variant: 'neutral' },
+    REJECTED: { label: 'مرفوضة', variant: 'danger' },
   };
 
 /** Filter chips, in the design's order. */
 export const PAYMENT_FILTERS: { value: PaymentStatus; label: string }[] = (
-  ['PENDING', 'PAID', 'FAILED', 'EXPIRED'] as const
+  ['PENDING', 'PENDING_VERIFICATION', 'PAID', 'FAILED', 'EXPIRED', 'REJECTED'] as const
 ).map((value) => ({ value, label: PAYMENT_STATUS[value].label }));
 
-/** A failed or expired payment can be started again (a new `POST /payments`). */
+/** A failed, expired or rejected payment can be started again (a new checkout of the same package). */
 export const canRetryPayment = (p: Pick<Payment, 'status'>) =>
-  p.status === 'FAILED' || p.status === 'EXPIRED';
+  p.status === 'FAILED' || p.status === 'EXPIRED' || p.status === 'REJECTED';
+
+/** Names shown for each way to pay. */
+export const PAYMENT_METHODS: Record<
+  PaymentMethod,
+  { label: string; description: string; hint: string }
+> = {
+  STRIPE: {
+    label: 'بطاقة بنكية',
+    description: 'ادفع بالبطاقة عبر صفحة Stripe الآمنة. تُضاف النقاط فور تأكيد الدفع.',
+    hint: 'تأكيد فوري',
+  },
+  SHAM_CASH: {
+    label: 'شام كاش',
+    description: 'حوّل المبلغ من تطبيق شام كاش ثم أرسل إثبات التحويل لنراجعه.',
+    hint: 'مراجعة يدوية',
+  },
+};
+
+/**
+ * Rules of the receipt upload. PROPOSED: the backend has not fixed them yet, so keep them here in
+ * one place and replace them with the real limits when it does.
+ */
+export const PROOF_RULES = {
+  maxBytes: 5 * 1024 * 1024,
+  maxMb: 5,
+  types: ['image/jpeg', 'image/png', 'image/webp'],
+  accept: 'image/jpeg,image/png,image/webp',
+  typesLabel: 'JPG أو PNG أو WebP',
+} as const;
 
 /**
  * Display-only price: the API's smallest-unit amount in the currency's own decimals,
@@ -35,3 +66,10 @@ export function formatPrice(priceCents: number, currency: string) {
 
 /** Short reference for a payment, shown like an order number: the first 8 hex digits of its id. */
 export const paymentRef = (id: string) => `#${id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
+
+/** "12.4 KB", "2.1 MB": a file size for the receipt preview. */
+export function formatFileSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}

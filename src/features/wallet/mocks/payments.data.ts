@@ -1,5 +1,8 @@
 import type { Payment, PaymentStatus, PointPackage } from '../schemas/payment.schema';
 
+/** What a fake gateway / admin decides: the final status of a payment. */
+export type MockOutcome = Exclude<PaymentStatus, 'PENDING' | 'PENDING_VERIFICATION'>;
+
 const MEMBER_ID = '3f6c2a9e-8b1d-4c7a-9e2f-1a2b3c4d5e6f';
 
 /** Mock accounts that can't buy yet (see `features/auth/mocks/auth.data.ts`). */
@@ -90,5 +93,5 @@ export const mockPayments: Record<string, Payment[]> = {
  */
 export const mockCheckouts = new Map<
   string,
-  { userId: string; outcome: Exclude<PaymentStatus, 'PENDING'>; pendingPolls: number }
+  { userId: string; outcome: MockOutcome; pendingPolls: number }
 >();
