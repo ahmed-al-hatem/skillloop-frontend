@@ -3,7 +3,7 @@ import { CategoryGlyph } from '@/features/categories';
 import { Avatar } from '@/shared/components/ui/Avatar';
 import { VerifiedBadge } from '@/shared/components/ui/VerifiedBadge';
 import { cn } from '@/shared/lib/cn';
-import { categoryLabel, priceUnitLabel, SERVICE_TYPE_LABELS } from '../lib/serviceLabels';
+import { categoryLabel, SERVICE_TYPE_LABELS } from '../lib/serviceLabels';
 import type { ServiceCard as ServiceCardData } from '../schemas/service.schema';
 import { PointsPrice } from './PointsPrice';
 import { RatingSummary } from './RatingSummary';
@@ -61,10 +61,7 @@ export function ServiceCard({ service, href }: ServiceCardProps) {
       </div>
 
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-border-subtle pt-4">
-        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-          <PointsPrice value={service.pricePoints} className="text-base leading-7" />
-          <span className="truncate text-xs text-muted-foreground">{priceUnitLabel(service)}</span>
-        </span>
+        <PointsPrice value={service.pricePoints} className="min-w-0 text-base leading-7" />
         <Link
           to={href}
           preventScrollReset
