@@ -53,7 +53,7 @@ export function BookingNoteField({ registration, length, error, readOnly }: Book
           aria-invalid={error ? true : undefined}
           aria-describedby={`${hintId} ${countId}`}
           placeholder="مثال: أحتاج تدريباً على الجزء الثاني من المحادثة، ومتاح مساء الأحد."
-          className="w-full resize-none bg-transparent text-[15px] leading-[1.9] text-foreground outline-none placeholder:text-muted-foreground read-only:text-muted-foreground"
+          className="w-full resize-none bg-transparent text-[15px] leading-[1.9] text-foreground outline-none bidi-plaintext placeholder:text-muted-foreground read-only:text-muted-foreground"
           {...registration}
         />
       </div>

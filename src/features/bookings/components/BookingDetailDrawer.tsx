@@ -8,7 +8,13 @@ import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { useBooking } from '../api/bookings.queries';
 import { eventLabel, eventTone } from '../lib/bookingEvents';
-import { BOOKING_STATUS, SERVICE_TYPE_LABEL, bookingWhen, hoursLeft } from '../lib/bookingLabels';
+import {
+  BOOKING_STATUS,
+  SERVICE_TYPE_LABEL,
+  bookingWhen,
+  hoursLeft,
+  hoursText,
+} from '../lib/bookingLabels';
 import type { BookingDetails } from '../schemas/booking.schema';
 import { BookingBanner } from './BookingBanner';
 import { BookingFact } from './BookingFact';
@@ -57,8 +63,8 @@ export function BookingDetailDrawer({
         {b.status === 'PENDING' && b.expiresAt && (
           <BookingBanner>
             {provider
-              ? `يُلغى تلقائياً إن لم ترد خلال ${hoursLeft(b.expiresAt)} ساعة`
-              : `ينتظر رد مقدّم الخدمة · ${hoursLeft(b.expiresAt)} ساعة متبقية`}
+              ? `يُلغى تلقائياً إن لم ترد خلال ${hoursText(hoursLeft(b.expiresAt), { afterPreposition: true })}`
+              : `ينتظر رد مقدّم الخدمة · المتبقي ${hoursText(hoursLeft(b.expiresAt))}`}
           </BookingBanner>
         )}
         {b.status === 'DELIVERED' && b.autoCompleteAt && (
@@ -82,7 +88,10 @@ export function BookingDetailDrawer({
             <PointsAmount value={b.pricePoints} />
           </BookingFact>
           <BookingFact label={when.label}>{when.value}</BookingFact>
-          <BookingFact label="تاريخ الطلب">{formatDate(b.createdAt)}</BookingFact>
+          {/* A pending booking's main date already is the request date. */}
+          {when.label !== 'تاريخ الطلب' && (
+            <BookingFact label="تاريخ الطلب">{formatDate(b.createdAt)}</BookingFact>
+          )}
         </dl>
         <section className="flex flex-col gap-1.5">
           <h3 className="text-sm font-semibold">

@@ -1,6 +1,7 @@
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { cn } from '@/shared/lib/cn';
 import { formatPoints } from '@/shared/lib/format';
+import { hoursText } from '../lib/bookingLabels';
 import { BookingIcon } from './BookingIcon';
 
 export type BookingPointsTicketProps = {
@@ -52,7 +53,7 @@ export function BookingPointsTicket({
         <span>
           عند التأكيد تُحجز <b className="font-latin tabular-nums">{formatPoints(pricePoints)}</b>{' '}
           نقطة من رصيدك ولا تصل إلى المقدّم إلا بعد أن تؤكد إتمام الخدمة. إن رفض المقدّم أو لم يرد
-          خلال <b className="font-latin tabular-nums">{answerHours}</b> ساعة تعود النقاط إليك كاملة.
+          خلال <b>{hoursText(answerHours, { afterPreposition: true })}</b> تعود النقاط إليك كاملة.
         </span>
       </p>
     </section>

@@ -70,7 +70,9 @@ export function BookingsTab() {
       )}
       {waiting > 0 && (
         <span className="rounded-full bg-primary px-2 text-xs leading-5 font-bold text-primary-foreground">
-          {waiting} بانتظار ردك
+          {waiting}
+          {/* Number only on phones, so the switcher fits 360–390px; screen readers get it all. */}
+          <span className="max-sm:sr-only"> بانتظار ردك</span>
         </span>
       )}
     </>
@@ -136,7 +138,7 @@ export function BookingsTab() {
   return (
     <section
       aria-labelledby="bookings-heading"
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-surface-raised p-5 md:px-5.5"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-surface-raised p-4 sm:p-5 md:px-5.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="bookings-heading" className="text-lg font-bold">

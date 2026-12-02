@@ -62,6 +62,7 @@ export function BookingChangesDialog({ booking, onClose }: BookingChangesDialogP
           maxLength={1000}
           invalid={Boolean(error)}
           aria-describedby="booking-changes-count"
+          className="bidi-plaintext"
           {...form.register('note')}
         />
         <CharCounter

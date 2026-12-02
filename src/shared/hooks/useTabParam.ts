@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 
 type UseTabParamOptions<V extends string> = {
@@ -11,7 +11,8 @@ type UseTabParamOptions<V extends string> = {
 /**
  * The selected tab kept in the URL (`?tab=resolved`), so links are shareable and a reload
  * keeps the tab. Changing tab resets `page` and replaces the history entry (arrow keys
- * select as they move, so pushing would fill Back with every tab passed).
+ * select as they move, so pushing would fill Back with every tab passed). An unknown value
+ * (`?tab=bogus`) shows the default tab and is removed from the URL.
  *
  *   const [tab, setTab] = useTabParam(['open', 'resolved'] as const);
  *   <Tabs items={...} label="حالة النزاع" value={tab} onValueChange={setTab}>…</Tabs>
@@ -22,7 +23,21 @@ export function useTabParam<const V extends string>(
 ) {
   const [searchParams, setSearchParams] = useSearchParams();
   const raw = searchParams.get(param);
-  const value = values.find((v) => v === raw) ?? defaultValue;
+  const known = values.find((v) => v === raw);
+  const value = known ?? defaultValue;
+  const unknown = raw !== null && known === undefined;
+
+  useEffect(() => {
+    if (!unknown) return;
+    setSearchParams(
+      (prev) => {
+        const result = new URLSearchParams(prev);
+        result.delete(param);
+        return result;
+      },
+      { replace: true },
+    );
+  }, [unknown, param, setSearchParams]);
 
   const setValue = useCallback(
     (next: V) => {

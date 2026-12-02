@@ -93,6 +93,7 @@ export function BookingReviewDialog({ booking, onClose }: BookingReviewDialogPro
             maxLength={500}
             invalid={Boolean(errors.comment)}
             aria-describedby="booking-review-count"
+            className="bidi-plaintext"
             {...form.register('comment')}
           />
           <CharCounter

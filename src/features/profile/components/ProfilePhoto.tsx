@@ -124,7 +124,15 @@ export function ProfilePhoto({ user }: ProfilePhotoProps) {
           إزالة الصورة
         </button>
       ) : (
-        <button type="button" onClick={pick} className={cn(linkButton, 'text-primary')}>
+        // Same action as the camera button, which already carries the name «إضافة صورة»: hidden
+        // from screen readers and the Tab order so it isn't announced twice.
+        <button
+          type="button"
+          onClick={pick}
+          tabIndex={-1}
+          aria-hidden="true"
+          className={cn(linkButton, 'text-primary')}
+        >
           إضافة صورة
         </button>
       )}

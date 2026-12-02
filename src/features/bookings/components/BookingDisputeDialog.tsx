@@ -4,7 +4,6 @@ import { toApiError } from '@/shared/api/client';
 import { Button } from '@/shared/components/ui/Button';
 import { CharCounter } from '@/shared/components/ui/CharCounter';
 import { Dialog } from '@/shared/components/ui/Dialog';
-import { Input } from '@/shared/components/ui/Input';
 import { Label } from '@/shared/components/ui/Label';
 import { Select } from '@/shared/components/ui/Select';
 import { Textarea } from '@/shared/components/ui/Textarea';
@@ -16,6 +15,7 @@ import {
   type DisputeForm,
   type DisputeReason,
 } from '../schemas/review-dispute.schema';
+import { DisputeImagesInput } from './DisputeImagesInput';
 
 const REASONS: { value: DisputeReason; label: string }[] = [
   { value: 'PROVIDER_NO_SHOW', label: 'لم يحضر مقدّم الخدمة' },
@@ -107,6 +107,7 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
             maxLength={2000}
             invalid={Boolean(errors.description)}
             aria-describedby="booking-dispute-count"
+            className="bidi-plaintext"
             {...form.register('description')}
           />
           <CharCounter
@@ -118,18 +119,16 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="booking-dispute-images">لقطات شاشة (اختياري، حتى 5)</Label>
+          <Label id="booking-dispute-images-label">لقطات شاشة (اختياري، حتى 5)</Label>
           <Controller
             control={form.control}
             name="images"
             render={({ field }) => (
-              <Input
-                id="booking-dispute-images"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
-                aria-describedby="booking-dispute-images-error"
-                onChange={(e) => field.onChange(Array.from(e.target.files ?? []))}
+              <DisputeImagesInput
+                labelId="booking-dispute-images-label"
+                files={field.value ?? []}
+                onChange={field.onChange}
+                errorId="booking-dispute-images-error"
               />
             )}
           />
