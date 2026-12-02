@@ -82,7 +82,8 @@ export function LoginPage() {
             <Label htmlFor="login-password">{authStrings.common.passwordLabel}</Label>
             <Link
               to={ROUTES.forgotPassword}
-              className="text-sm font-medium text-primary hover:underline"
+              // Taller touch target, kept inside the gap so it never covers the password field.
+              className="relative text-sm font-medium text-primary after:absolute after:-inset-x-1 after:-inset-y-1.5 hover:underline"
             >
               {t.forgotPassword}
             </Link>

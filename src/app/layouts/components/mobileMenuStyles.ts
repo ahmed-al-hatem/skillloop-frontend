@@ -1,0 +1,3 @@
+/** One row of the mobile menu. Same size for page links and account links. */
+export const mobileMenuItemClass =
+  'flex h-12 w-full items-center rounded-xl px-3 text-start text-base transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';

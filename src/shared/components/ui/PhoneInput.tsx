@@ -92,7 +92,8 @@ export function PhoneInput({
           hideLabel
           id={`${inputId}-country`}
           disabled={disabled}
-          className="w-40 shrink-0"
+          // Narrower on phones so a full local number still fits beside it.
+          className="w-36 shrink-0 sm:w-40"
         />
         <input
           id={inputId}

@@ -56,20 +56,23 @@ export function MethodOption({
           {selected && <WalletIcon d="M20 6 9 17l-5-5" className="size-3 stroke-[3.5]" />}
         </span>
         <MethodIcon method={method} />
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <b className="text-[17px]">{PAYMENT_METHODS[method].label}</b>
-          <span className="text-[13px] text-muted-foreground">{caption}</span>
-        </span>
-        <span className="flex shrink-0 flex-col items-end gap-0.5 text-end">
-          <span className="text-[11px] text-muted-foreground">إضافة النقاط</span>
-          <b
-            className={cn(
-              'text-[13px]',
-              timing.tone === 'success' ? 'text-success' : 'text-warning',
-            )}
-          >
-            {timing.label}
-          </b>
+        {/* Phones: the timing goes under the caption, so the name and caption keep the width. */}
+        <span className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <b className="text-[17px]">{PAYMENT_METHODS[method].label}</b>
+            <span className="text-[13px] text-muted-foreground">{caption}</span>
+          </span>
+          <span className="flex shrink-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:flex-col sm:items-end sm:text-end">
+            <span className="text-xs text-muted-foreground sm:text-[11px]">إضافة النقاط</span>
+            <b
+              className={cn(
+                'text-[13px]',
+                timing.tone === 'success' ? 'text-success' : 'text-warning',
+              )}
+            >
+              {timing.label}
+            </b>
+          </span>
         </span>
       </span>
       {selected && (

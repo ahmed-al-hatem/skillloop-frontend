@@ -45,7 +45,9 @@ export function ServiceDetailsContent({ service, titleId }: ServiceDetailsConten
       <div className="flex flex-col gap-6 px-5 py-5 sm:px-6">
         <section
           aria-label="مقدّم الخدمة"
-          className="flex items-center gap-3 rounded-2xl border border-border-subtle p-3"
+          // Wraps on narrow phones: the profile link drops to its own line instead of
+          // squeezing the provider's name down to one letter.
+          className="flex flex-wrap items-center gap-3 rounded-2xl border border-border-subtle p-3"
         >
           <Avatar
             name={provider.fullName}
@@ -53,7 +55,7 @@ export function ServiceDetailsContent({ service, titleId }: ServiceDetailsConten
             decorative
             className="size-14 text-xl"
           />
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex min-w-32 flex-1 flex-col gap-1">
             <span className="flex items-center gap-1.5">
               <span className="truncate font-bold">{provider.fullName}</span>
               {provider.hasVerifiedBadge && <VerifiedBadge />}
@@ -72,7 +74,7 @@ export function ServiceDetailsContent({ service, titleId }: ServiceDetailsConten
           </div>
           <Link
             to={ROUTES.user(provider.id)}
-            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-3 text-sm font-bold text-primary transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="ms-auto inline-flex h-9 shrink-0 items-center gap-1 rounded-xl px-3 text-sm font-bold text-primary transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             الملف الشخصي
             <svg
