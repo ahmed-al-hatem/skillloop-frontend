@@ -1,5 +1,6 @@
 import { useCurrentUser } from '@/features/auth';
 import { BookingsTab } from '@/features/bookings';
+import { ReviewsTab } from '@/features/reviews';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { Tabs } from '@/shared/components/ui/Tabs';
 import { useTabParam } from '@/shared/hooks/useTabParam';
@@ -39,6 +40,12 @@ export function ProfileMePage() {
             <ProfileOverviewTab user={user} />
           ) : tab === 'bookings' ? (
             <BookingsTab />
+          ) : tab === 'reviews' ? (
+            <ReviewsTab
+              userId={user.id}
+              ratingAvg={user.ratingAvg}
+              ratingCount={user.ratingCount}
+            />
           ) : (
             <EmptyState
               title={`قسم «${PROFILE_TAB_META[tab].label}» قيد الإنشاء`}
