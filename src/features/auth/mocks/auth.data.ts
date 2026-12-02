@@ -38,7 +38,7 @@ const newMemberStats = {
 
 const seedAccounts: MockAccount[] = [
   {
-    password: 'Admin123',
+    password: 'pass1234',
     user: {
       ...baseUser,
       ...newMemberStats,
@@ -113,10 +113,10 @@ const seedAccounts: MockAccount[] = [
 
 /*
  * Accounts live in localStorage so a registration, a verification or a new password survives a
- * page reload (MSW restarts with the page). Clear it with `localStorage.removeItem('__mock_auth.v3')`.
+ * page reload (MSW restarts with the page). Clear it with `localStorage.removeItem('__mock_auth.v4')`.
  * Bump the version when `Me` gains a field, so old saved accounts don't fail `MeSchema`.
  */
-const STORAGE_KEY = '__mock_auth.v3';
+const STORAGE_KEY = '__mock_auth.v4';
 
 function load(): MockAccount[] {
   try {
