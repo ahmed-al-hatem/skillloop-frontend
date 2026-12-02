@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useState, type FocusEvent } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { toApiError } from '@/shared/api/client';
@@ -9,6 +9,7 @@ import { Label } from '@/shared/components/ui/Label';
 import { PasswordInput } from '@/shared/components/ui/PasswordInput';
 import { PhoneInput } from '@/shared/components/ui/PhoneInput';
 import { ROUTES } from '@/shared/constants/routes';
+import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useRegister } from '../api/auth.queries';
 import { authStrings, getAuthErrorMessage } from '../auth.strings';
 import { RegisterRequestSchema, type RegisterRequest } from '../schemas/auth.schema';
@@ -25,6 +26,9 @@ const CODE_FIELD: Partial<Record<string, Field>> = {
 
 const t = authStrings.register;
 
+/** Pause in typing before the confirmation is compared with the password. */
+const CONFIRMATION_CHECK_DELAY = 200;
+
 /** Sign-up form (`POST /auth/register`). On success the member is logged in and sent to "check your email". */
 export function RegisterForm() {
   const navigate = useNavigate();
@@ -35,6 +39,7 @@ export function RegisterForm() {
     control,
     handleSubmit,
     setError,
+    trigger,
     formState: { errors },
   } = useForm<RegisterRequest>({
     resolver: zodResolver(RegisterRequestSchema),
@@ -44,6 +49,15 @@ export function RegisterForm() {
   // The confirmation appears only once the member starts typing a password.
   const password = useWatch({ control, name: 'password' });
   const showConfirmation = password.length > 0 || Boolean(errors.passwordConfirmation);
+
+  // Compare the confirmation with the password while typing (200 ms after the last key, in either
+  // field) instead of waiting for submit. An empty confirmation is left alone until submit.
+  const confirmation = useWatch({ control, name: 'passwordConfirmation' });
+  const settledPassword = useDebounce(password, CONFIRMATION_CHECK_DELAY);
+  const settledConfirmation = useDebounce(confirmation, CONFIRMATION_CHECK_DELAY);
+  useEffect(() => {
+    if (settledConfirmation) void trigger('passwordConfirmation');
+  }, [settledPassword, settledConfirmation, trigger]);
 
   /** Field errors go under their fields (first one focused); anything else to the alert box. */
   const showServerError = (cause: unknown) => {
@@ -131,7 +145,12 @@ export function RegisterForm() {
             id="register-password-confirmation"
             autoComplete="new-password"
             error={errors.passwordConfirmation?.message}
-            {...register('passwordConfirmation')}
+            {...register('passwordConfirmation', {
+              // Leaving the field checks it right away, without waiting for the debounce.
+              onBlur: (event: FocusEvent<HTMLInputElement>) => {
+                if (event.target.value) void trigger('passwordConfirmation');
+              },
+            })}
           />
         </div>
       )}
