@@ -106,7 +106,7 @@ export function Drawer({
       >
         <div className="flex items-center gap-3 border-b border-border px-6 py-5">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h2 id={titleId} className="text-lg font-bold">
+            <h2 id={titleId} className="text-lg font-bold outline-none">
               {title}
             </h2>
             {description && (

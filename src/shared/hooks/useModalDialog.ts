@@ -18,6 +18,21 @@ export type UseModalDialogOptions = {
 };
 
 /**
+ * `showModal()` focuses the first focusable element. In a dialog taller than the screen (a
+ * phone, or content still loading) that can be the footer button, which scrolls the title and
+ * the first options out of view. Then focus the title instead and start at the top (WAI-ARIA
+ * APG dialog pattern).
+ */
+function keepStartInView(dialog: HTMLDialogElement) {
+  // The browser has already scrolled the focused element into view: check the title instead.
+  const heading = dialog.querySelector<HTMLElement>('h2');
+  if (!heading || heading.getBoundingClientRect().top >= 0) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+  dialog.scrollTop = 0;
+}
+
+/**
  * The shared behaviour of `Dialog` and `Drawer` on a native `<dialog>`: `showModal()` gives
  * the focus trap, makes the page inert and puts it in the top layer. Locks page scroll,
  * restores focus to the trigger on close, and routes Esc / backdrop clicks to `onOpenChange`.
@@ -40,7 +55,8 @@ export function useModalDialog({
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const root = document.documentElement;
     dialog.showModal();
-    initialFocusRef?.current?.focus();
+    if (initialFocusRef?.current) initialFocusRef.current.focus();
+    else keepStartInView(dialog);
     root.classList.add('overflow-hidden');
 
     return () => {

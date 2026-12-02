@@ -31,7 +31,7 @@ export function ServiceTypeFilter({ value, onChange, className }: ServiceTypeFil
             <label
               key={option.label}
               className={cn(
-                'relative flex flex-1 cursor-pointer items-center justify-center rounded-[10px] px-3 text-sm whitespace-nowrap sm:text-base',
+                'relative flex flex-1 cursor-pointer items-center justify-center rounded-[10px] px-2 text-sm whitespace-nowrap sm:px-3 sm:text-base',
                 'transition-colors duration-micro has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-primary/40',
                 checked
                   ? 'bg-surface-raised font-bold text-primary shadow-service'

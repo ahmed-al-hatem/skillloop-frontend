@@ -14,8 +14,9 @@ import { ProfileIcon } from './ProfileIcon';
 
 const CAMERA =
   'M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z';
+/** `after:` stretches the touch target to 44px tall without changing the layout. */
 const linkButton =
-  'inline-flex min-h-7 items-center rounded-md px-2.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+  'relative inline-flex min-h-7 items-center rounded-md px-2.5 text-xs font-semibold transition-colors after:absolute after:inset-x-0 after:-inset-y-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
 /** Lets «أكمل ملفك» open the photo picker. */
 export const PHOTO_BUTTON_ID = 'profile-photo-button';

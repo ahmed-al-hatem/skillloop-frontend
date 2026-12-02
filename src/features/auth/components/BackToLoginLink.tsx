@@ -7,7 +7,8 @@ export function BackToLoginLink() {
   return (
     <Link
       to={ROUTES.login}
-      className="self-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+      // `after:` gives the 20px-tall link a 44px touch target without adding space around it.
+      className="relative self-center text-sm font-medium text-primary underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-3 hover:underline"
     >
       {authStrings.common.backToLogin}
     </Link>

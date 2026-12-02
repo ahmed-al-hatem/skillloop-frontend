@@ -20,9 +20,11 @@ export function HeroSearchForm() {
     <form
       role="search"
       onSubmit={onSubmit}
-      className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto"
+      // The fixed 381px field needs the xl hero column: at lg (1024px) the column is narrower
+      // and the form ran into the illustration, so there it fills the column instead.
+      className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center xl:w-auto"
     >
-      <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border border-input bg-band ps-6 pe-2 transition-colors focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/25 lg:w-[381px] lg:flex-none">
+      <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border border-input bg-band ps-6 pe-2 transition-colors focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/25 xl:w-[381px] xl:flex-none">
         <label htmlFor={inputId} className="sr-only">
           ابحث عن مهارة
         </label>

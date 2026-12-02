@@ -104,7 +104,7 @@ export function Dialog({
               {icon}
             </span>
           )}
-          <h2 id={titleId} className="text-lg font-bold">
+          <h2 id={titleId} className="text-lg font-bold outline-none">
             {title}
           </h2>
         </div>

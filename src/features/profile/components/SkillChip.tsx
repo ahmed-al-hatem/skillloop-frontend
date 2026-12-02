@@ -44,7 +44,8 @@ export function SkillChip({ skill, onDelete }: SkillChipProps) {
           type="button"
           onClick={onDelete}
           aria-label={`حذف مهارة ${name}`}
-          className="flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-danger-muted hover:text-danger focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          // `after:` widens the touch target to 40px without changing how the chip looks.
+          className="relative flex size-7 items-center justify-center rounded-full text-muted-foreground after:absolute after:-inset-1.5 hover:bg-danger-muted hover:text-danger focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <ProfileIcon d={CLOSE} className="size-3.5" />
         </button>
