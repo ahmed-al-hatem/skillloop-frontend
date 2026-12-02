@@ -21,8 +21,8 @@ export function HeaderPoints({ onNavigate }: HeaderPointsProps) {
     return (
       <span className="inline-flex items-center gap-1.5" aria-busy="true">
         <span className="sr-only">جارٍ تحميل رصيدك</span>
-        <Skeleton className="h-5 w-8" />
         <Skeleton className="size-6 rounded-full" />
+        <Skeleton className="h-5 w-8" />
       </span>
     );
   }
@@ -36,8 +36,8 @@ export function HeaderPoints({ onNavigate }: HeaderPointsProps) {
         aria-label="تعذّر تحميل رصيدك — افتح المحفظة"
         className="inline-flex items-center gap-1.5 rounded-md text-lg font-bold text-muted-foreground"
       >
-        <span aria-hidden="true">—</span>
         <img src={pointsIconUrl} alt="" className="size-6 opacity-60" />
+        <span aria-hidden="true">—</span>
       </Link>
     );
   }
