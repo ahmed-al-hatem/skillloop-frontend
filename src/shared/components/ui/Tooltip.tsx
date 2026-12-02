@@ -111,10 +111,7 @@ export function Tooltip({ content, children, side = 'top', className }: TooltipP
         className={cn(
           'absolute z-50 w-max max-w-65 rounded-md bg-foreground px-2.5 py-2 text-start text-xs leading-[1.7] text-background shadow-lg transition-opacity duration-micro',
           sides[side],
-          // Closed = `hidden`, not just invisible: an invisible tooltip still takes layout room
-          // and, near the edge of a phone screen, made the whole page scroll sideways.
-          // `aria-describedby` still reads hidden content.
-          open ? 'block opacity-100 starting:opacity-0' : 'hidden',
+          open ? 'opacity-100' : 'hidden',
           className,
         )}
       >
