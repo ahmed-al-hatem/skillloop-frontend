@@ -3,7 +3,13 @@ import { Button } from '@/shared/components/ui/Button';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { cn } from '@/shared/lib/cn';
-import { BOOKING_STATUS, SERVICE_TYPE_LABEL, bookingWhen, hoursLeft } from '../lib/bookingLabels';
+import {
+  BOOKING_STATUS,
+  SERVICE_TYPE_LABEL,
+  bookingWhen,
+  hoursLeft,
+  hoursText,
+} from '../lib/bookingLabels';
 import type { BookingListItem } from '../schemas/booking.schema';
 
 export type BookingCardProps = {
@@ -70,8 +76,8 @@ export function BookingCard({ booking, onOpen, onAccept, onDecline }: BookingCar
             )}
           >
             {provider
-              ? `يُلغى تلقائياً إن لم ترد خلال ${hours} ساعة`
-              : `ينتظر رد مقدّم الخدمة · ${hours} ساعة متبقية`}
+              ? `يُلغى تلقائياً إن لم ترد خلال ${hoursText(hours, { afterPreposition: true })}`
+              : `ينتظر رد مقدّم الخدمة · المتبقي ${hoursText(hours)}`}
           </span>
           {provider && onAccept && onDecline && (
             <span className="flex gap-2">

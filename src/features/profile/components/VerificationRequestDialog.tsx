@@ -171,6 +171,7 @@ export function VerificationRequestDialog({ onClose }: VerificationRequestDialog
             placeholder="أي سياق يساعد الفريق في المراجعة"
             invalid={Boolean(errors.note)}
             aria-describedby="verification-note-counter"
+            className="bidi-plaintext"
             {...register('note')}
           />
           <CharCounter

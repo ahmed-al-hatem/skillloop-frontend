@@ -234,6 +234,15 @@
   }
 }
 
+/*
+ * Free-text fields (bio, city, titles, notes): each paragraph takes the direction of its own text,
+ * so English typed in the RTL page aligns left with its punctuation in place, while an empty field
+ * keeps the Arabic placeholder on the right (`dir="auto"` would flip empty fields to LTR).
+ */
+@utility bidi-plaintext {
+  unicode-bidi: plaintext;
+}
+
 @layer base {
   /* Always reserve the scrollbar's space, so the layout doesn't jump 15px between long and short pages. */
   html {

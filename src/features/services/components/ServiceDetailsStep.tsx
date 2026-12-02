@@ -103,6 +103,7 @@ export function ServiceDetailsStep({ onChangeType, locked }: ServiceDetailsStepP
           id="service-title"
           placeholder={copy.titlePlaceholder}
           aria-describedby="service-title-counter"
+          className="bidi-plaintext"
           {...register('title')}
         />
         <CharCounter
@@ -123,6 +124,7 @@ export function ServiceDetailsStep({ onChangeType, locked }: ServiceDetailsStepP
           placeholder={copy.descriptionPlaceholder}
           invalid={Boolean(errors.description)}
           aria-describedby="service-description-counter"
+          className="bidi-plaintext"
           {...register('description')}
         />
         <CharCounter

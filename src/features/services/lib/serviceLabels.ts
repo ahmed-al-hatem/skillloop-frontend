@@ -9,16 +9,19 @@ import type {
   SessionMode,
 } from '../schemas/service.schema';
 
-/** Display text for the API enums. The API sends codes; wording lives only here. */
+/**
+ * Display text for the API enums. The API sends codes; wording lives only here.
+ * DELIVERABLE reads «منتج» everywhere, like the service wizard (plan §2.1 #7).
+ */
 export const SERVICE_TYPE_LABELS: Record<ServiceType, string> = {
   SESSION: 'جلسة مباشرة',
-  DELIVERABLE: 'عمل يُسلَّم',
+  DELIVERABLE: 'منتج',
 };
 
 /** Plural labels for the type filter. */
 export const SERVICE_TYPE_FILTER_LABELS: Record<ServiceType, string> = {
   SESSION: 'جلسات مباشرة',
-  DELIVERABLE: 'أعمال تُسلَّم',
+  DELIVERABLE: 'منتجات',
 };
 
 export const SESSION_LEVEL_LABELS: Record<SessionLevel, string> = {
