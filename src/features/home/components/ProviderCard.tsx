@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { Avatar } from '@/shared/components/ui/Avatar';
-import { ROUTES } from '@/shared/constants/routes';
 import arrowLeftUrl from '../assets/arrow-left-primary.svg';
 import type { FeaturedProvider } from '../content/home.content';
 
@@ -26,11 +25,13 @@ export function ProviderCard({ provider }: ProviderCardProps) {
         </div>
       </div>
       <Link
-        to={ROUTES.user(provider.id)}
-        aria-label={`الملف الشخصي لـ ${provider.name}`}
+        // Opens the details dialog on the home page itself (see `FeaturedProvidersSection`).
+        to={`?service=${provider.serviceId}`}
+        preventScrollReset
+        aria-label={`عرض تفاصيل خدمة ${provider.name}`}
         className="inline-flex h-[47px] w-full items-center justify-center gap-2 rounded-[14px] px-4 text-lg leading-6 font-bold text-primary transition-colors hover:bg-accent"
       >
-        الملف الشخصي
+        عرض التفاصيل
         <img src={arrowLeftUrl} alt="" aria-hidden="true" className="size-4 ltr:rotate-180" />
       </Link>
     </article>
