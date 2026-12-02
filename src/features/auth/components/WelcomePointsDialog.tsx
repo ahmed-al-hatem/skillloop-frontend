@@ -1,11 +1,12 @@
 import { useNavigate } from 'react-router';
 import { Button } from '@/shared/components/ui/Button';
-import { Dialog } from '@/shared/components/ui/Dialog';
-import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { ROUTES } from '@/shared/constants/routes';
-import { authStrings } from '../auth.strings';
+import { formatPoints } from '@/shared/lib/format';
+import giftUrl from '../assets/icons/gift.svg';
 import logoBadgeOnDarkUrl from '../assets/icons/badge-logo-on-dark.svg';
 import logoBadgeOnLightUrl from '../assets/icons/badge-logo-on-light.svg';
+import { authStrings } from '../auth.strings';
+import { AuthModal } from './AuthModal';
 
 const strings = authStrings.welcome;
 
@@ -24,31 +25,34 @@ export function WelcomePointsDialog({ open, onOpenChange, points }: WelcomePoint
   const navigate = useNavigate();
 
   return (
-    <Dialog
+    <AuthModal
       open={open}
       onOpenChange={onOpenChange}
-      size="sm"
-      className="items-center gap-5 text-center"
-      title={
-        <span className="flex flex-col items-center gap-4">
-          <img src={logoBadgeOnDarkUrl} alt="" className="size-20 light:hidden" />
-          <img src={logoBadgeOnLightUrl} alt="" className="hidden size-20 light:block" />
-          <span className="text-xl">{strings.title}</span>
-        </span>
-      }
-      description={strings.body}
+      badge={{ light: logoBadgeOnLightUrl, dark: logoBadgeOnDarkUrl, width: 100, height: 93 }}
+      title={strings.title}
+      description={<p>{strings.body}</p>}
     >
-      <div className="flex flex-col items-center gap-2 rounded-xl bg-accent px-6 py-4">
-        <span className="text-sm text-muted-foreground">{strings.pointsLabel}</span>
-        <PointsAmount value={points} size="lg" className="text-4xl font-bold text-primary" />
+      <div className="flex w-full flex-col items-center gap-1 rounded-2xl bg-band p-3">
+        <img src={giftUrl} alt="" width={100} height={100} />
+        <p className="text-2xl leading-8 font-semibold text-primary">
+          <bdi dir="ltr" className="font-latin tabular-nums">
+            {formatPoints(points, { signed: true })}
+          </bdi>{' '}
+          {strings.pointsUnit}
+        </p>
+        <p className="leading-[26px] font-semibold">{strings.giftLabel}</p>
+        <p className="text-xs">{strings.giftHint}</p>
       </div>
-      <Button
-        size="lg"
-        className="w-full self-stretch"
-        onClick={() => void navigate(ROUTES.home, { replace: true })}
-      >
-        {strings.cta}
-      </Button>
-    </Dialog>
+      <div className="flex w-full flex-col items-center gap-5 p-4">
+        <Button
+          size="lg"
+          className="w-full rounded-[14px] text-lg font-bold"
+          onClick={() => void navigate(ROUTES.home, { replace: true })}
+        >
+          {strings.cta}
+        </Button>
+        <p className="text-xs">{strings.footnote}</p>
+      </div>
+    </AuthModal>
   );
 }

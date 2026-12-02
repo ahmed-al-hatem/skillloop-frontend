@@ -1,0 +1,121 @@
+import { useId, type ReactNode } from 'react';
+import { useModalDialog } from '@/shared/hooks/useModalDialog';
+import { cn } from '@/shared/lib/cn';
+import { authStrings } from '../auth.strings';
+
+export type AuthModalProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Light and dark versions of the Figma badge above the title. */
+  badge: { light: string; dark: string; width: number; height: number };
+  title: ReactNode;
+  description?: ReactNode;
+  children?: ReactNode;
+  /** `compact`: the 20px-radius, 16px-padding card (Figma «لم يصلك الرمز؟»). */
+  variant?: 'default' | 'compact';
+};
+
+/**
+ * Shell of the Figma auth modals (login required, welcome gift, resend link): a 676px white card
+ * with the close button at the top start, a badge, a centered title and description. Built on
+ * the native `<dialog>` through `useModalDialog`, like `Dialog`.
+ */
+export function AuthModal({
+  open,
+  onOpenChange,
+  badge,
+  title,
+  description,
+  children,
+  variant = 'default',
+}: AuthModalProps) {
+  const dialogProps = useModalDialog({ open, onOpenChange });
+  const titleId = useId();
+  const descriptionId = useId();
+  const compact = variant === 'compact';
+
+  if (!open) return null;
+
+  return (
+    <dialog
+      {...dialogProps}
+      aria-modal="true"
+      aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
+      className={cn(
+        'fixed inset-0 m-0 grid size-full max-h-none max-w-none place-items-center overflow-y-auto bg-transparent p-4 text-foreground',
+        'backdrop:bg-background/75 light:backdrop:bg-foreground/40',
+      )}
+    >
+      <div
+        className={cn(
+          'relative flex w-full max-w-[676px] flex-col items-center bg-surface text-center shadow-2xl',
+          compact ? 'gap-3 rounded-[20px] p-4' : 'gap-4 rounded-[27px] px-5 pt-12 pb-5 sm:p-[34px]',
+          'transition-[opacity,translate,scale] duration-modal ease-spring motion-reduce:transition-none',
+          'starting:translate-y-2.5 starting:scale-96 starting:opacity-0',
+        )}
+      >
+        <button
+          type="button"
+          aria-label={authStrings.loginRequired.close}
+          onClick={() => onOpenChange(false)}
+          className={cn(
+            'absolute flex size-9 items-center justify-center rounded-[9px] text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+            compact ? 'start-2.5 top-2.5' : 'start-3.5 top-3.5',
+          )}
+        >
+          <svg
+            className="size-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div className={cn('flex w-full flex-col items-center', compact ? 'gap-2' : 'gap-4')}>
+          <img
+            src={badge.dark}
+            alt=""
+            width={badge.width}
+            height={badge.height}
+            className="light:hidden"
+          />
+          <img
+            src={badge.light}
+            alt=""
+            width={badge.width}
+            height={badge.height}
+            className="hidden light:block"
+          />
+          <h2
+            id={titleId}
+            className={cn(
+              'font-bold tracking-tight',
+              compact ? 'text-2xl leading-[34px]' : 'text-2xl sm:text-[32px] sm:leading-10',
+            )}
+          >
+            {title}
+          </h2>
+          {description && (
+            <div
+              id={descriptionId}
+              className={cn(
+                'flex max-w-[487px] flex-col gap-2',
+                compact ? 'text-base leading-6' : 'text-lg leading-snug sm:text-xl',
+              )}
+            >
+              {description}
+            </div>
+          )}
+        </div>
+
+        {children}
+      </div>
+    </dialog>
+  );
+}

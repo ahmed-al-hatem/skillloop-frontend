@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { Button } from '@/shared/components/ui/Button';
 import { Ltr } from '@/shared/components/ui/Ltr';
@@ -7,7 +8,7 @@ import { meQueryKey, useCurrentUser, useLogout } from '../api/auth.queries';
 import mailBadgeOnDarkUrl from '../assets/icons/badge-mail-on-dark.svg';
 import mailBadgeOnLightUrl from '../assets/icons/badge-mail-on-light.svg';
 import { authStrings } from '../auth.strings';
-import { ResendVerificationButton } from '../components/ResendVerificationButton';
+import { ResendHelpDialog } from '../components/ResendHelpDialog';
 
 const strings = authStrings.checkEmail;
 
@@ -20,6 +21,7 @@ export function CheckEmailPage() {
   const logout = useLogout();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const [helpOpen, setHelpOpen] = useState(false);
 
   // `RequireAuth` renders this page only once `me` has loaded.
   if (!me.data) return null;
@@ -55,20 +57,29 @@ export function CheckEmailPage() {
           </p>
         </header>
 
-        <section className="flex w-full flex-col gap-3 rounded-lg border border-border p-4">
-          <p className="font-medium">{strings.notReceived}</p>
-          <p className="text-sm text-muted-foreground">{strings.spamHint}</p>
-          <ResendVerificationButton
-            userId={id}
-            sentAt={memberSince}
-            onAlreadyVerified={() => void queryClient.invalidateQueries({ queryKey: meQueryKey })}
-          />
-        </section>
-
-        <Button variant="ghost" isLoading={logout.isPending} onClick={switchAccount}>
-          {strings.otherAccount}
-        </Button>
+        <div className="flex w-full flex-col gap-2">
+          <Button
+            size="lg"
+            className="w-full rounded-[14px] font-bold"
+            onClick={() => setHelpOpen(true)}
+          >
+            {strings.notReceived}
+          </Button>
+          <Button variant="ghost" isLoading={logout.isPending} onClick={switchAccount}>
+            {strings.otherAccount}
+          </Button>
+        </div>
       </div>
+
+      <ResendHelpDialog
+        open={helpOpen}
+        onOpenChange={setHelpOpen}
+        userId={id}
+        sentAt={memberSince}
+        onAlreadyVerified={() => void queryClient.invalidateQueries({ queryKey: meQueryKey })}
+        onEdit={switchAccount}
+        editPending={logout.isPending}
+      />
     </>
   );
 }
