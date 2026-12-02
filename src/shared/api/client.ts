@@ -33,7 +33,7 @@ export function toApiError(error: unknown): ApiRequestError {
   if (isAxiosError(error)) {
     if (!error.response) {
       return new ApiRequestError({
-        message: 'Network error — the server could not be reached.',
+        message: 'تعذّر الاتصال بالخادم. تحقّق من اتصالك بالإنترنت ثم حاول مجدداً.',
         code: 'NETWORK_ERROR',
         status: 0,
       });
