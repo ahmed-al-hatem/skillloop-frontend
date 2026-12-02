@@ -44,6 +44,8 @@
 
   --primary: var(--brand-purple);
   --primary-foreground: var(--brand-white);
+  /* Purple for text and icons (text-primary): the brand purple is only 2.6:1 on dark surfaces. */
+  --primary-text: #b08aff;
   --secondary: var(--brand-lime);
   --secondary-foreground: var(--brand-charcoal);
   --muted: var(--brand-charcoal);
@@ -96,6 +98,7 @@
   --surface: var(--brand-white);
   --surface-raised: var(--brand-white);
 
+  --primary-text: var(--brand-purple);
   --secondary-foreground: var(--brand-charcoal);
   --muted: #f1f0f5;
   --muted-foreground: #6b6876;
@@ -136,6 +139,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  /* text-primary only (bg-primary, border-primary… keep --primary). */
+  --text-color-primary: var(--primary-text);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
