@@ -93,7 +93,7 @@ export function ResetPasswordPage() {
         </section>
       ) : (
         <section className="flex flex-col gap-6">
-          <header className="flex flex-col gap-2 text-center lg:text-start">
+          <header className="flex flex-col gap-2 text-center">
             <h1 className="text-2xl font-bold">{strings.title}</h1>
             <p className="text-muted-foreground">{strings.subtitle}</p>
           </header>
