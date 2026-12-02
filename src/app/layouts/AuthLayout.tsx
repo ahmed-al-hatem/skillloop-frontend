@@ -5,7 +5,6 @@ import logoOnLightUrl from '@/shared/assets/brand/logo-on-light.svg';
 import arrowLimeUrl from './assets/auth-arrow-lime-corner.svg';
 import arrowPurpleUrl from './assets/auth-arrow-purple-page.svg';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
-import { ThemeToggle } from '@/shared/components/ThemeToggle';
 
 /**
  * Login, register, password and email screens (Figma). `lg+`: the form on the start side (right)
@@ -31,27 +30,24 @@ export function AuthLayout() {
         className="pointer-events-none absolute end-[41.5%] bottom-0 hidden lg:block"
       />
 
-      <div className="relative flex flex-col items-center px-4 pt-16 pb-8 sm:px-8 lg:py-10">
-        <div className="absolute end-4 top-4 sm:end-8">
-          <ThemeToggle />
-        </div>
+      <div className="relative flex flex-col items-center px-4 py-8 sm:px-8 lg:py-6">
         <div className="flex w-full max-w-[381px] flex-1 flex-col justify-center">
           <img
             src={logoOnDarkUrl}
             alt="SkillLoop"
-            className="mx-auto mb-6 h-12 w-auto light:hidden"
+            className="mx-auto mb-4 h-10 w-auto light:hidden"
           />
           <img
             src={logoOnLightUrl}
             alt="SkillLoop"
-            className="mx-auto mb-6 hidden h-12 w-auto light:block"
+            className="mx-auto mb-4 hidden h-10 w-auto light:block"
           />
           <main>
             <ErrorBoundary>
               <Outlet />
             </ErrorBoundary>
           </main>
-          <AuthTerms className="mt-6" />
+          <AuthTerms className="mt-4" />
         </div>
       </div>
       <AuthBrandPanel className="sticky top-0 hidden h-dvh lg:flex" />

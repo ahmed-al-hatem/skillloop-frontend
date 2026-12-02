@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { toApiError } from '@/shared/api/client';
 import { Button } from '@/shared/components/ui/Button';
@@ -41,6 +41,10 @@ export function RegisterForm() {
     defaultValues: { fullName: '', email: '', phone: '', password: '', passwordConfirmation: '' },
   });
 
+  // The confirmation appears only once the member starts typing a password.
+  const password = useWatch({ control, name: 'password' });
+  const showConfirmation = password.length > 0 || Boolean(errors.passwordConfirmation);
+
   /** Field errors go under their fields (first one focused); anything else to the alert box. */
   const showServerError = (cause: unknown) => {
     const error = toApiError(cause);
@@ -73,8 +77,8 @@ export function RegisterForm() {
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="register-full-name">{t.fullNameLabel}</Label>
         <Input
           id="register-full-name"
@@ -84,7 +88,7 @@ export function RegisterForm() {
         />
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="register-email">{authStrings.common.emailLabel}</Label>
         <Input
           id="register-email"
@@ -98,7 +102,7 @@ export function RegisterForm() {
         />
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="register-phone">{t.phoneLabel}</Label>
         <Controller
           name="phone"
@@ -109,7 +113,7 @@ export function RegisterForm() {
         />
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="register-password">{authStrings.common.passwordLabel}</Label>
         <PasswordInput
           id="register-password"
@@ -120,15 +124,17 @@ export function RegisterForm() {
         />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="register-password-confirmation">{t.passwordConfirmationLabel}</Label>
-        <PasswordInput
-          id="register-password-confirmation"
-          autoComplete="new-password"
-          error={errors.passwordConfirmation?.message}
-          {...register('passwordConfirmation')}
-        />
-      </div>
+      {showConfirmation && (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="register-password-confirmation">{t.passwordConfirmationLabel}</Label>
+          <PasswordInput
+            id="register-password-confirmation"
+            autoComplete="new-password"
+            error={errors.passwordConfirmation?.message}
+            {...register('passwordConfirmation')}
+          />
+        </div>
+      )}
 
       {formError && (
         <div
