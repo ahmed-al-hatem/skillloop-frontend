@@ -3,6 +3,7 @@ import { RequireAuth } from '@/features/auth';
 import { ROUTES } from '@/shared/constants/routes';
 import { CheckoutMethodPage } from './pages/CheckoutMethodPage';
 import { PaymentResultPage } from './pages/PaymentResultPage';
+import { ShamCashPage } from './pages/ShamCashPage';
 import { StripeReviewPage } from './pages/StripeReviewPage';
 
 /**
@@ -16,6 +17,7 @@ export const walletRoutes: RouteObject[] = [
     children: [
       { path: ROUTES.checkout, element: <CheckoutMethodPage /> },
       { path: ROUTES.checkoutStripe, element: <StripeReviewPage /> },
+      { path: ROUTES.checkoutSham(':paymentId'), element: <ShamCashPage /> },
       { path: ROUTES.paymentResult(':id'), element: <PaymentResultPage /> },
     ],
   },
