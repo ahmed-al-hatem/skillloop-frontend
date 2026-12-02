@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Button } from '@/shared/components/ui/Button';
 import { Tabs } from '@/shared/components/ui/Tabs';
+import { ROUTES } from '@/shared/constants/routes';
 import { WALLET_ICONS } from '../lib/transactionTypes';
 import { BuyPointsDialog } from './BuyPointsDialog';
 import { PaymentsPanel } from './PaymentsPanel';
@@ -18,7 +19,7 @@ const BUY_PARAMS = ['buy', 'need', 'returnTo'] as const;
 export function WalletTab() {
   const [section, setSection] = useState<WalletSection>('transactions');
   const [params, setParams] = useSearchParams();
-  const [retryPackageId, setRetryPackageId] = useState<string>();
+  const navigate = useNavigate();
   const buyOpen = params.get('buy') === '1';
   const need = Number(params.get('need'));
 
@@ -32,7 +33,6 @@ export function WalletTab() {
       },
       { replace: !open },
     );
-    if (!open) setRetryPackageId(undefined);
   }
 
   return (
@@ -66,10 +66,7 @@ export function WalletTab() {
             <TransactionsPanel />
           ) : (
             <PaymentsPanel
-              onRetry={(payment) => {
-                setRetryPackageId(payment.package.id);
-                setBuyOpen(true);
-              }}
+              onRetry={(payment) => void navigate(ROUTES.checkoutPackage(payment.package.id))}
             />
           )}
         </Tabs>
@@ -79,7 +76,6 @@ export function WalletTab() {
           open
           onOpenChange={setBuyOpen}
           pointsNeeded={Number.isInteger(need) && need > 0 ? need : undefined}
-          packageId={retryPackageId}
           returnTo={params.get('returnTo') ?? undefined}
         />
       )}
