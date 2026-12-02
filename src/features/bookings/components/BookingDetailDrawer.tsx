@@ -8,7 +8,13 @@ import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { useBooking } from '../api/bookings.queries';
 import { eventLabel, eventTone } from '../lib/bookingEvents';
-import { BOOKING_STATUS, SERVICE_TYPE_LABEL, bookingWhen, hoursLeft } from '../lib/bookingLabels';
+import {
+  BOOKING_STATUS,
+  SERVICE_TYPE_LABEL,
+  bookingWhen,
+  hoursLeft,
+  hoursText,
+} from '../lib/bookingLabels';
 import type { BookingDetails } from '../schemas/booking.schema';
 import { BookingBanner } from './BookingBanner';
 import { BookingFact } from './BookingFact';
@@ -57,8 +63,8 @@ export function BookingDetailDrawer({
         {b.status === 'PENDING' && b.expiresAt && (
           <BookingBanner>
             {provider
-              ? `يُلغى تلقائياً إن لم ترد خلال ${hoursLeft(b.expiresAt)} ساعة`
-              : `ينتظر رد مقدّم الخدمة · ${hoursLeft(b.expiresAt)} ساعة متبقية`}
+              ? `يُلغى تلقائياً إن لم ترد خلال ${hoursText(hoursLeft(b.expiresAt), { afterPreposition: true })}`
+              : `ينتظر رد مقدّم الخدمة · المتبقي ${hoursText(hoursLeft(b.expiresAt))}`}
           </BookingBanner>
         )}
         {b.status === 'DELIVERED' && b.autoCompleteAt && (

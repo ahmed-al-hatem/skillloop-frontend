@@ -167,7 +167,7 @@ export function LinkForm({ titleId, link, others, isSaving, onBack, onSave }: Li
               }
             }}
             onBlur={() => raw.trim() && setTouched(true)}
-            placeholder={platform?.placeholder ?? 'https://… or username'}
+            placeholder={platform?.placeholder ?? 'https://… أو اسم المستخدم'}
             aria-invalid={showError || undefined}
             aria-describedby={`${fieldId}-message ${fieldId}-hint`}
             className={cn(
@@ -204,7 +204,7 @@ export function LinkForm({ titleId, link, others, isSaving, onBack, onSave }: Li
         </div>
         <p id={`${fieldId}-hint`} className="text-xs leading-[1.6] text-muted-foreground">
           الصق الرابط أو اكتب اسم المستخدم بعد اختيار المنصة، ونتعرّف على المنصة من النطاق تلقائياً.
-          روابط Portfolio وOther تبدأ بـ <bdi dir="ltr">https://</bdi> فقط.
+          رابط الموقع الشخصي والروابط الأخرى تبدأ بـ <bdi dir="ltr">https://</bdi> فقط.
         </p>
       </div>
 

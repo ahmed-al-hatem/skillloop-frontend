@@ -85,11 +85,11 @@ export function PaymentResultCard({
       )}
       <div className="flex items-center justify-between gap-2.5 rounded-xl bg-muted px-3.5 py-3 text-[13px]">
         <span className="text-muted-foreground">الباقة</span>
-        <b>
-          {payment.package.nameAr} ·{' '}
+        <b className="flex flex-wrap items-center justify-end gap-x-1.5">
+          {payment.package.nameAr} ·
+          <PointsAmount value={payment.points} />·
           <bdi dir="ltr" className="font-latin">
-            {formatPoints(payment.points)} pts · {formatPrice(payment.priceCents, payment.currency)}{' '}
-            {payment.currency}
+            {formatPrice(payment.priceCents, payment.currency)} {payment.currency}
           </bdi>
         </b>
       </div>

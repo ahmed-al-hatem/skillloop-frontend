@@ -133,6 +133,7 @@ export function EditProfileDrawer({ user, open, onOpenChange }: EditProfileDrawe
             <Input
               id="edit-full-name"
               autoComplete="name"
+              className="bidi-plaintext"
               {...register('fullName')}
               error={errors.fullName?.message}
             />
@@ -144,6 +145,7 @@ export function EditProfileDrawer({ user, open, onOpenChange }: EditProfileDrawe
               id="edit-city"
               placeholder="مثل: عمّان"
               autoComplete="address-level2"
+              className="bidi-plaintext"
               {...register('city')}
               error={errors.city?.message}
             />
@@ -156,6 +158,7 @@ export function EditProfileDrawer({ user, open, onOpenChange }: EditProfileDrawe
               rows={4}
               invalid={Boolean(errors.bio)}
               aria-describedby="edit-bio-counter"
+              className="bidi-plaintext"
               {...register('bio')}
             />
             <CharCounter

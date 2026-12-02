@@ -153,6 +153,7 @@ export function AddSkillDialog({ initialKind, skills, onClose }: AddSkillDialogP
             <Input
               id="skill-custom-name"
               placeholder="مثل: الخط العربي"
+              className="bidi-plaintext"
               {...register('customName')}
               error={errors.customName?.message}
             />
