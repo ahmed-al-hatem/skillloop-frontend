@@ -1,14 +1,14 @@
-import { useId, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
-import { cn } from '@/shared/lib/cn';
-import { useCreatePayment, usePointPackages } from '../api/payments.queries';
+import { ROUTES } from '@/shared/constants/routes';
+import { usePointPackages } from '../api/payments.queries';
 import { useWallet } from '../api/wallet.queries';
-import { buyError, safeReturnTo, type BuyError } from '../lib/buyErrors';
+import { safeReturnTo } from '../lib/buyErrors';
 import type { PointPackage } from '../schemas/payment.schema';
 import { AccountIncompleteNotice } from './AccountIncompleteNotice';
 import { PackageCard } from './PackageCard';
@@ -25,9 +25,9 @@ export type BuyPointsDialogProps = {
 };
 
 /**
- * «اشحن نقاطك»: packages from `GET /point-packages`, the non-refundable terms, then
- * `POST /payments` and a redirect to the gateway's `checkoutUrl`. Points are added only once the
- * gateway confirms (result page `/me/payments/:id`).
+ * «اشحن نقاطك»: packages from `GET /point-packages`. Choosing one opens the checkout page
+ * (`/checkout?package=<id>`), where the member picks how to pay and accepts the terms. Points are
+ * added only once the payment is confirmed (result page `/me/payments/:id`).
  */
 export function BuyPointsDialog({
   open,
@@ -36,19 +36,13 @@ export function BuyPointsDialog({
   packageId,
   returnTo,
 }: BuyPointsDialogProps) {
-  const termsId = useId();
+  const navigate = useNavigate();
   const { data: user } = useCurrentUser();
   const wallet = useWallet({ enabled: open });
   const packages = usePointPackages({ enabled: open });
-  const create = useCreatePayment();
-  const [accepted, setAccepted] = useState(false);
-  const [nudge, setNudge] = useState(false);
-  const [buyingId, setBuyingId] = useState<string | null>(null);
-  const [error, setError] = useState<BuyError | null>(null);
 
-  const accountBlock = error?.kind === 'account' ? error.block : null;
-  const needEmail = user?.emailVerified === false || accountBlock === 'EMAIL_NOT_VERIFIED';
-  const needPhone = (user !== undefined && !user.phone) || accountBlock === 'PHONE_REQUIRED';
+  const needEmail = user?.emailVerified === false;
+  const needPhone = user !== undefined && !user.phone;
   const blocked = needEmail || needPhone;
 
   const sorted = [...(packages.data ?? [])].sort((a, b) => a.sortOrder - b.sortOrder);
@@ -57,32 +51,9 @@ export function BuyPointsDialog({
     ? [...sorted].sort((a, b) => a.points - b.points).find((p) => p.points >= pointsNeeded)
     : undefined;
 
-  function close(next: boolean) {
-    if (buyingId) return;
-    onOpenChange(next);
-  }
-
-  function buy(pkg: PointPackage) {
-    if (!accepted) {
-      setNudge(true);
-      return;
-    }
-    setError(null);
-    setBuyingId(pkg.id);
-    create.mutate(
-      { packageId: pkg.id, acceptTerms: true, returnTo: safeReturnTo(returnTo) },
-      {
-        onSuccess: ({ checkoutUrl }) => {
-          if (checkoutUrl) window.location.assign(checkoutUrl);
-        },
-        onError: (err) => {
-          setBuyingId(null);
-          const next = buyError(err);
-          setError(next);
-          if (next.kind === 'message') void packages.refetch();
-        },
-      },
-    );
+  function choose(pkg: PointPackage) {
+    onOpenChange(false);
+    void navigate(ROUTES.checkoutPackage(pkg.id, safeReturnTo(returnTo)));
   }
 
   function badgeFor(pkg: PointPackage) {
@@ -122,9 +93,9 @@ export function BuyPointsDialog({
             key={pkg.id}
             pkg={pkg}
             badge={badgeFor(pkg)}
-            onBuy={buy}
-            isBuying={buyingId === pkg.id}
-            disabled={blocked || (buyingId !== null && buyingId !== pkg.id)}
+            onBuy={choose}
+            isBuying={false}
+            disabled={blocked}
           />
         ))}
       </div>
@@ -134,8 +105,7 @@ export function BuyPointsDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={close}
-      dismissible={!buyingId}
+      onOpenChange={onOpenChange}
       title="اشحن نقاطك واختر باقتك"
       className="max-w-[1000px]"
       description={
@@ -149,7 +119,7 @@ export function BuyPointsDialog({
         </span>
       }
       footer={
-        <Button variant="outline" disabled={Boolean(buyingId)} onClick={() => close(false)}>
+        <Button variant="outline" onClick={() => onOpenChange(false)}>
           إغلاق
         </Button>
       }
@@ -164,44 +134,12 @@ export function BuyPointsDialog({
         </p>
       )}
       {blocked && <AccountIncompleteNotice needEmail={needEmail} needPhone={needPhone} />}
-      {error?.kind === 'message' && (
-        <div role="alert" className="flex flex-col gap-0.5 rounded-xl bg-danger-muted px-4 py-3">
-          <b className="text-sm text-danger">{error.title}</b>
-          <span className="text-sm text-foreground/85">{error.message}</span>
-        </div>
-      )}
       {renderPackages()}
-      <div className="flex flex-col gap-2">
-        <label
-          htmlFor={termsId}
-          className={cn(
-            'flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-sm leading-relaxed',
-            nudge && !accepted ? 'border-primary' : 'border-input',
-          )}
-        >
-          <input
-            id={termsId}
-            type="checkbox"
-            checked={accepted}
-            onChange={(e) => {
-              setAccepted(e.target.checked);
-              setNudge(false);
-            }}
-            className="mt-1 size-4 shrink-0 accent-primary"
-          />
-          أوافق على أن النقاط المشتراة لا تُسترد ولا يمكن تحويلها إلى مال.
-        </label>
-        <span
-          aria-live="polite"
-          className={cn('text-xs', nudge && !accepted ? 'text-primary' : 'text-muted-foreground')}
-        >
-          {blocked
-            ? 'أكمل حسابك أولاً لتتمكن من الشراء.'
-            : nudge && !accepted
-              ? 'وافق على الشرط أعلاه للمتابعة.'
-              : 'ستنتقل إلى صفحة الدفع الآمنة التابعة لبوابة الدفع.'}
-        </span>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        {blocked
+          ? 'أكمل حسابك أولاً لتتمكن من الشراء.'
+          : 'بعد اختيار الباقة ستختار طريقة الدفع (بطاقة بنكية أو شام كاش) وتراجع الطلب.'}
+      </p>
     </Dialog>
   );
 }
