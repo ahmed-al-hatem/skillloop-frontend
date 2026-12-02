@@ -8,8 +8,10 @@ import {
   type UpdateServiceRequest,
 } from '../schemas/service-request.schema';
 import {
+  CreateServiceResponseSchema,
   ServiceCardSchema,
   ServiceSchema,
+  type CreateServiceResponse,
   type SearchServicesParams,
   type Service,
   type ServiceCard,
@@ -46,9 +48,9 @@ export async function getPriceQuote(params: PriceQuoteParams): Promise<PriceQuot
 }
 
 /** `POST /services` — creates an ACTIVE service. Needs a verified email and a phone. */
-export async function createService(body: CreateServiceRequest): Promise<Service> {
+export async function createService(body: CreateServiceRequest): Promise<CreateServiceResponse> {
   const res = await api.post('/services', body);
-  return ServiceSchema.parse(res.data);
+  return CreateServiceResponseSchema.parse(res.data);
 }
 
 /** `PATCH /services/{id}` — edits my service (only the fields sent). */

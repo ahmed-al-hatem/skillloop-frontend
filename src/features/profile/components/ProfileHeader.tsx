@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import type { Me } from '@/features/auth';
 import { ROUTES } from '@/shared/constants/routes';
 import { EditProfileButton } from './EditProfileButton';
+import { MyProfileLinks } from './MyProfileLinks';
 import { ProfileIcon } from './ProfileIcon';
 import { ProfileIdentity } from './ProfileIdentity';
 import { ProfilePhoto } from './ProfilePhoto';
@@ -14,8 +15,8 @@ export type ProfileHeaderProps = {
 
 /**
  * Identity card at the top of `/me` (design `ProfileMe`): the editable photo, the same identity
- * block as the public profile, «تعديل المعلومات» and «كما يراه الآخرون». The social links come
- * with their own item.
+ * block as the public profile, my social links with their editor, «تعديل المعلومات» and
+ * «كما يراه الآخرون».
  */
 export function ProfileHeader({ user }: ProfileHeaderProps) {
   return (
@@ -23,7 +24,9 @@ export function ProfileHeader({ user }: ProfileHeaderProps) {
       aria-labelledby="profile-name"
       className="flex flex-col items-center gap-5 rounded-[14px] border border-border bg-surface-raised p-5 text-center sm:flex-row sm:gap-6 sm:p-6 sm:text-start"
     >
-      <ProfileIdentity profile={user} nameId="profile-name" photo={<ProfilePhoto user={user} />} />
+      <ProfileIdentity profile={user} nameId="profile-name" photo={<ProfilePhoto user={user} />}>
+        <MyProfileLinks />
+      </ProfileIdentity>
 
       <div className="flex w-full shrink-0 flex-col gap-2.5 sm:w-auto lg:flex-row">
         <EditProfileButton user={user} />

@@ -52,6 +52,15 @@ export const ServiceSchema = ServiceCardSchema.extend({
 });
 export type Service = z.infer<typeof ServiceSchema>;
 
+/**
+ * `CreateServiceResponse` (`POST /services`): the service plus the gift points this request gave
+ * (`FIRST_SERVICE_BONUS`, 3.8): 80 for the first published service, else 0 (7.7).
+ */
+export const CreateServiceResponseSchema = ServiceSchema.extend({
+  giftPoints: z.number().int().min(0),
+});
+export type CreateServiceResponse = z.infer<typeof CreateServiceResponseSchema>;
+
 export const ServiceSortSchema = z.enum(['rating', 'newest', 'price_asc', 'price_desc']);
 export type ServiceSort = z.infer<typeof ServiceSortSchema>;
 

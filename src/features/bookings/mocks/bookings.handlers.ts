@@ -164,4 +164,114 @@ export const bookingsHandlers = [
     mockBookings[index] = result;
     return HttpResponse.json(result);
   }),
+
+  http.post(`${env.API_URL}/bookings/:id/review`, async ({ request, params }) => {
+    const { response } = await withScenario(request);
+    if (response) return response;
+    const userId = userIdFromRequest(request);
+    if (!userId) return apiError('UNAUTHENTICATED', 401);
+    const index = mockBookings.findIndex((b) => b.id === params.id);
+    if (index === -1) return apiError('NOT_FOUND', 404);
+    const b = mockBookings[index];
+    if (b.myReviewSubmitted)
+      return apiError('ALREADY_REVIEWED', 409, undefined, 'قيّمت هذا الحجز من قبل');
+    if (!b.allowedActions.includes('REVIEW')) return apiError('INVALID_STATE_TRANSITION', 409);
+    const finishedAt = Date.parse(b.completedAt ?? b.updatedAt);
+    if (Date.now() - finishedAt > 14 * 86_400_000)
+      return apiError('REVIEW_WINDOW_CLOSED', 422, undefined, 'انتهت مهلة التقييم (14 يوماً)');
+
+    const body = (await request.json().catch(() => ({}))) as {
+      rating?: unknown;
+      comment?: unknown;
+    };
+    const rating = Number(body.rating);
+    const comment = typeof body.comment === 'string' ? body.comment.trim() : '';
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5 || comment.length > 500)
+      return apiError('VALIDATION_ERROR', 400, [
+        { field: 'rating', message: 'التقييم من 1 إلى 5' },
+      ]);
+
+    mockBookings[index] = {
+      ...b,
+      myReviewSubmitted: true,
+      allowedActions: b.allowedActions.filter((a) => a !== 'REVIEW'),
+    };
+    return HttpResponse.json(
+      {
+        id: crypto.randomUUID(),
+        bookingId: b.id,
+        serviceId: b.serviceId,
+        reviewerRole: b.myRole,
+        reviewer: { id: userId, fullName: 'أنا', photoUrl: null, ratingAvg: 0, ratingCount: 0 },
+        rating,
+        comment: comment || null,
+        createdAt: new Date().toISOString(),
+      },
+      { status: 201 },
+    );
+  }),
+
+  http.post(`${env.API_URL}/bookings/:id/dispute`, async ({ request, params }) => {
+    const { response } = await withScenario(request);
+    if (response) return response;
+    if (!userIdFromRequest(request)) return apiError('UNAUTHENTICATED', 401);
+    const index = mockBookings.findIndex((b) => b.id === params.id);
+    if (index === -1) return apiError('NOT_FOUND', 404);
+    const b = mockBookings[index];
+    if (b.disputeId) return apiError('DISPUTE_EXISTS', 409);
+    if (!b.allowedActions.includes('DISPUTE')) return apiError('INVALID_STATE_TRANSITION', 409);
+
+    const form = await request.formData();
+    const reason = String(form.get('reason') ?? '');
+    const description = String(form.get('description') ?? '').trim();
+    if (description.length < 20 || description.length > 2000)
+      return apiError('VALIDATION_ERROR', 400, [
+        { field: 'description', message: 'اكتب بين 20 و2000 حرف' },
+      ]);
+
+    const now = new Date().toISOString();
+    const disputeId = crypto.randomUUID();
+    mockBookings[index] = withContact({
+      ...b,
+      status: 'DISPUTED',
+      disputeId,
+      autoCompleteAt: null,
+      updatedAt: now,
+      allowedActions: [],
+      events: [
+        ...b.events,
+        {
+          id: `${b.id}-e${b.events.length}`,
+          action: 'DISPUTED',
+          fromStatus: b.status,
+          toStatus: 'DISPUTED',
+          actorRole: 'RECEIVER',
+          actor: null,
+          note: null,
+          createdAt: now,
+        },
+      ],
+    });
+    return HttpResponse.json(
+      {
+        id: disputeId,
+        bookingId: b.id,
+        status: 'OPEN',
+        reason,
+        description,
+        receiverImages: form
+          .getAll('images')
+          .map((_, i) => `https://cdn.example.com/d/${i + 1}.webp`),
+        providerResponse: null,
+        providerImages: [],
+        providerRespondedAt: null,
+        decision: null,
+        receiverPercent: null,
+        adminNote: null,
+        resolvedAt: null,
+        createdAt: now,
+      },
+      { status: 201 },
+    );
+  }),
 ];

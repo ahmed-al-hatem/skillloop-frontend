@@ -123,7 +123,7 @@ const memberServices: ServiceCard[] = [
 
 type ProfileBase = Omit<PublicProfile, 'links' | 'hasVerifiedBadge'>;
 
-/** Public profiles (`GET /users/{id}`); links and the badge are added live by the handler. */
+/** Public profiles (`GET /users/{id}`); links, skills and the badge are added live by the handler. */
 export const mockPublicProfiles: Record<string, ProfileBase> = {
   [MEMBER]: {
     id: MEMBER,
@@ -135,14 +135,7 @@ export const mockPublicProfiles: Record<string, ProfileBase> = {
     ratingCount: 12,
     completedBookingsCount: 12,
     memberSince: '2026-11-01T09:00:00Z',
-    skills: [
-      {
-        id: 'a1c3e5b7-2d4f-4a6c-8e0b-000000000001',
-        kind: 'OFFER',
-        category: design,
-        customName: null,
-      },
-    ],
+    skills: [],
     services: memberServices,
   },
   [ADMIN]: {

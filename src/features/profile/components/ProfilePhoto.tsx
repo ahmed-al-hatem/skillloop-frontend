@@ -17,6 +17,9 @@ const CAMERA =
 const linkButton =
   'inline-flex min-h-7 items-center rounded-md px-2.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
+/** Lets «أكمل ملفك» open the photo picker. */
+export const PHOTO_BUTTON_ID = 'profile-photo-button';
+
 export type ProfilePhotoProps = {
   user: Me;
 };
@@ -92,6 +95,7 @@ export function ProfilePhoto({ user }: ProfilePhotoProps) {
           </span>
         )}
         <button
+          id={PHOTO_BUTTON_ID}
           type="button"
           onClick={pick}
           disabled={upload.isPending}

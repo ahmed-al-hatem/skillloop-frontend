@@ -2,6 +2,8 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { useRunBookingAction } from '../hooks/useRunBookingAction';
 import { confirmCopy, type ActionTarget, type StatusAction } from '../lib/bookingActions';
 import { BookingChangesDialog } from './BookingChangesDialog';
+import { BookingDisputeDialog } from './BookingDisputeDialog';
+import { BookingReviewDialog } from './BookingReviewDialog';
 import { BookingScheduleDialog } from './BookingScheduleDialog';
 
 export type BookingActionTarget = { booking: ActionTarget; action: StatusAction };
@@ -28,6 +30,9 @@ export function BookingActionDialogs({ target, onClose }: BookingActionDialogsPr
     return <BookingScheduleDialog booking={booking} onClose={onClose} />;
   if (action === 'REQUEST_CHANGES')
     return <BookingChangesDialog booking={booking} onClose={onClose} />;
+
+  if (action === 'REVIEW') return <BookingReviewDialog booking={booking} onClose={onClose} />;
+  if (action === 'DISPUTE') return <BookingDisputeDialog booking={booking} onClose={onClose} />;
 
   const copy = confirmCopy(action, booking);
   return (

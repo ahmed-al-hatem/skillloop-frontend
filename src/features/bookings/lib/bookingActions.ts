@@ -7,7 +7,7 @@ export type ActionTarget = Pick<
   'id' | 'serviceType' | 'pricePoints' | 'myRole' | 'otherParty'
 >;
 
-/** Actions handled in this feature's dialogs. DISPUTE / RESPOND_TO_DISPUTE / REVIEW come later. */
+/** Actions handled in this feature's dialogs. RESPOND_TO_DISPUTE is not built yet. */
 export const STATUS_ACTIONS = [
   'ACCEPT',
   'SET_SCHEDULE',
@@ -16,6 +16,8 @@ export const STATUS_ACTIONS = [
   'REQUEST_CHANGES',
   'DECLINE',
   'CANCEL',
+  'REVIEW',
+  'DISPUTE',
 ] as const satisfies BookingAction[];
 export type StatusAction = (typeof STATUS_ACTIONS)[number];
 
@@ -43,6 +45,8 @@ export function actionButton(
       variant: 'outline',
       danger: true,
     },
+    REVIEW: { label: 'اكتب تقييماً', variant: 'primary' },
+    DISPUTE: { label: 'افتح نزاعاً', variant: 'outline', danger: true },
   };
   return map[action];
 }
