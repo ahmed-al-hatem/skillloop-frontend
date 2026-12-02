@@ -88,7 +88,10 @@ export function BookingDetailDrawer({
             <PointsAmount value={b.pricePoints} />
           </BookingFact>
           <BookingFact label={when.label}>{when.value}</BookingFact>
-          <BookingFact label="تاريخ الطلب">{formatDate(b.createdAt)}</BookingFact>
+          {/* A pending booking's main date already is the request date. */}
+          {when.label !== 'تاريخ الطلب' && (
+            <BookingFact label="تاريخ الطلب">{formatDate(b.createdAt)}</BookingFact>
+          )}
         </dl>
         <section className="flex flex-col gap-1.5">
           <h3 className="text-sm font-semibold">
