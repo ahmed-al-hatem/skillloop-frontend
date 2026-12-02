@@ -1,5 +1,6 @@
 import { useCurrentUser } from '@/features/auth';
 import { BookingsTab } from '@/features/bookings';
+import { WalletTab } from '@/features/wallet';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { Tabs } from '@/shared/components/ui/Tabs';
 import { useTabParam } from '@/shared/hooks/useTabParam';
@@ -39,6 +40,8 @@ export function ProfileMePage() {
             <ProfileOverviewTab user={user} />
           ) : tab === 'bookings' ? (
             <BookingsTab />
+          ) : tab === 'wallet' ? (
+            <WalletTab />
           ) : (
             <EmptyState
               title={`قسم «${PROFILE_TAB_META[tab].label}» قيد الإنشاء`}
