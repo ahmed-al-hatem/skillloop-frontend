@@ -8,6 +8,7 @@ export {
   useUserReviews,
 } from './api/reviews.queries';
 export { ReviewItem, type ReviewItemProps } from './components/ReviewItem';
+export { ReviewsTab, type ReviewsTabProps } from './components/ReviewsTab';
 export {
   BookingRoleSchema,
   ReviewSchema,
