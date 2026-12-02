@@ -72,7 +72,9 @@ export function BuyPointsDialog({
     create.mutate(
       { packageId: pkg.id, acceptTerms: true, returnTo: safeReturnTo(returnTo) },
       {
-        onSuccess: ({ checkoutUrl }) => window.location.assign(checkoutUrl),
+        onSuccess: ({ checkoutUrl }) => {
+          if (checkoutUrl) window.location.assign(checkoutUrl);
+        },
         onError: (err) => {
           setBuyingId(null);
           const next = buyError(err);
