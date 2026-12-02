@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Me } from '@/features/auth';
-import { useMyServices } from '@/features/services';
+import { ServiceWizardDialog, useMyServices } from '@/features/services';
 import { cn } from '@/shared/lib/cn';
 import { useMyLinks } from '../api/profile.queries';
 import { EditProfileDrawer } from './EditProfileDrawer';
@@ -21,13 +21,8 @@ const ICONS = {
   done: 'm5 12 5 5 9-10',
 };
 
-/** Opens another control of the page (the photo picker, the links editor) or focuses a section. */
+/** Opens another control of the page (the photo picker, the links editor). */
 const activate = (id: string) => document.getElementById(id)?.click();
-const focusSection = (id: string) => {
-  const heading = document.getElementById(id);
-  heading?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  heading?.focus({ preventScroll: true });
-};
 
 export type CompleteProfileCardProps = {
   user: Me;
@@ -40,6 +35,7 @@ export type CompleteProfileCardProps = {
  */
 export function CompleteProfileCard({ user }: CompleteProfileCardProps) {
   const [editing, setEditing] = useState(false);
+  const [addingService, setAddingService] = useState(false);
   const services = useMyServices({ pageSize: 50 });
   const links = useMyLinks();
 
@@ -71,7 +67,7 @@ export function CompleteProfileCard({ user }: CompleteProfileCardProps) {
       label: 'أضف خدمتك الأولى',
       cta: 'أضف',
       done: hasService,
-      go: () => focusSection('my-services-title'),
+      go: () => setAddingService(true),
     },
     {
       key: 'links',
@@ -157,6 +153,7 @@ export function CompleteProfileCard({ user }: CompleteProfileCardProps) {
           ))}
       </ul>
 
+      {addingService && <ServiceWizardDialog onClose={() => setAddingService(false)} />}
       {editing && (
         <EditProfileDrawer user={user} open onOpenChange={(open) => !open && setEditing(false)} />
       )}

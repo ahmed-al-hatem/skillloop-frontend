@@ -7,6 +7,7 @@ import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { useToast } from '@/shared/hooks/useToast';
 import { useChangeServiceStatus } from '../api/services.queries';
+import { ServiceWizardDialog } from './ServiceWizardDialog';
 import { categoryLabel, priceUnitLabel, SERVICE_TYPE_LABELS } from '../lib/serviceLabels';
 import type { Service, ServiceStatus } from '../schemas/service.schema';
 
@@ -29,13 +30,14 @@ export type MyServiceCardProps = {
 
 /**
  * One of my services in «خدماتي»: category, type, title, price and status, with «إيقاف مؤقت» /
- * «تفعيل» and «أرشفة الخدمة» (SRV-06, SRV-08: no delete, archiving is final). Editing comes with
- * the service wizard.
+ * «تفعيل» and «أرشفة الخدمة» (SRV-06, SRV-08: no delete, archiving is final), and «تعديل» (the
+ * service wizard).
  */
 export function MyServiceCard({ service }: MyServiceCardProps) {
   const toast = useToast();
   const changeStatus = useChangeServiceStatus();
   const [confirmArchive, setConfirmArchive] = useState(false);
+  const [editing, setEditing] = useState(false);
   const paused = service.status === 'PAUSED';
 
   const setStatus = async (status: ServiceStatus) => {
@@ -51,6 +53,7 @@ export function MyServiceCard({ service }: MyServiceCardProps) {
 
   const next = paused ? 'ACTIVE' : 'PAUSED';
   const items: DropdownMenuItem[] = [
+    { kind: 'button', label: 'تعديل', onSelect: () => setEditing(true) },
     {
       kind: 'button',
       label: ACTIONS[next].label,
@@ -109,6 +112,8 @@ export function MyServiceCard({ service }: MyServiceCardProps) {
           {SERVICE_TYPE_LABELS[service.type]}
         </span>
       </div>
+
+      {editing && <ServiceWizardDialog service={service} onClose={() => setEditing(false)} />}
 
       <ConfirmDialog
         open={confirmArchive}
