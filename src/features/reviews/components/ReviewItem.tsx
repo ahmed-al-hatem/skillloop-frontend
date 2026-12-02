@@ -13,6 +13,8 @@ const REVIEWER_ROLE_LABELS: Record<BookingRole, string> = {
 
 export type ReviewItemProps = {
   review: Review;
+  /** Shown in place of the comment when the reviewer left none (e.g. «لم يكتب تعليقاً.»). */
+  noCommentText?: string;
   className?: string;
 };
 
@@ -20,7 +22,7 @@ export type ReviewItemProps = {
  * One review a member received (design «عنصر التقييم»): avatar, name, stars, the reviewer's role
  * and time, then the comment when there is one. Wrap it in a list item when listing reviews.
  */
-export function ReviewItem({ review, className }: ReviewItemProps) {
+export function ReviewItem({ review, noCommentText, className }: ReviewItemProps) {
   const { reviewer, rating, comment } = review;
 
   return (
@@ -53,10 +55,14 @@ export function ReviewItem({ review, className }: ReviewItemProps) {
             <RelativeTime value={review.createdAt} />
           </span>
         </div>
-        {comment && (
+        {comment ? (
           <p dir="auto" className="text-start text-sm leading-[1.8] text-foreground/85">
             {comment}
           </p>
+        ) : (
+          noCommentText && (
+            <p className="text-[13px] text-muted-foreground italic">{noCommentText}</p>
+          )
         )}
       </div>
     </article>

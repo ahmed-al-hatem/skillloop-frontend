@@ -44,3 +44,23 @@ export type PaymentsParams = {
   page?: number;
   pageSize?: number;
 };
+
+/** `CreatePaymentRequest`. `acceptTerms` must be true: bought points are not refundable (PAY-04). */
+export const CreatePaymentRequestSchema = z.object({
+  packageId: z.string(),
+  acceptTerms: z.literal(true),
+  /** Relative path to come back to after paying (must start with one '/'). Default: the wallet. */
+  returnTo: z
+    .string()
+    .max(300)
+    .regex(/^\/[^/]/)
+    .optional(),
+});
+export type CreatePaymentRequest = z.infer<typeof CreatePaymentRequestSchema>;
+
+/** `CreatePaymentResponse`: the PENDING payment and the gateway page to redirect to. */
+export const CreatePaymentResponseSchema = z.object({
+  payment: PaymentSchema,
+  checkoutUrl: z.string(),
+});
+export type CreatePaymentResponse = z.infer<typeof CreatePaymentResponseSchema>;
