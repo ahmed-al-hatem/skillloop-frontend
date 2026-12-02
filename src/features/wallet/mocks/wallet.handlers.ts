@@ -2,16 +2,10 @@ import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
 import { apiError, paginate, withScenario } from '@/mocks/utils';
 import { TransactionTypeSchema } from '../schemas/transaction.schema';
+import { paymentsHandlers } from './payments.handlers';
 import { mockTransactions } from './transactions.data';
+import { userIdFromRequest } from './userId';
 import { mockWallets } from './wallet.data';
-
-/** Member id from a valid fake access token `mock-access.<userId>.<expiresAtMs>` (see auth mocks). */
-export function userIdFromRequest(request: Request) {
-  const token = request.headers.get('Authorization')?.replace(/^Bearer /, '') ?? '';
-  const [kind, userId, expiresAt] = token.split('.');
-  if (kind !== 'mock-access' || Number(expiresAt) < Date.now()) return undefined;
-  return userId;
-}
 
 export const walletHandlers = [
   http.get(`${env.API_URL}/wallet`, async ({ request }) => {
@@ -39,4 +33,6 @@ export const walletHandlers = [
     const items = type ? all.filter((t) => t.type === type.data) : all;
     return HttpResponse.json(paginate(items, request.url));
   }),
+
+  ...paymentsHandlers,
 ];

@@ -34,6 +34,11 @@ export const ROUTES = {
   /** Wallet tab with the buy-points dialog open. */
   buyPoints: '/me?tab=wallet&buy=1',
   newService: '/me/services/new',
+  /**
+   * Payment result after the gateway (`GET /payments/{id}`). Must match the return link the backend
+   * gives the gateway (plan §2.1).
+   */
+  paymentResult: (id: Id) => `/me/payments/${id}`,
   /** Redirects to the wallet tab (`profileTab('wallet')`), kept so existing links work. */
   wallet: '/wallet',
   notifications: '/notifications',
