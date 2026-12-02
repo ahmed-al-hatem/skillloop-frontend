@@ -75,7 +75,9 @@ export function ServiceDetailsDialog({
       aria-modal="true"
       aria-labelledby={titleId}
       className={cn(
-        'fixed inset-0 m-0 flex size-full max-h-none max-w-none items-center justify-center bg-transparent p-0 text-foreground sm:p-6',
+        // `overflow-clip`: the panel scrolls itself. A scrolling <dialog> would flash a scrollbar while
+        // the panel slides in (a transform counts as overflow), shaking the panel sideways.
+        'fixed inset-0 m-0 flex size-full max-h-none max-w-none items-center justify-center overflow-clip bg-transparent p-0 text-foreground sm:p-6',
         'backdrop:bg-background/75 light:backdrop:bg-foreground/45',
       )}
     >
