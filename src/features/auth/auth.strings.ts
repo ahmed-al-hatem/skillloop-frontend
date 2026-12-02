@@ -15,8 +15,10 @@ export const authStrings = {
     unexpectedError: 'حدث خطأ غير متوقع. حاول مرة أخرى.',
   },
   layout: {
-    headline: 'تعلّم مهارة، وعلّم مهارة.',
-    body: 'بادل خبرتك بنقاط بدل المال، واحجز بنقاطك خدمات من أعضاء موثّقين.',
+    headline: 'تعلّم مهارة جديدة اليوم، وشارك خبرتك مع من يحتاجها غداً.',
+    // Split so the brand name can be bold.
+    termsBefore: 'بالمتابعة، أنت توافق على شروط خدمة',
+    termsAfter: 'وسياسة الخصوصية.',
   },
   login: {
     title: 'أهلاً بعودتك',
@@ -41,9 +43,6 @@ export const authStrings = {
     sentTo: 'أرسلنا رابط التوثيق إلى',
     validFor: 'الرابط صالح لمدة 24 ساعة.',
     notReceived: 'لم يصلك الرابط؟',
-    spamHint: 'تحقق من مجلد الرسائل غير المرغوب فيها، أو اطلب رابطاً جديداً.',
-    resend: 'أرسل رابطاً جديداً',
-    resendIn: (seconds: number) => `أرسل رابطاً جديداً بعد ${seconds} ث`,
     resent: 'أرسلنا رابطاً جديداً إلى بريدك.',
     otherAccount: 'التسجيل بحساب آخر',
   },
@@ -62,11 +61,25 @@ export const authStrings = {
     missingTitle: 'رابط غير صالح',
     missingToken: 'رابط التوثيق غير مكتمل. افتح الرابط من البريد مرة أخرى.',
   },
+  /** «لم يصلك الرابط؟» dialog of the check-email page (the Figma "code" dialog, by email link). */
+  resendHelp: {
+    title: 'لم يصلك رابط التحقق؟',
+    body: 'لا تقلق، يمكنك طلب رابط جديد أو التأكد من بياناتك.',
+    hint: 'تأكد من صحة بريدك الإلكتروني، وتفقّد مجلد الرسائل غير المرغوب فيها.',
+    resendIn: (seconds: number) => `إعادة إرسال الرابط بعد ${seconds} ثانية`,
+    ready: 'يمكنك طلب رابط جديد الآن',
+    resend: 'إعادة إرسال الرابط',
+    edit: 'تعديل',
+    timerHint: 'يمكنك طلب رابط جديد بعد انتهاء المؤقت.',
+  },
   welcome: {
     title: 'أهلاً بك في SkillLoop',
-    pointsLabel: 'نقاطك الترحيبية',
-    body: 'استخدمها لحجز أول خدمة.',
+    body: 'سعداء بانضمامك إلى مجتمعنا. عندنا هدية صغيرة لتبدأ رحلتك!',
+    pointsUnit: 'نقطة',
+    giftLabel: 'هدية ترحيبية',
+    giftHint: 'رصيدك الأول أصبح جاهزاً للاستخدام',
     cta: 'ابدأ استكشاف الخدمات',
+    footnote: 'يمكنك استخدام نقاطك لحجز الخدمات المتاحة',
   },
   forgotPassword: {
     title: 'نسيت كلمة المرور؟',
@@ -94,10 +107,10 @@ export const authStrings = {
     submit: 'احفظ الرقم',
   },
   loginRequired: {
-    title: 'سجّل دخولك لتكمل الحجز',
-    body: 'حسابك يحفظ حجوزاتك ونقاطك.',
+    title: 'قبل إتمام أي مهمة',
+    body: 'سجّل دخولك أو أنشئ حساباً جديداً لتأكيد موعد الحجز ومتابعة التفاصيل.',
     login: 'تسجيل الدخول',
-    register: 'إنشاء حساب',
+    register: 'إنشاء حساب جديد',
     close: 'إغلاق',
   },
   /** Toast buttons for the 403s of protected actions (`useProtectedActionError`). */

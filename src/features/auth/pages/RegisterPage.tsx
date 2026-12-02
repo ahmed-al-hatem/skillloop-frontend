@@ -13,8 +13,8 @@ export function RegisterPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2 text-start">
-        <h1 className="text-3xl font-bold">{t.title}</h1>
+      <header className="flex flex-col gap-2 text-center">
+        <h1 className="text-2xl font-bold">{t.title}</h1>
         <p className="text-muted-foreground">{t.subtitle}</p>
       </header>
 

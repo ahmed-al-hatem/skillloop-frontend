@@ -19,12 +19,15 @@ export const authRoutes: RouteObject[] = [
   {
     element: <RedirectIfAuthed />,
     children: [
-      { path: ROUTES.login, element: <LoginPage /> },
+      {
+        path: ROUTES.login,
+        element: <LoginPage />,
+        handle: { authHero: 'guitar' } satisfies AuthRouteHandle,
+      },
       {
         path: ROUTES.register,
         element: <RegisterPage />,
         handle: {
-          authHero: 'tablet',
           unverifiedRedirect: ROUTES.checkEmail,
         } satisfies AuthRouteHandle,
       },
