@@ -2,6 +2,14 @@ import type { Payment, PaymentStatus, PointPackage } from '../schemas/payment.sc
 
 const MEMBER_ID = '3f6c2a9e-8b1d-4c7a-9e2f-1a2b3c4d5e6f';
 
+/** Mock accounts that can't buy yet (see `features/auth/mocks/auth.data.ts`). */
+export const mockBuyBlocks: Record<string, 'EMAIL_NOT_VERIFIED' | 'PHONE_REQUIRED'> = {
+  // unverified@skillloop.test
+  '5c2e8f1a-7d4b-4a9e-b3c6-8e1f2a3b4c5d': 'EMAIL_NOT_VERIFIED',
+  // google@skillloop.test (no phone)
+  '7e4a1b9c-2d6f-4c8e-a5b7-1c9d3e5f7a2b': 'PHONE_REQUIRED',
+};
+
 /** The contract's initial packages: Starter 220 = $20, Growth 400 = $35, Scale 600 = $50. */
 export const mockPackages: PointPackage[] = [
   {

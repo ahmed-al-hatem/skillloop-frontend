@@ -1,12 +1,13 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PaymentStatus } from '../schemas/payment.schema';
-import { getPayment, listPayments } from './payments.api';
+import { createPayment, getPayment, listPayments, listPointPackages } from './payments.api';
 
 export const paymentsKeys = {
   all: ['payments'] as const,
   list: (status: PaymentStatus | null, pageSize: number) =>
     [...paymentsKeys.all, 'list', status, pageSize] as const,
   detail: (id: string) => [...paymentsKeys.all, 'detail', id] as const,
+  packages: () => [...paymentsKeys.all, 'packages'] as const,
 };
 
 /** Payments per «حمّل المزيد» page in «دفعاتي». */
@@ -43,5 +44,19 @@ export function usePayment(id: string | undefined, { pollWhilePending = false } 
       query.state.dataUpdateCount <= PAYMENT_POLL_MAX
         ? PAYMENT_POLL_MS
         : false,
+  });
+}
+
+/** Points packages for sale (`GET /point-packages`). Only fetched while `enabled`. */
+export function usePointPackages({ enabled = true }: { enabled?: boolean } = {}) {
+  return useQuery({ queryKey: paymentsKeys.packages(), queryFn: listPointPackages, enabled });
+}
+
+/** Starts a purchase (`POST /payments`). The caller redirects to `checkoutUrl`. */
+export function useCreatePayment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createPayment,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: paymentsKeys.all }),
   });
 }
