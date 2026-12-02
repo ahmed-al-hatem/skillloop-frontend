@@ -12,29 +12,28 @@ import type { Link } from '../schemas/profile.schema';
 import { PlatformIcon } from './PlatformIcon';
 import { ProfileIcon } from './ProfileIcon';
 
-const BACK = 'M9 6l6 6-6 6';
 const CHECK = 'm5 12 5 5 9-10';
 const ANY =
   'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71';
 
 export type LinkFormProps = {
-  titleId: string;
   /** The link being edited; omit to add one. */
   link?: Link;
   /** My other links (for "one per platform" and duplicates). */
   others: readonly Link[];
   isSaving: boolean;
-  onBack: () => void;
+  /** Shown only while editing: leaves edit mode and clears the form. */
+  onCancel?: () => void;
   /** `name` is the platform's label (plan §2.1 #11). */
   onSave: (link: { name: string; url: string }) => void;
 };
 
 /**
- * «رابط جديد» / «تعديل الرابط» (design `ProfileMe`): paste a URL (the platform is recognised from
- * the domain) or pick a platform and type a username; the message under the field says what
+ * The add/edit field at the bottom of the links popover: paste a URL (the platform is recognised
+ * from the domain) or pick a platform and type a username; the message under the field says what
  * will be saved, or what's wrong.
  */
-export function LinkForm({ titleId, link, others, isSaving, onBack, onSave }: LinkFormProps) {
+export function LinkForm({ link, others, isSaving, onCancel, onSave }: LinkFormProps) {
   const fieldId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [raw, setRaw] = useState(link?.url ?? '');
@@ -65,25 +64,12 @@ export function LinkForm({ titleId, link, others, isSaving, onBack, onSave }: Li
   return (
     <form
       noValidate
+      aria-label={link ? 'تعديل الرابط' : 'رابط جديد'}
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
     >
-      <div className="flex items-center gap-1.5 border-b border-border px-2.5 py-2.5">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="رجوع إلى الروابط"
-          className="flex size-9 items-center justify-center rounded-lg hover:bg-accent"
-        >
-          <ProfileIcon d={BACK} className="size-4.5" />
-        </button>
-        <h2 id={titleId} className="text-[15px] font-bold">
-          {link ? 'تعديل الرابط' : 'رابط جديد'}
-        </h2>
-      </div>
-
       <div className="flex flex-col gap-3 px-4 py-3.5">
         <label htmlFor={fieldId} className="text-sm font-semibold">
           الرابط
@@ -169,7 +155,7 @@ export function LinkForm({ titleId, link, others, isSaving, onBack, onSave }: Li
             onBlur={() => raw.trim() && setTouched(true)}
             placeholder={platform?.placeholder ?? 'https://… أو اسم المستخدم'}
             aria-invalid={showError || undefined}
-            aria-describedby={`${fieldId}-message ${fieldId}-hint`}
+            aria-describedby={`${fieldId}-message`}
             className={cn(
               'h-11 min-w-0 flex-1 rounded-[10px] border border-input bg-background px-3 text-start font-latin text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               showError && 'border-danger',
@@ -202,16 +188,14 @@ export function LinkForm({ titleId, link, others, isSaving, onBack, onSave }: Li
             </span>
           ) : null}
         </div>
-        <p id={`${fieldId}-hint`} className="text-xs leading-[1.6] text-muted-foreground">
-          الصق الرابط أو اكتب اسم المستخدم بعد اختيار المنصة، ونتعرّف على المنصة من النطاق تلقائياً.
-          رابط الموقع الشخصي والروابط الأخرى تبدأ بـ <bdi dir="ltr">https://</bdi> فقط.
-        </p>
       </div>
 
       <div className="flex justify-end gap-2 border-t border-border px-4 py-3">
-        <Button type="button" variant="outline" onClick={onBack} disabled={isSaving}>
-          إلغاء
-        </Button>
+        {link && onCancel && (
+          <Button type="button" variant="outline" onClick={onCancel} disabled={isSaving}>
+            إلغاء
+          </Button>
+        )}
         <Button type="submit" isLoading={isSaving}>
           {isSaving ? 'جارٍ الحفظ…' : link ? 'حفظ الرابط' : 'أضف الرابط'}
         </Button>

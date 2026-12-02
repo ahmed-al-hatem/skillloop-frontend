@@ -23,7 +23,7 @@ export async function getMyLinks(): Promise<Link[]> {
   return listSchema(LinkSchema).parse(res.data).data;
 }
 
-/** `POST /me/links` — adds a link (max 10: `LIMIT_REACHED`). */
+/** `POST /me/links` — adds a link (max `MAX_LINKS`: `LIMIT_REACHED`). */
 export async function addMyLink(body: LinkInput): Promise<Link> {
   const res = await api.post('/me/links', body);
   return LinkSchema.parse(res.data);

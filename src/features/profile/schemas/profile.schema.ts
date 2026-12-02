@@ -5,7 +5,7 @@ import { ServiceCardSchema } from '@/features/services';
 /* Schemas copied from openapi.yaml (components/schemas). */
 
 /** Links on a profile (`limits.max_links`, PROF-05) and proof links per badge request (VER-01). */
-export const MAX_LINKS = 10;
+export const MAX_LINKS = 3;
 export const MAX_PROOF_LINKS = 5;
 export const LINK_NAME_MIN = 2;
 export const LINK_NAME_MAX = 40;

@@ -41,6 +41,7 @@ export function AdminLayout() {
         onOpenChange={setMenuOpen}
         title="لوحة الإدارة"
         size="sm"
+        placement="side"
         className="w-75"
       >
         <AdminSidebar

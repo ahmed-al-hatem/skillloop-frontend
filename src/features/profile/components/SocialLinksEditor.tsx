@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { toApiError } from '@/shared/api/client';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
-import { Button } from '@/shared/components/ui/Button';
 import { useToast } from '@/shared/hooks/useToast';
 import { cn } from '@/shared/lib/cn';
 import { useAddMyLink, useDeleteMyLink, useMyLinks, useUpdateMyLink } from '../api/profile.queries';
@@ -20,19 +19,22 @@ const iconButton =
 /** Lets «أكمل ملفك» open this editor. */
 export const LINKS_BUTTON_ID = 'profile-links-button';
 
-type View = { kind: 'list' } | { kind: 'form'; link?: Link };
-
 /**
- * «إدارة روابط التواصل» on `/me` (design `ProfileMe`): a popover listing my links (edit, delete
- * with confirm) and a form to add or edit one, max 10 (`LIMIT_REACHED`). Esc or a click outside
- * closes it and focus returns to the button.
+ * «إدارة روابط التواصل» on `/me` (design `ProfileMe`): one popover that lists my links (edit,
+ * delete with confirm) and, at its bottom, the field to add a link. Editing a row loads it into
+ * that same field. Max `MAX_LINKS` (`LIMIT_REACHED`). Esc or a click outside closes it and focus
+ * returns to the button.
  */
 export function SocialLinksEditor() {
   const toast = useToast();
   const popoverId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [view, setView] = useState<View | null>(null);
+  const [open, setOpen] = useState(false);
+  /** The link loaded into the bottom field for editing; `null` means adding a new one. */
+  const [editing, setEditing] = useState<Link | null>(null);
+  /** Bumped to remount the field, which clears what was typed in it. */
+  const [formSeq, setFormSeq] = useState(0);
   const [toDelete, setToDelete] = useState<Link | null>(null);
   const links = useMyLinks();
   const addLink = useAddMyLink();
@@ -42,28 +44,37 @@ export function SocialLinksEditor() {
   const full = items.length >= MAX_LINKS;
 
   const close = () => {
-    setView(null);
+    setOpen(false);
+    setEditing(null);
     buttonRef.current?.focus();
+  };
+
+  const resetForm = () => {
+    setEditing(null);
+    setFormSeq((seq) => seq + 1);
   };
 
   // Click outside closes (not while the delete confirm, a separate dialog, is open).
   useEffect(() => {
-    if (!view || toDelete) return;
+    if (!open || toDelete) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setView(null);
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+        setEditing(null);
+      }
     };
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [view, toDelete]);
+  }, [open, toDelete]);
 
-  const save = async (link: { name: string; url: string }, editing?: Link) => {
+  const save = async (link: { name: string; url: string }) => {
     try {
       if (editing) await updateLink.mutateAsync({ id: editing.id, body: link });
       else await addLink.mutateAsync(link);
       toast.success(editing ? 'حُفظ الرابط' : 'أُضيف الرابط', {
         description: `رابط ${link.name} يظهر الآن في ملفك.`,
       });
-      setView({ kind: 'list' });
+      resetForm();
     } catch (cause) {
       const error = toApiError(cause);
       toast.error('لم يُحفظ الرابط', {
@@ -77,7 +88,7 @@ export function SocialLinksEditor() {
     <div
       ref={rootRef}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && view && !toDelete) {
+        if (event.key === 'Escape' && open && !toDelete) {
           event.stopPropagation();
           close();
         }
@@ -87,121 +98,114 @@ export function SocialLinksEditor() {
         ref={buttonRef}
         id={LINKS_BUTTON_ID}
         type="button"
-        onClick={() => (view ? close() : setView({ kind: 'list' }))}
+        onClick={() => (open ? close() : setOpen(true))}
         aria-haspopup="dialog"
-        aria-expanded={Boolean(view)}
-        aria-controls={view ? popoverId : undefined}
+        aria-expanded={open}
+        aria-controls={open ? popoverId : undefined}
         aria-label="إدارة روابط التواصل"
         title="إدارة الروابط"
         className={cn(
-          'flex size-10 items-center justify-center rounded-full border border-dashed border-border transition-colors hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none',
-          view && 'border-solid border-primary text-primary',
+          'flex size-11 items-center justify-center rounded-[14px] transition-colors duration-micro focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none',
+          open
+            ? 'bg-primary text-primary-foreground shadow-service'
+            : 'bg-band text-foreground hover:bg-accent hover:text-accent-foreground',
         )}
       >
         <ProfileIcon d={PLUS} className="size-5" />
       </button>
 
-      {view && (
+      {open && (
         <div
           id={popoverId}
           role="dialog"
           aria-labelledby={`${popoverId}-title`}
-          className="fixed inset-x-4 top-24 z-30 rounded-[14px] border border-border bg-popover text-start text-popover-foreground shadow-lg sm:absolute sm:inset-x-auto sm:start-0 sm:top-full sm:mt-2 sm:w-[22rem]"
+          className="fixed inset-x-4 top-24 z-30 rounded-[14px] border border-border bg-popover text-start text-popover-foreground shadow-lg sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-[22rem]"
         >
-          {view.kind === 'list' ? (
-            <>
-              <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
-                <h2 id={`${popoverId}-title`} className="text-[15px] font-bold">
-                  روابط التواصل
-                </h2>
-                <span dir="ltr" className="font-latin text-xs text-muted-foreground">
-                  {items.length} / {MAX_LINKS}
-                </span>
-              </div>
-              {links.isError ? (
-                <p role="alert" className="flex items-center justify-between gap-2 p-4 text-sm">
-                  تعذّر تحميل روابطك.
-                  <button
-                    type="button"
-                    onClick={() => void links.refetch()}
-                    className="font-semibold text-primary hover:underline"
-                  >
-                    إعادة المحاولة
-                  </button>
-                </p>
-              ) : links.isPending ? (
-                <p className="p-4 text-sm text-muted-foreground">جارٍ التحميل…</p>
-              ) : items.length === 0 ? (
-                <p className="p-4 text-sm leading-[1.8] text-muted-foreground">
-                  لا روابط بعد. أضف رابط أعمالك ليطمئن من يحجز معك.
-                </p>
-              ) : (
-                <ul
-                  aria-label="الروابط المضافة"
-                  className="flex max-h-72 flex-col gap-0.5 overflow-y-auto p-2"
-                >
-                  {items.map((link) => {
-                    const platform = platformOf(link);
-                    return (
-                      <li
-                        key={link.id}
-                        className="flex items-center gap-2.5 rounded-lg px-2 py-1.5"
-                      >
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                          <PlatformIcon platform={platform} className="size-4.5" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-sm font-semibold">{platform.label}</div>
-                          <div
-                            dir="ltr"
-                            className="truncate text-end text-xs text-muted-foreground"
-                          >
-                            {shortUrl(link.url)}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setView({ kind: 'form', link })}
-                          aria-label={`تعديل رابط ${platform.label}`}
-                          className={cn(iconButton, 'text-muted-foreground')}
-                        >
-                          <ProfileIcon d={PENCIL} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setToDelete(link)}
-                          aria-label={`حذف رابط ${platform.label}`}
-                          className={cn(iconButton, 'text-danger hover:bg-danger-muted')}
-                        >
-                          <ProfileIcon d={TRASH} />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              <div className="border-t border-border p-3">
-                <Button
-                  variant="outline"
-                  onClick={() => setView({ kind: 'form' })}
-                  disabled={full || links.isPending}
-                  className="w-full border-dashed"
-                >
-                  <ProfileIcon d={PLUS} />
-                  {full ? `وصلت إلى ${MAX_LINKS} روابط` : 'أضف رابطاً جديداً'}
-                </Button>
-              </div>
-            </>
+          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+            <h2 id={`${popoverId}-title`} className="text-[15px] font-bold">
+              روابط التواصل
+            </h2>
+            <span dir="ltr" className="font-latin text-xs text-muted-foreground">
+              {items.length} / {MAX_LINKS}
+            </span>
+          </div>
+
+          {links.isError ? (
+            <p role="alert" className="flex items-center justify-between gap-2 p-4 text-sm">
+              تعذّر تحميل روابطك.
+              <button
+                type="button"
+                onClick={() => void links.refetch()}
+                className="font-semibold text-primary hover:underline"
+              >
+                إعادة المحاولة
+              </button>
+            </p>
+          ) : links.isPending ? (
+            <p className="p-4 text-sm text-muted-foreground">جارٍ التحميل…</p>
+          ) : items.length === 0 ? (
+            <p className="p-4 text-sm leading-[1.8] text-muted-foreground">
+              لا روابط بعد. أضف رابط أعمالك ليطمئن من يحجز معك.
+            </p>
           ) : (
-            <LinkForm
-              titleId={`${popoverId}-title`}
-              link={view.link}
-              others={items.filter((link) => link.id !== view.link?.id)}
-              isSaving={addLink.isPending || updateLink.isPending}
-              onBack={() => setView({ kind: 'list' })}
-              onSave={(link) => void save(link, view.link)}
-            />
+            <ul
+              aria-label="الروابط المضافة"
+              className="flex max-h-72 flex-col gap-0.5 overflow-y-auto p-2"
+            >
+              {items.map((link) => {
+                const platform = platformOf(link);
+                return (
+                  <li key={link.id} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+                      <PlatformIcon platform={platform} className="size-4.5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-semibold">{platform.label}</div>
+                      <div dir="ltr" className="truncate text-end text-xs text-muted-foreground">
+                        {shortUrl(link.url)}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditing(link);
+                        setFormSeq((seq) => seq + 1);
+                      }}
+                      aria-label={`تعديل رابط ${platform.label}`}
+                      className={cn(iconButton, 'text-muted-foreground')}
+                    >
+                      <ProfileIcon d={PENCIL} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setToDelete(link)}
+                      aria-label={`حذف رابط ${platform.label}`}
+                      className={cn(iconButton, 'text-danger hover:bg-danger-muted')}
+                    >
+                      <ProfileIcon d={TRASH} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           )}
+
+          <div className="border-t border-border">
+            {full && !editing ? (
+              <p className="p-4 text-sm text-muted-foreground">
+                وصلت إلى {MAX_LINKS} روابط. احذف رابطاً لتضيف غيره.
+              </p>
+            ) : (
+              <LinkForm
+                key={`${editing?.id ?? 'new'}-${formSeq}`}
+                link={editing ?? undefined}
+                others={items.filter((link) => link.id !== editing?.id)}
+                isSaving={addLink.isPending || updateLink.isPending}
+                onCancel={resetForm}
+                onSave={(link) => void save(link)}
+              />
+            )}
+          </div>
         </div>
       )}
 

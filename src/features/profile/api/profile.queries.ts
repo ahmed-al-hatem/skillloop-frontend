@@ -42,7 +42,7 @@ function useLinkMutation<TVars>(mutationFn: (vars: TVars) => Promise<unknown>) {
   });
 }
 
-/** Adds a link (`POST /me/links`). `LIMIT_REACHED` past 10. */
+/** Adds a link (`POST /me/links`). `LIMIT_REACHED` past `MAX_LINKS`. */
 export function useAddMyLink() {
   return useLinkMutation((body: LinkInput) => addMyLink(body));
 }

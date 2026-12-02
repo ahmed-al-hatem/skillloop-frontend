@@ -8,6 +8,12 @@ const sizes = {
   lg: 'w-[560px]',
 } as const;
 
+const centeredSizes = {
+  sm: 'max-w-sm',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+} as const;
+
 export type DrawerProps = {
   open: boolean;
   /** Called with `false` when the user asks to close (Esc, backdrop click, close button). */
@@ -19,6 +25,11 @@ export type DrawerProps = {
   /** The scrollable body. */
   children?: ReactNode;
   size?: keyof typeof sizes;
+  /**
+   * `center` (default): a panel in the middle of the page that fades and scales in, for forms and
+   * details. `side`: a sheet that slides in from the end edge, for navigation menus.
+   */
+  placement?: 'center' | 'side';
   /** `false` ignores Esc, backdrop clicks and hides the close button — e.g. while saving. */
   dismissible?: boolean;
   closeOnBackdropClick?: boolean;
@@ -28,8 +39,9 @@ export type DrawerProps = {
 };
 
 /**
- * Side sheet (categories edit, booking detail) that slides in from the **end** side — the
- * left in RTL. Built on the same native `<dialog>` behaviour as `Dialog`: focus trap, Esc,
+ * Panel with a sticky header, a scrollable body and a footer bar (profile edit, booking detail,
+ * categories edit). Centered by default; `placement="side"` slides it in from the **end** side —
+ * the left in RTL. Built on the same native `<dialog>` behaviour as `Dialog`: focus trap, Esc,
  * restored focus, `aria-modal`. Controlled; content is unmounted while closed.
  */
 export function Drawer({
@@ -40,6 +52,7 @@ export function Drawer({
   footer,
   children,
   size = 'md',
+  placement = 'center',
   dismissible = true,
   closeOnBackdropClick = true,
   initialFocusRef,
@@ -57,6 +70,8 @@ export function Drawer({
 
   if (!open) return null;
 
+  const centered = placement === 'center';
+
   return (
     <dialog
       {...dialogProps}
@@ -64,18 +79,28 @@ export function Drawer({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cn(
-        'fixed inset-0 m-0 flex size-full max-h-none max-w-none justify-end overflow-hidden bg-transparent text-foreground',
+        'fixed inset-0 m-0 flex size-full max-h-none max-w-none overflow-hidden bg-transparent text-foreground',
+        centered ? 'items-center justify-center p-4' : 'justify-end',
         'backdrop:bg-background/65 light:backdrop:bg-foreground/40',
         'backdrop:transition-opacity backdrop:duration-modal backdrop:starting:opacity-0',
       )}
     >
       <div
         className={cn(
-          'flex h-full max-w-full flex-col border-s border-border bg-surface text-start shadow-2xl',
-          'transition-[translate] duration-drawer ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none',
-          // `justify-end` puts the panel on the end side; it slides in from beyond that edge.
-          'starting:translate-x-full rtl:starting:-translate-x-full',
-          sizes[size],
+          'flex max-w-full flex-col bg-surface text-start shadow-2xl',
+          centered
+            ? [
+                'max-h-full w-full rounded-[18px] border border-border',
+                'transition-[opacity,translate,scale] duration-modal ease-spring motion-reduce:transition-none',
+                'starting:translate-y-2.5 starting:scale-96 starting:opacity-0',
+              ]
+            : [
+                'h-full border-s border-border',
+                'transition-[translate] duration-drawer ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none',
+                // `justify-end` puts the panel on the end side; it slides in from beyond that edge.
+                'starting:translate-x-full rtl:starting:-translate-x-full',
+              ],
+          centered ? centeredSizes[size] : sizes[size],
           className,
         )}
       >

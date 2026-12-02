@@ -28,7 +28,7 @@ export function ProfileLinks({ links, trailing }: ProfileLinksProps) {
               rel="noopener noreferrer"
               title={platform.label}
               aria-label={`${platform.label} — يفتح في تبويب جديد`}
-              className="flex size-10 items-center justify-center rounded-full border border-border text-foreground/85 transition-[color,border-color,translate] hover:-translate-y-0.5 hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="flex size-11 items-center justify-center rounded-[14px] bg-band text-foreground transition-[color,background-color,translate] duration-micro hover:-translate-y-0.5 hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
               <PlatformIcon platform={platform} />
             </a>

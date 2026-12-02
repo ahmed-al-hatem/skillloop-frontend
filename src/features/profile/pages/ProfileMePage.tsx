@@ -32,7 +32,7 @@ export function ProfileMePage() {
           onValueChange={setTab}
           items={PROFILE_TABS.map((value) => ({
             value,
-            label: <ProfileTabLabel tab={value} user={user} />,
+            label: <ProfileTabLabel tab={value} />,
           }))}
           panelClassName="pt-5"
         >
