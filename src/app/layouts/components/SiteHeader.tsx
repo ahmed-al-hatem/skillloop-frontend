@@ -10,7 +10,8 @@ import { cn } from '@/shared/lib/cn';
 import bellUrl from '../assets/bell.svg';
 import unreadBellUrl from '../assets/bell_n.svg';
 import { HeaderPoints } from './HeaderPoints';
-import { MobileUserLinks } from './MobileUserLinks';
+import { MobileMenu } from './MobileMenu';
+import { mobileMenuItemClass } from './mobileMenuStyles';
 import { UserMenu } from './UserMenu';
 
 type NavItem = {
@@ -72,17 +73,17 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
   const [menuOpen, setMenuOpen] = useState(false);
   const close = () => setMenuOpen(false);
 
+  // Desktop: underlined tabs. Mobile: full-width rows, the current page as a tinted pill.
   const navLinks = (mobile: boolean) =>
     NAV.filter((item) => (!item.membersOnly || user) && !(mobile && item.desktopOnly)).map(
-      (item) =>
-        item.isSection ? (
-          <Link
-            key={item.label}
-            to={item.to}
-            onClick={close}
-            className={cn(navLinkClass, idleClass)}
-          >
-            <NavLabel>{item.label}</NavLabel>
+      (item) => {
+        const label = mobile ? item.label : <NavLabel>{item.label}</NavLabel>;
+        const idle = mobile
+          ? cn(mobileMenuItemClass, 'hover:bg-accent')
+          : cn(navLinkClass, idleClass);
+        return item.isSection ? (
+          <Link key={item.label} to={item.to} onClick={close} className={idle}>
+            {label}
           </Link>
         ) : (
           <NavLink
@@ -90,13 +91,17 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
             to={item.to}
             end={item.end}
             onClick={close}
-            className={({ isActive }) =>
-              cn(navLinkClass, isActive ? 'border-secondary font-bold' : idleClass)
-            }
+            className={({ isActive }) => {
+              if (!isActive) return idle;
+              return mobile
+                ? cn(mobileMenuItemClass, 'bg-accent font-bold text-primary')
+                : cn(navLinkClass, 'border-secondary font-bold');
+            }}
           >
-            <NavLabel>{item.label}</NavLabel>
+            {label}
           </NavLink>
-        ),
+        );
+      },
     );
 
   const actions = sessionLoading ? (
@@ -112,7 +117,8 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
         to={ROUTES.notifications}
         onClick={close}
         aria-label={hasUnreadNotifications ? 'الإشعارات، توجد إشعارات غير مقروءة' : 'الإشعارات'}
-        className="rounded-md"
+        // 44px touch target around the 24px bell; the negative margin keeps the layout as it was.
+        className="-m-2.5 inline-flex shrink-0 rounded-md p-2.5"
       >
         <img src={hasUnreadNotifications ? unreadBellUrl : bellUrl} alt="" className="size-6" />
       </Link>
@@ -181,16 +187,13 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
       </div>
 
       {menuOpen && (
-        <div id="site-menu" className="border-t px-4 pt-2 pb-5 sm:px-6 lg:hidden">
-          <nav aria-label="القائمة الرئيسية" className="flex flex-col">
-            {navLinks(true)}
-          </nav>
-          <div className="mt-4 flex flex-wrap items-center gap-4">
-            <ThemeToggle />
-            {actions}
-          </div>
-          {user && <MobileUserLinks onNavigate={close} />}
-        </div>
+        <MobileMenu
+          user={user}
+          sessionLoading={sessionLoading}
+          hasUnreadNotifications={hasUnreadNotifications}
+          nav={navLinks(true)}
+          onNavigate={close}
+        />
       )}
     </header>
   );

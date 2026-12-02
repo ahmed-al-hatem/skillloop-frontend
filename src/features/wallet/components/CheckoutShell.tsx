@@ -29,7 +29,7 @@ export function CheckoutShell({ step, method, aside, summaryBar, children }: Che
         <Link
           to={ROUTES.profileTab('wallet')}
           aria-label="إغلاق والعودة إلى المحفظة"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-1 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <WalletIcon d="M18 6 6 18M6 6l12 12" className="size-4.5" />
           <span className="hidden sm:inline">إغلاق</span>
