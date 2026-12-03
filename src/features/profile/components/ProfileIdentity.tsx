@@ -30,7 +30,7 @@ export type ProfileIdentityProps = {
   photo?: ReactNode;
   /**
    * Extra items next to the city: my phone number on `/me` (private, never on the public
-   * profile), «عضو منذ» on the public profile.
+   * profile).
    */
   contact?: ReactNode;
   /** Extra items at the end of the stats row, e.g. my points balance on `/me`. */

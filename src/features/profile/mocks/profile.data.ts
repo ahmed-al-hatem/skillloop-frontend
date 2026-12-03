@@ -28,6 +28,27 @@ export const mockLinks: Record<string, Link[]> = {
   ],
 };
 
+/**
+ * Links of a provider who only exists in the services mock (`GET /users/{id}`), so their public
+ * profile shows the platform icons too. Fixed per provider, picked from the id.
+ */
+export function sampleProviderLinks(userId: string): Link[] {
+  const sets = [
+    [
+      { name: 'LinkedIn', url: 'https://www.linkedin.com/in/skillloop-member' },
+      { name: 'Instagram', url: 'https://www.instagram.com/skillloop.member' },
+    ],
+    [
+      { name: 'GitHub', url: 'https://github.com/skillloop-member' },
+      { name: 'Twitter', url: 'https://x.com/skillloop_member' },
+      { name: 'Portfolio', url: 'https://skillloop-member.example.com' },
+    ],
+    [{ name: 'Dribbble', url: 'https://dribbble.com/skillloop-member' }],
+  ];
+  const sum = [...userId].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  return sets[sum % sets.length].map((link, i) => ({ id: linkId(900 + i), ...link }));
+}
+
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (n: number) => new Date(Date.now() - n * DAY).toISOString();
 
@@ -130,7 +151,7 @@ export const mockPublicProfiles: Record<string, ProfileBase> = {
     id: MEMBER,
     fullName: 'Samer Haddad',
     photoUrl: null,
-    bio: 'Graphic designer, 5 years of logo and brand work.',
+    bio: 'مصمّم جرافيك، 5 سنوات من العمل على الشعارات والهويات البصرية.',
     city: 'Amman',
     ratingAvg: 4.9,
     ratingCount: 12,

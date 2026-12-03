@@ -62,7 +62,7 @@ const seedAccounts: MockAccount[] = [
       fullName: 'Samer Haddad',
       email: 'member@skillloop.test',
       role: 'USER',
-      bio: 'Graphic designer, 5 years of logo and brand work.',
+      bio: 'مصمّم جرافيك، 5 سنوات من العمل على الشعارات والهويات البصرية.',
       hasVerifiedBadge: true,
       pointsAvailable: 150,
       ratingAvg: 4.9,
