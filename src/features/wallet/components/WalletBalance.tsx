@@ -13,15 +13,6 @@ const step = 'inline-flex h-6.5 items-center rounded-full bg-muted px-2.5 text-x
 export function WalletBalance() {
   const wallet = useWallet();
 
-  if (wallet.isPending)
-    return (
-      <div aria-busy="true" aria-label="جارٍ تحميل الرصيد" className="grid gap-3.5 sm:grid-cols-2">
-        {[0, 1].map((i) => (
-          <Skeleton key={i} className="h-[124px] rounded-2xl" />
-        ))}
-      </div>
-    );
-
   if (wallet.isError)
     return (
       <ErrorState
@@ -29,21 +20,26 @@ export function WalletBalance() {
         error={wallet.error}
         onRetry={() => void wallet.refetch()}
         isRetrying={wallet.isFetching}
+        className="min-h-[15rem] justify-center sm:min-h-[8rem]"
       />
     );
 
-  const { pointsAvailable, pointsHeld } = wallet.data;
-
   return (
     <>
-      <div className="grid gap-3.5 sm:grid-cols-2">
+      <div aria-busy={wallet.isPending} className="grid gap-3.5 sm:grid-cols-2">
         <div className={cn(card, 'border-[1.5px] border-primary bg-accent')}>
           <span className="text-sm font-semibold text-primary">متاحة للاستخدام الآن</span>
-          <PointsAmount
-            value={pointsAvailable}
-            size="md"
-            className="text-[34px] leading-tight font-extrabold"
-          />
+          {wallet.data ? (
+            <PointsAmount
+              value={wallet.data.pointsAvailable}
+              size="md"
+              className="text-[34px] leading-tight font-extrabold"
+            />
+          ) : (
+            <div className="flex h-[42.5px] items-center">
+              <Skeleton className="h-7 w-24" />
+            </div>
+          )}
           <span className="text-xs text-muted-foreground">تجمع النقاط المكتسبة والمشتراة.</span>
         </div>
         <div className={cn(card, 'border-[1.5px] border-dashed border-input')}>
@@ -51,11 +47,17 @@ export function WalletBalance() {
             <WalletIcon d={WALLET_ICONS.lock} className="size-3.5" />
             محجوزة لحجوزات قيد المتابعة
           </span>
-          <PointsAmount
-            value={pointsHeld}
-            size="md"
-            className="text-[34px] leading-tight font-extrabold"
-          />
+          {wallet.data ? (
+            <PointsAmount
+              value={wallet.data.pointsHeld}
+              size="md"
+              className="text-[34px] leading-tight font-extrabold"
+            />
+          ) : (
+            <div className="flex h-[42.5px] items-center">
+              <Skeleton className="h-7 w-24" />
+            </div>
+          )}
           <span className="text-xs text-muted-foreground">
             تُخصم عند الإتمام، وتعود إلى المتاح عند الرفض أو الإلغاء.
           </span>

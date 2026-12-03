@@ -89,7 +89,7 @@ export function BuyPointsDialog({
         </p>
       );
     return (
-      <div role="list" aria-label="الباقات" className={cn(GRID, 'pt-3')}>
+      <ul role="list" aria-label="الباقات" className={cn(GRID, 'pt-3')}>
         {sorted.map((pkg) => (
           <PackageCard
             key={pkg.id}
@@ -102,7 +102,7 @@ export function BuyPointsDialog({
             balanceUnavailable={wallet.isError}
           />
         ))}
-      </div>
+      </ul>
     );
   }
 

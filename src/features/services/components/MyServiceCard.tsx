@@ -42,8 +42,6 @@ export function MyServiceCard({ service }: MyServiceCardProps) {
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [editing, setEditing] = useState(false);
   const paused = service.status === 'PAUSED';
-  // A paused service is greyed out; its actions stay at full strength so it can be reactivated.
-  const dim = paused ? 'opacity-55' : undefined;
 
   const setStatus = async (status: ServiceStatus, isUndo = false) => {
     // Captured now, so undo still restores the right status after the card re-renders.
@@ -89,7 +87,7 @@ export function MyServiceCard({ service }: MyServiceCardProps) {
         paused ? 'bg-muted/60' : 'bg-surface-raised shadow-service',
       )}
     >
-      <div className={cn('flex items-center justify-between gap-2 text-sm', dim)}>
+      <div className="flex items-center justify-between gap-2 text-sm">
         <span className="flex min-w-0 items-center gap-1.5 font-semibold text-muted-foreground">
           <CategoryGlyph icon={service.category.icon} />
           <span className="truncate">{categoryLabel(service)}</span>
@@ -99,7 +97,7 @@ export function MyServiceCard({ service }: MyServiceCardProps) {
         </span>
       </div>
 
-      <div className={cn('flex flex-col gap-2', dim)}>
+      <div className="flex flex-col gap-2">
         <h3 className="line-clamp-2 text-lg leading-7 font-bold" title={service.title}>
           {service.title}
         </h3>
@@ -131,7 +129,7 @@ export function MyServiceCard({ service }: MyServiceCardProps) {
           !paused && 'mt-auto',
         )}
       >
-        <div className={cn('flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm', dim)}>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <PointsAmount value={service.pricePoints} className="text-base font-bold" />
           <span className="text-muted-foreground">{priceUnitLabel(service)}</span>
         </div>

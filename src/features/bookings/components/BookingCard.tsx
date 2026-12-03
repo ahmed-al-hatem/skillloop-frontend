@@ -39,11 +39,11 @@ export function BookingCard({ booking, onOpen, onAccept, onDecline }: BookingCar
       <button
         type="button"
         onClick={() => onOpen(booking.id)}
-        aria-label={`تفاصيل ${booking.serviceTitle}`}
+        aria-haspopup="dialog"
         className={cn(
           'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 px-4 py-3.5 text-start',
           'md:grid-cols-[44px_minmax(0,1.7fr)_minmax(0,1fr)_96px_160px] md:gap-4',
-          'hover:bg-muted/60 focus-visible:bg-muted/60',
+          'hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
         )}
       >
         <Avatar name={booking.otherParty.fullName} src={booking.otherParty.photoUrl} decorative />

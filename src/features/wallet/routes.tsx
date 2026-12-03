@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, type RouteObject } from 'react-router';
+import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { RequireAuth } from '@/features/auth';
 import { env } from '@/config/env';
 import { Spinner } from '@/shared/components/ui/Spinner';
 import { ROUTES } from '@/shared/constants/routes';
+import { PaymentResultRedirect } from './pages/PaymentResultRedirect';
 import { WalletRedirect } from './pages/WalletRedirect';
 
 const ShamCashPage = lazy(() =>
@@ -25,7 +26,21 @@ function ShamCashRoute() {
  * checkout pages and the payment result (the gateway's return path) are for logged-in members only.
  */
 export const walletRoutes: RouteObject[] = [
-  { path: ROUTES.wallet, element: <WalletRedirect /> },
+  {
+    // Keep the same minimum as /me while an alias waits for auth or its destination route.
+    element: (
+      <div className="min-h-svh bg-results-band">
+        <Outlet />
+      </div>
+    ),
+    children: [
+      { path: ROUTES.wallet, element: <WalletRedirect /> },
+      {
+        element: <RequireAuth />,
+        children: [{ path: ROUTES.paymentResult(':id'), element: <PaymentResultRedirect /> }],
+      },
+    ],
+  },
   {
     element: <RequireAuth />,
     children: [
@@ -42,13 +57,6 @@ export const walletRoutes: RouteObject[] = [
       {
         path: ROUTES.checkoutSham(':paymentId'),
         element: <ShamCashRoute />,
-      },
-      {
-        path: ROUTES.paymentResult(':id'),
-        lazy: () =>
-          import('./pages/PaymentResultRedirect').then((m) => ({
-            Component: m.PaymentResultRedirect,
-          })),
       },
     ],
   },
