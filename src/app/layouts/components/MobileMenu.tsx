@@ -9,7 +9,6 @@ import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/lib/cn';
 import bellUrl from '../assets/bell.svg';
 import unreadBellUrl from '../assets/bell_n.svg';
-import { useLogoutToHome } from '../hooks/useLogoutToHome';
 import { HeaderPoints } from './HeaderPoints';
 import { mobileMenuItemClass } from './mobileMenuStyles';
 
@@ -23,6 +22,8 @@ export type MobileMenuProps = {
   nav: ReactNode;
   /** Closes the menu. */
   onNavigate: () => void;
+  /** Asks to log out. The confirmation dialog lives in the header, which outlasts this menu. */
+  onLogout: () => void;
 };
 
 /**
@@ -35,8 +36,8 @@ export function MobileMenu({
   hasUnreadNotifications,
   nav,
   onNavigate,
+  onLogout,
 }: MobileMenuProps) {
-  const logout = useLogoutToHome();
   const buyHref = useBuyPointsHref();
 
   return (
@@ -117,10 +118,7 @@ export function MobileMenu({
             </Link>
             <button
               type="button"
-              onClick={() => {
-                onNavigate();
-                void logout();
-              }}
+              onClick={onLogout}
               className={cn(mobileMenuItemClass, 'text-danger hover:bg-danger-muted')}
             >
               تسجيل الخروج

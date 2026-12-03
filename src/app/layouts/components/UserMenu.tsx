@@ -3,15 +3,15 @@ import { useBuyPointsHref } from '@/features/wallet';
 import { Avatar } from '@/shared/components/ui/Avatar';
 import { DropdownMenu } from '@/shared/components/ui/DropdownMenu';
 import { ROUTES } from '@/shared/constants/routes';
-import { useLogoutToHome } from '../hooks/useLogoutToHome';
 
 export type UserMenuProps = {
   user: Me;
+  /** Asks to log out. The confirmation dialog lives in the header, which outlasts this menu. */
+  onLogout: () => void;
 };
 
 /** Header account menu (desktop): the member's avatar opens profile, buy points and logout. */
-export function UserMenu({ user }: UserMenuProps) {
-  const logout = useLogoutToHome();
+export function UserMenu({ user, onLogout }: UserMenuProps) {
   const buyHref = useBuyPointsHref();
 
   return (
@@ -31,7 +31,7 @@ export function UserMenu({ user }: UserMenuProps) {
         { kind: 'link', label: 'ملفي الشخصي', to: ROUTES.profile },
         { kind: 'link', label: 'شراء نقاط', to: buyHref },
         { kind: 'separator' },
-        { kind: 'button', label: 'تسجيل الخروج', danger: true, onSelect: () => void logout() },
+        { kind: 'button', label: 'تسجيل الخروج', danger: true, onSelect: onLogout },
       ]}
     />
   );
