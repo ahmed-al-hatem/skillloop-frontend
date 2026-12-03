@@ -11,7 +11,7 @@ import { AuthModal } from './AuthModal';
 const t = authStrings.loginRequired;
 
 const linkClass =
-  'inline-flex h-12 flex-1 items-center justify-center rounded-[14px] px-4 text-lg font-bold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+  'inline-flex h-12 w-full shrink-0 items-center sm:w-auto sm:flex-1 justify-center rounded-[14px] px-4 text-lg font-bold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
 export type LoginRequiredCopy = {
   /** Defaults to «قبل إتمام أي مهمة». */
