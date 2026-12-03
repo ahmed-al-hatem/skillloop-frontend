@@ -7,6 +7,7 @@ import { ROUTES } from '@/shared/constants/routes';
 import { useCreatePayment } from '../api/payments.queries';
 import { AccountIncompleteNotice } from '../components/AccountIncompleteNotice';
 import { BuyErrorAlert } from '../components/BuyErrorAlert';
+import { CardBrands } from '../components/CardBrands';
 import { CheckoutPackageFallback } from '../components/CheckoutPackageFallback';
 import { CheckoutShell } from '../components/CheckoutShell';
 import { MethodOption } from '../components/MethodOption';
@@ -107,7 +108,7 @@ export function CheckoutMethodPage() {
               method="STRIPE"
               selected={method === 'STRIPE'}
               onSelect={setMethod}
-              caption="Visa · Mastercard"
+              caption={<CardBrands className="mt-0.5" />}
               timing={{ label: 'فوراً', tone: 'success' }}
               detail="ستُدخل بيانات بطاقتك في صفحة Stripe الآمنة، ثم تعود إلى SkillLoop وتُضاف النقاط فور نجاح الدفع."
             />
