@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { useRequireAuth } from '@/features/auth';
 import { ROUTES } from '@/shared/constants/routes';
-import { BUY_PARAM, NEED_PARAM, RETURN_TO_PARAM } from '../lib/buyPointsParams';
+import { AGAIN_PARAM, BUY_PARAM, NEED_PARAM, RETURN_TO_PARAM } from '../lib/buyPointsParams';
 import { BuyPointsDialog } from './BuyPointsDialog';
 
 /**
@@ -54,6 +54,7 @@ export function BuyPointsHost() {
           const out = new URLSearchParams(prev);
           out.delete(BUY_PARAM);
           out.delete(NEED_PARAM);
+          out.delete(AGAIN_PARAM);
           // Checkout pages use `returnTo` themselves: keep it there.
           if (!pathname.startsWith(ROUTES.checkout)) out.delete(RETURN_TO_PARAM);
           return out;
@@ -70,6 +71,7 @@ export function BuyPointsHost() {
       open
       onOpenChange={onOpenChange}
       pointsNeeded={Number.isInteger(need) && need > 0 ? need : undefined}
+      packageId={params.get(AGAIN_PARAM) ?? undefined}
       returnTo={params.get(RETURN_TO_PARAM) ?? undefined}
     />
   );

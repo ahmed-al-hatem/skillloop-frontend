@@ -19,9 +19,9 @@ export const paymentsKeys = {
 /** Payments per «حمّل المزيد» page in «دفعاتي». */
 export const PAYMENTS_PAGE_SIZE = 10;
 
-/** While a payment is PENDING, ask again every few seconds, a few times (`GET /payments/{id}`). */
-export const PAYMENT_POLL_MS = 2500;
-export const PAYMENT_POLL_MAX = 8;
+/** While a payment is PENDING, ask again every 2 s for up to 60 s (`GET /payments/{id}`). */
+export const PAYMENT_POLL_MS = 2000;
+export const PAYMENT_POLL_MAX = 30;
 
 /** My payments, newest first, `pageSize` at a time. `null` = all statuses. */
 export function usePayments(status: PaymentStatus | null, pageSize = PAYMENTS_PAGE_SIZE) {

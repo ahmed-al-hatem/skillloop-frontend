@@ -3,7 +3,7 @@ import { RequireAuth } from '@/features/auth';
 import { env } from '@/config/env';
 import { ROUTES } from '@/shared/constants/routes';
 import { CheckoutMethodPage } from './pages/CheckoutMethodPage';
-import { PaymentResultPage } from './pages/PaymentResultPage';
+import { PaymentResultRedirect } from './pages/PaymentResultRedirect';
 import { ShamCashPage } from './pages/ShamCashPage';
 import { StripeReviewPage } from './pages/StripeReviewPage';
 import { WalletRedirect } from './pages/WalletRedirect';
@@ -27,7 +27,7 @@ export const walletRoutes: RouteObject[] = [
         path: ROUTES.checkoutSham(':paymentId'),
         element: <ShamCashRoute />,
       },
-      { path: ROUTES.paymentResult(':id'), element: <PaymentResultPage /> },
+      { path: ROUTES.paymentResult(':id'), element: <PaymentResultRedirect /> },
     ],
   },
 ];
