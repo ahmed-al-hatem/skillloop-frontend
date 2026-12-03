@@ -21,6 +21,7 @@ const category = (n: number, icon: string, nameAr: string, nameEn: string): Cate
   id: uuid('6b1f0c2e-1a4d-4c8e-9f10', n),
   nameAr,
   nameEn,
+  slug: n === 99 ? 'other' : icon,
   icon,
   isOther: n === 99,
   sortOrder: n,

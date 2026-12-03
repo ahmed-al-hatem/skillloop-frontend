@@ -4,9 +4,6 @@ import { ErrorState } from '@/shared/components/ErrorState';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { AddServiceCard } from './AddServiceCard';
 
-/** The «+» card shows while I have fewer services than this. The server still enforces its limit. */
-const MAX_SERVICES_SHOWN = 3;
-
 /**
  * «خدماتي» on the «الملف» tab: my ACTIVE and PAUSED services (`GET /me/services`). Archived ones
  * are gone for the member («حذف» = archive, plan §2 #6). The dashed «+» card after the last one
@@ -40,11 +37,9 @@ export function MyServicesSection() {
               <MyServiceCard service={service} />
             </li>
           ))}
-          {services.length < MAX_SERVICES_SHOWN && (
-            <li>
-              <AddServiceCard onClick={() => setAdding(true)} />
-            </li>
-          )}
+          <li>
+            <AddServiceCard onClick={() => setAdding(true)} />
+          </li>
         </ul>
       )}
 

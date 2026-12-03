@@ -18,6 +18,7 @@ export {
   ForgotPasswordRequestSchema,
   LoginRequestSchema,
   MeSchema,
+  NewPasswordSchema,
   PASSWORD_MAX,
   PASSWORD_MIN,
   PHONE_PATTERN,

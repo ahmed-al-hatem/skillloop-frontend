@@ -132,8 +132,9 @@ export const paymentsHandlers = [
       pendingPolls: 1,
     });
 
-    const checkoutUrl = `${window.location.origin}${ROUTES.paymentResult(payment.id)}`;
-    return HttpResponse.json({ payment, checkoutUrl }, { status: 201 });
+    const checkoutUrl = new URL(returnTo ?? ROUTES.wallet, window.location.origin);
+    checkoutUrl.searchParams.set('paymentId', payment.id);
+    return HttpResponse.json({ payment, checkoutUrl: checkoutUrl.href }, { status: 201 });
   }),
 
   http.get(`${env.API_URL}/payments`, async ({ request }) => {
