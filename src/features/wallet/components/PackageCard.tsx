@@ -3,6 +3,7 @@ import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { cn } from '@/shared/lib/cn';
 import { formatPoints } from '@/shared/lib/format';
 import { formatPrice } from '../lib/payments';
+import { formatPerPoint } from '../lib/perPoint';
 import type { PointPackage } from '../schemas/payment.schema';
 import { WalletIcon } from './WalletIcon';
 
@@ -26,6 +27,7 @@ const ctaBase =
 /** One package of the buy dialog. Every number comes from `GET /point-packages`. */
 export function PackageCard({ pkg, badge, to, onNavigate, disabled }: PackageCardProps) {
   const highlighted = Boolean(badge);
+  const perPoint = formatPerPoint(pkg.priceCents, pkg.points, pkg.currency);
   const hover = !disabled;
   const ctaTone = highlighted
     ? cn('bg-primary text-primary-foreground', hover && 'hover:bg-primary/90')
@@ -75,6 +77,15 @@ export function PackageCard({ pkg, badge, to, onNavigate, disabled }: PackageCar
         {formatPrice(pkg.priceCents, pkg.currency)}{' '}
         <span className="text-sm font-medium text-muted-foreground">{pkg.currency}</span>
       </b>
+      {perPoint && (
+        <p className="-mt-3 text-[13px] text-muted-foreground">
+          ≈{' '}
+          <bdi dir="ltr" className="font-latin">
+            {perPoint} {pkg.currency}
+          </bdi>{' '}
+          للنقطة الواحدة
+        </p>
+      )}
       {disabled ? (
         <button
           type="button"
