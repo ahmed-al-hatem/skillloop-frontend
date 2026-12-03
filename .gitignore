@@ -30,6 +30,9 @@ Thumbs.db
 # Claude Code personal settings
 .claude/settings.local.json
 
+# Nested git worktrees (full copies of the repo). Prettier and Tailwind read this file too.
+.claude/worktrees/
+
 # Local working notes and plans (the backend docs live in docs/back-docs/)
 local-docs/
 
