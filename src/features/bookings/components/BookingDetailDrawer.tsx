@@ -7,6 +7,7 @@ import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { useBooking } from '../api/bookings.queries';
+import { isStatusAction } from '../lib/bookingActions';
 import { eventLabel, eventTone } from '../lib/bookingEvents';
 import {
   BOOKING_STATUS,
@@ -17,6 +18,7 @@ import {
 } from '../lib/bookingLabels';
 import type { BookingDetails } from '../schemas/booking.schema';
 import { BookingBanner } from './BookingBanner';
+import { BookingDisputeLink } from './BookingDisputeLink';
 import { BookingFact } from './BookingFact';
 import { BookingOtherParty } from './BookingOtherParty';
 
@@ -77,7 +79,7 @@ export function BookingDetailDrawer({
         {b.status === 'DISPUTED' && (
           <BookingBanner>
             {provider
-              ? 'فتح العميل نزاعاً على هذا الحجز. النقاط محجوزة حتى يحسم فريق المنصة الأمر.'
+              ? 'فتح العميل نزاعاً على هذا الحجز. اطّلع على شكواه وأرسل ردك من صفحة النزاع، والنقاط محجوزة حتى يحسم فريق المنصة الأمر.'
               : 'نزاعك قيد المراجعة لدى فريق المنصة. النقاط محجوزة حتى صدور القرار.'}
           </BookingBanner>
         )}
@@ -134,15 +136,19 @@ export function BookingDetailDrawer({
     );
   }
 
+  const actions = b && renderActions && b.allowedActions.some(isStatusAction) && renderActions(b);
   const footer =
     b &&
-    (b.allowedActions.length > 0 && renderActions ? (
-      <div className="flex flex-wrap items-center gap-2.5">{renderActions(b)}</div>
-    ) : b.allowedActions.length === 0 ? (
+    (actions || b.disputeId ? (
+      <div className="flex flex-wrap items-center gap-2.5">
+        <BookingDisputeLink booking={b} />
+        {actions}
+      </div>
+    ) : (
       <span className="text-sm text-muted-foreground">
         {NO_ACTIONS[b.status] ?? 'لا إجراءات متاحة الآن.'}
       </span>
-    ) : undefined);
+    ));
 
   return (
     <Drawer

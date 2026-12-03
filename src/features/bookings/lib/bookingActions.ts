@@ -7,7 +7,10 @@ export type ActionTarget = Pick<
   'id' | 'serviceType' | 'pricePoints' | 'myRole' | 'otherParty'
 >;
 
-/** Actions handled in this feature's dialogs. RESPOND_TO_DISPUTE is not built yet. */
+/**
+ * Actions handled in this feature's dialogs. RESPOND_TO_DISPUTE is a link to the dispute page
+ * instead (`BookingDisputeLink`): the provider reads the complaint before replying.
+ */
 export const STATUS_ACTIONS = [
   'ACCEPT',
   'SET_SCHEDULE',

@@ -12,20 +12,9 @@ import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useToast } from '@/shared/hooks/useToast';
 import { useOpenDispute } from '../api/bookings.queries';
 import type { ActionTarget } from '../lib/bookingActions';
-import {
-  DisputeFormSchema,
-  type DisputeForm,
-  type DisputeReason,
-} from '../schemas/review-dispute.schema';
+import { DISPUTE_REASONS } from '../lib/disputeLabels';
+import { DisputeFormSchema, type DisputeForm } from '../schemas/review-dispute.schema';
 import { DisputeImagesInput } from './DisputeImagesInput';
-
-const REASONS: { value: DisputeReason; label: string }[] = [
-  { value: 'PROVIDER_NO_SHOW', label: 'لم يحضر مقدّم الخدمة' },
-  { value: 'NOT_DELIVERED', label: 'لم يُسلَّم العمل' },
-  { value: 'POOR_QUALITY', label: 'الجودة أقل من المتوقع' },
-  { value: 'NOT_AS_DESCRIBED', label: 'لا يطابق وصف الخدمة' },
-  { value: 'OTHER', label: 'سبب آخر' },
-];
 
 export type BookingDisputeDialogProps = {
   booking: ActionTarget;
@@ -96,7 +85,7 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
               <Select
                 label="سبب النزاع"
                 placeholder="اختر السبب"
-                options={REASONS}
+                options={DISPUTE_REASONS}
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
