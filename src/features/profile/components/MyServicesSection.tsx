@@ -4,10 +4,13 @@ import { ErrorState } from '@/shared/components/ErrorState';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { AddServiceCard } from './AddServiceCard';
 
+/** From this many services on, the «+» card is hidden. */
+const MAX_MY_SERVICES = 3;
+
 /**
  * «خدماتي» on the «الملف» tab: my ACTIVE and PAUSED services (`GET /me/services`). Archived ones
- * are gone for the member («حذف» = archive, plan §2 #6). The dashed «+» card after the last one
- * opens the service wizard.
+ * are gone for the member («حذف» = archive, plan §2 #6). While there are fewer than
+ * `MAX_MY_SERVICES`, the dashed «+» card after the last one opens the service wizard.
  */
 export function MyServicesSection() {
   const { data, isPending, isError, error, refetch, isRefetching } = useMyServices({
@@ -37,9 +40,11 @@ export function MyServicesSection() {
               <MyServiceCard service={service} />
             </li>
           ))}
-          <li>
-            <AddServiceCard onClick={() => setAdding(true)} />
-          </li>
+          {services.length < MAX_MY_SERVICES && (
+            <li>
+              <AddServiceCard onClick={() => setAdding(true)} />
+            </li>
+          )}
         </ul>
       )}
 
