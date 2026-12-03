@@ -84,9 +84,7 @@ export function PackageCard({
     : cn('border border-primary bg-transparent text-primary', hover && 'hover:bg-accent');
 
   return (
-    <article
-      role="listitem"
-      aria-label={pkg.nameEn}
+    <li
       className={cn(
         'relative flex flex-col items-stretch rounded-[18px] border bg-surface-raised px-5 pt-6 pb-5',
         highlighted
@@ -162,6 +160,6 @@ export function PackageCard({
           </Row>
         )}
       </ul>
-    </article>
+    </li>
   );
 }

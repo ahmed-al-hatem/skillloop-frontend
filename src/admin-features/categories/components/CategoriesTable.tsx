@@ -2,7 +2,6 @@ import { DataTable, type DataTableColumn } from '@/shared/components/DataTable';
 import { Button } from '@/shared/components/ui/Button';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { Switch } from '@/shared/components/ui/Switch';
-import { cn } from '@/shared/lib/cn';
 import type { Category } from '../schemas/category.schema';
 
 export type CategoriesTableProps = {
@@ -24,7 +23,7 @@ const OTHER_LOCKED_REASON = '«أخرى» يبقى مفعّلاً دائماً.'
 
 function CategoryName({ category }: { category: Category }) {
   return (
-    <div className={cn('flex items-center gap-3', !category.isActive && 'opacity-60')}>
+    <div className="flex items-center gap-3">
       {/* `icon` is a name with no icon set yet: show the first letter, as the design does. */}
       <span
         aria-hidden="true"

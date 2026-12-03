@@ -64,7 +64,7 @@ export function BookingsTab() {
     <>
       {ROLE_COPY[key].tab}
       {total !== undefined && (
-        <span dir="ltr" className="font-latin text-xs opacity-70">
+        <span dir="ltr" className="font-latin text-xs">
           {total}
         </span>
       )}

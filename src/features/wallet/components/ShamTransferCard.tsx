@@ -63,7 +63,7 @@ export function ShamTransferCard({ instructions, minutesLeft }: ShamTransferCard
               className="flex items-baseline gap-1.5 text-start font-latin text-primary"
             >
               <b className="text-[28px] font-extrabold sm:text-3xl">{amount}</b>
-              <b className="text-sm">{instructions.currency}</b>
+              <b className="text-sm text-muted-foreground">{instructions.currency}</b>
             </span>
           </div>
           <Button
