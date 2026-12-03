@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
-import { ROUTES } from '@/shared/constants/routes';
+import { useBuyPointsHref } from '../hooks/useBuyPointsHref';
 import type { CheckoutPackage } from '../hooks/useCheckoutPackage';
 import { WalletIcon } from './WalletIcon';
 
@@ -17,8 +17,9 @@ export type CheckoutPackageFallbackProps = {
 
 /** What a checkout page shows while its package is loading, failed to load, or is not usable. */
 export function CheckoutPackageFallback({ state }: CheckoutPackageFallbackProps) {
+  const buyHref = useBuyPointsHref();
   const choose = (
-    <Link to={ROUTES.buyPoints} className={chooseLink}>
+    <Link to={buyHref} className={chooseLink}>
       اختيار باقة
     </Link>
   );
