@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import type { Me } from '@/features/auth';
 import { toApiError } from '@/shared/api/client';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { DiscardChangesDialog } from '@/shared/components/DiscardChangesDialog';
 import { Button } from '@/shared/components/ui/Button';
 import { CharCounter } from '@/shared/components/ui/CharCounter';
 import { Drawer } from '@/shared/components/ui/Drawer';
@@ -11,6 +11,7 @@ import { Input } from '@/shared/components/ui/Input';
 import { Label } from '@/shared/components/ui/Label';
 import { PhoneInput } from '@/shared/components/ui/PhoneInput';
 import { Textarea } from '@/shared/components/ui/Textarea';
+import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useToast } from '@/shared/hooks/useToast';
 import { useUpdateMe } from '../api/account.queries';
 import { ChangePasswordDialog } from './ChangePasswordDialog';
@@ -40,7 +41,6 @@ export type EditProfileDrawerProps = {
 export function EditProfileDrawer({ user, open, onOpenChange }: EditProfileDrawerProps) {
   const toast = useToast();
   const updateMe = useUpdateMe();
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [formError, setFormError] = useState<string>();
   const initial = toValues(user);
@@ -57,11 +57,11 @@ export function EditProfileDrawer({ user, open, onOpenChange }: EditProfileDrawe
   });
   const bioLength = useWatch({ control, name: 'bio' }).length;
 
-  const requestClose = () => {
-    if (updateMe.isPending) return;
-    if (isDirty) setConfirmDiscard(true);
-    else onOpenChange(false);
-  };
+  const guard = useDiscardGuard({
+    isDirty,
+    isBusy: updateMe.isPending,
+    onClose: () => onOpenChange(false),
+  });
 
   const onSubmit = (values: EditProfileValues) => {
     setFormError(undefined);
@@ -102,12 +102,12 @@ export function EditProfileDrawer({ user, open, onOpenChange }: EditProfileDrawe
     <>
       <Drawer
         open={open}
-        onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}
+        onOpenChange={(next) => (next ? onOpenChange(true) : guard.requestClose())}
         title="تعديل المعلومات"
         dismissible={!updateMe.isPending}
         footer={
           <>
-            <Button variant="outline" onClick={requestClose} disabled={updateMe.isPending}>
+            <Button variant="outline" onClick={guard.requestClose} disabled={updateMe.isPending}>
               إلغاء
             </Button>
             <Button type="submit" form="edit-profile-form" isLoading={updateMe.isPending}>
@@ -236,17 +236,10 @@ export function EditProfileDrawer({ user, open, onOpenChange }: EditProfileDrawe
 
       {changingPassword && <ChangePasswordDialog onClose={() => setChangingPassword(false)} />}
 
-      <ConfirmDialog
-        open={confirmDiscard}
-        onOpenChange={setConfirmDiscard}
-        risk="medium"
-        iconTone="danger"
-        confirmVariant="destructive"
-        title="تجاهل التغييرات؟"
-        description="لم تحفظ ما عدّلته. إن أغلقت الآن فلن يتغير ملفك."
-        confirmLabel="تجاهل التغييرات"
-        cancelLabel="متابعة التعديل"
-        onConfirm={() => onOpenChange(false)}
+      <DiscardChangesDialog
+        open={guard.confirmOpen}
+        onOpenChange={guard.setConfirmOpen}
+        onDiscard={guard.discard}
       />
     </>
   );
