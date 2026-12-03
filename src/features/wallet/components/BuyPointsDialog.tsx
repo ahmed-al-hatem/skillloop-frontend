@@ -3,14 +3,15 @@ import { ErrorState } from '@/shared/components/ErrorState';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
-import { cn } from '@/shared/lib/cn';
 import { ROUTES } from '@/shared/constants/routes';
+import { cn } from '@/shared/lib/cn';
 import { usePointPackages } from '../api/payments.queries';
 import { useWallet } from '../api/wallet.queries';
 import { safeReturnTo } from '../lib/buyErrors';
+import { isPopularPackage, REFERENCE_PRICE_CENTS_PER_POINT } from '../lib/packageDisplay';
 import type { PointPackage } from '../schemas/payment.schema';
 import { AccountIncompleteNotice } from './AccountIncompleteNotice';
-import { PackageCard } from './PackageCard';
+import { PackageCard, type PackageBadge } from './PackageCard';
 
 // Three columns (first card at the start side), one column under 760px.
 const GRID = 'grid grid-cols-1 gap-6 min-[760px]:grid-cols-3 min-[760px]:gap-[18px]';
@@ -54,10 +55,13 @@ export function BuyPointsDialog({
 
   const close = () => onOpenChange(false);
 
-  function badgeFor(pkg: PointPackage) {
-    if (cover?.id === pkg.id) return 'تكفي حجزك';
-    if (!cover && packageId === pkg.id) return 'باقتك السابقة';
-    return undefined;
+  // One card is highlighted: the one that covers the shortage, else the previous package of a
+  // failed payment, else the popular one («الأكثر طلباً»).
+  function badgeFor(pkg: PointPackage): PackageBadge | undefined {
+    if (cover) return cover.id === pkg.id ? { label: 'تكفي حجزك', tone: 'info' } : undefined;
+    if (packageId && sorted.some((p) => p.id === packageId))
+      return packageId === pkg.id ? { label: 'باقتك السابقة', tone: 'info' } : undefined;
+    return isPopularPackage(pkg) ? { label: 'الأكثر طلباً', tone: 'popular' } : undefined;
   }
 
   function renderPackages() {
@@ -65,7 +69,7 @@ export function BuyPointsDialog({
       return (
         <div aria-busy="true" aria-label="جارٍ تحميل الباقات" className={GRID}>
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-[330px] rounded-2xl" />
+            <Skeleton key={i} className="h-[400px] rounded-[18px]" />
           ))}
         </div>
       );
@@ -94,6 +98,8 @@ export function BuyPointsDialog({
             to={ROUTES.checkoutPackage(pkg.id, safeReturnTo(returnTo))}
             onNavigate={close}
             disabled={blocked}
+            pointsAvailable={wallet.data?.pointsAvailable}
+            balanceUnavailable={wallet.isError}
           />
         ))}
       </div>
@@ -105,10 +111,10 @@ export function BuyPointsDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="اشحن نقاطك واختر باقتك"
-      className="relative max-w-[1000px] gap-5 rounded-[20px] p-5 min-[760px]:p-7"
+      className="relative max-w-[1000px] gap-5 rounded-[24px] p-5 pt-16 min-[760px]:p-9 [&_h2]:flex-1 [&_h2]:text-center [&_h2]:text-2xl [&_h2]:font-extrabold min-[760px]:[&_h2]:text-[30px] [&>p]:text-center"
       description={
-        <span className="inline-flex flex-wrap items-center gap-1.5">
-          رصيدك الحالي
+        <span className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2 text-sm">
+          <b>رصيدك الحالي</b>
           {wallet.data ? (
             <PointsAmount value={wallet.data.pointsAvailable} className="font-bold" />
           ) : (
@@ -121,7 +127,7 @@ export function BuyPointsDialog({
         type="button"
         onClick={close}
         aria-label="إغلاق"
-        className="absolute end-4 top-4 flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="absolute end-4 top-4 flex size-10 items-center justify-center rounded-xl bg-accent/60 text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <svg
           viewBox="0 0 24 24"
@@ -142,10 +148,18 @@ export function BuyPointsDialog({
       )}
       {blocked && <AccountIncompleteNotice needEmail={needEmail} needPhone={needPhone} />}
       {renderPackages()}
-      <p className="text-xs text-muted-foreground">
-        {blocked
-          ? 'أكمل حسابك أولاً لتتمكن من الشراء.'
-          : 'ستنتقل إلى صفحة الدفع الآمنة: اختر هناك البطاقة البنكية أو شام كاش وراجع طلبك. تُضاف النقاط بعد تأكيد الدفع.'}
+      <p className="text-center text-xs text-muted-foreground">
+        {blocked ? (
+          'أكمل حسابك أولاً لتتمكن من الشراء.'
+        ) : (
+          <>
+            سعر النقطة المرجعي{' '}
+            <bdi dir="ltr" className="font-latin">
+              ${(REFERENCE_PRICE_CENTS_PER_POINT / 100).toFixed(2)}
+            </bdi>{' '}
+            · ستنتقل إلى صفحة الدفع الآمنة التابعة لبوابة الدفع.
+          </>
+        )}
       </p>
     </Dialog>
   );
