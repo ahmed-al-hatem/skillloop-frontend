@@ -16,6 +16,7 @@ import { ProofUploadField } from '../components/ProofUploadField';
 import { ShamTransferCard } from '../components/ShamTransferCard';
 import { TransactionIdField } from '../components/TransactionIdField';
 import { WalletIcon } from '../components/WalletIcon';
+import { useBuyPointsHref } from '../hooks/useBuyPointsHref';
 import { useRemainingTime } from '../hooks/useRemainingTime';
 import { PaymentProofFormSchema, type PaymentProofForm } from '../schemas/proof.schema';
 
@@ -44,6 +45,7 @@ function writeDraft(id: string, value: string) {
  * المراجعة» and points are added only after an admin verifies it.
  */
 export function ShamCashPage() {
+  const buyHref = useBuyPointsHref();
   const { paymentId } = useParams();
   const navigate = useNavigate();
   const payment = usePayment(paymentId);
@@ -136,7 +138,7 @@ export function ShamCashPage() {
       <CheckoutShell
         step={3}
         method="SHAM_CASH"
-        aside={<OrderSummary pkg={data.package} method="SHAM_CASH" changeTo={ROUTES.buyPoints} />}
+        aside={<OrderSummary pkg={data.package} method="SHAM_CASH" changeTo={buyHref} />}
         summaryBar={<OrderSummaryDisclosure pkg={data.package} />}
       >
         {timeUp ? (

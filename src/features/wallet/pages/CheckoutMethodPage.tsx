@@ -13,6 +13,7 @@ import { MethodOption } from '../components/MethodOption';
 import { OrderSummary } from '../components/OrderSummary';
 import { OrderSummaryDisclosure } from '../components/OrderSummaryDisclosure';
 import { TermsCheckbox } from '../components/TermsCheckbox';
+import { useBuyPointsHref } from '../hooks/useBuyPointsHref';
 import { useCheckoutPackage } from '../hooks/useCheckoutPackage';
 import { buyError, type BuyError } from '../lib/buyErrors';
 import { formatPrice } from '../lib/payments';
@@ -28,6 +29,7 @@ export type CheckoutLocationState = { termsAccepted?: boolean };
  */
 export function CheckoutMethodPage() {
   const checkout = useCheckoutPackage();
+  const buyHref = useBuyPointsHref();
   const navigate = useNavigate();
   const { data: user } = useCurrentUser();
   const create = useCreatePayment();
@@ -70,7 +72,7 @@ export function CheckoutMethodPage() {
       : !terms
         ? 'وافق على شروط الشراء للمتابعة'
         : null;
-  const buyLink = ROUTES.buyPoints;
+  const buyLink = buyHref;
 
   return (
     <>
