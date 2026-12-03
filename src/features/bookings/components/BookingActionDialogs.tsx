@@ -46,8 +46,8 @@ export function BookingActionDialogs({ target, onClose }: BookingActionDialogsPr
       cancelLabel="تراجع"
       isPending={isPending}
       onConfirm={async () => {
-        await run(booking.id, { action: PATHS[action] }, copy.done);
-        onClose();
+        const succeeded = await run(booking.id, { action: PATHS[action] }, copy.done);
+        if (!succeeded) throw new Error('Booking action failed');
       }}
     />
   );

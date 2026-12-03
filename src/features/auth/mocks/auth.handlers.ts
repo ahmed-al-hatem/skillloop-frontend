@@ -3,6 +3,7 @@ import { env } from '@/config/env';
 import { apiError, withScenario } from '@/mocks/utils';
 import {
   PHONE_PATTERN,
+  NewPasswordSchema,
   RegisterRequestSchema,
   ResetPasswordRequestSchema,
   type Me,
@@ -18,15 +19,9 @@ import { mockAccounts, saveMockAccounts, WELCOME_POINTS, type MockAccount } from
  * Email links are printed to the console instead of being emailed.
  */
 const ACCESS_TTL_SECONDS = 900;
+const REFRESH_TTL_MS = 30 * 86_400_000;
 const RESEND_COOLDOWN_MS = 60_000;
 const RESEND_PER_DAY = 5;
-
-const usedRefreshTokens = new Set<string>();
-/** Users whose sessions were all cancelled by a password reset, with the time it happened. */
-const sessionsRevokedAt = new Map<string, number>();
-/** The only valid email link per user and type (a new link cancels the previous one). */
-const emailTokens = new Map<string, string>();
-const resendLog = new Map<string, number[]>();
 
 /**
  * The member's balance from the fake `GET /wallet` (`__mock=off`: no delay or scenario), so `/me`
@@ -57,6 +52,17 @@ function issueTokens(userId: string) {
   };
 }
 
+const issuedAt = (id: string) => Number(id.split('-')[0]);
+
+function revokeRefreshId(account: MockAccount, id: string) {
+  const now = Date.now();
+  account.revokedRefreshIds = [
+    ...(account.revokedRefreshIds ?? []).filter((used) => now - issuedAt(used) < REFRESH_TTL_MS),
+    id,
+  ];
+  saveMockAccounts();
+}
+
 const authResponse = ({ user }: MockAccount) => ({
   user,
   tokens: issueTokens(user.id),
@@ -77,11 +83,19 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
 }
 
 /** Creates a one-use email link and "sends" it (logs it). */
-function sendEmailLink(type: 'verify' | 'reset', user: Me) {
+function sendEmailLink(type: 'verify' | 'reset', account: MockAccount) {
+  const { user } = account;
   const token = `mock-${type}.${user.id}.${crypto.randomUUID()}`;
-  emailTokens.set(`${type}:${user.id}`, token);
+  (account.emailTokens ??= {})[type] = token;
   // Every verification email counts toward the resend limits, the one sent at sign-up too.
-  if (type === 'verify') resendLog.set(user.id, [...(resendLog.get(user.id) ?? []), Date.now()]);
+  if (type === 'verify') {
+    const now = Date.now();
+    account.verificationSentAt = [
+      ...(account.verificationSentAt ?? []).filter((sentAt) => now - sentAt < 86_400_000),
+      now,
+    ];
+  }
+  saveMockAccounts();
   const path = type === 'verify' ? '/verify-email' : '/reset-password';
   console.info(`[MSW] Email to ${user.email}: ${window.location.origin}${path}?token=${token}`);
 }
@@ -90,18 +104,19 @@ function sendEmailLink(type: 'verify' | 'reset', user: Me) {
 function consumeEmailToken(type: 'verify' | 'reset', token: unknown) {
   if (typeof token !== 'string') return undefined;
   const [kind, userId] = token.split('.');
-  const key = `${type}:${userId}`;
-  if (kind !== `mock-${type}` || emailTokens.get(key) !== token) return undefined;
-  emailTokens.delete(key);
-  return findById(userId);
+  const account = findById(userId);
+  if (kind !== `mock-${type}` || account?.emailTokens?.[type] !== token) return undefined;
+  delete account.emailTokens[type];
+  return account;
 }
 
 /** Rule 3.5: verified email + phone → welcome points, once per account. */
 function grantWelcomePoints(account: MockAccount) {
   const { user } = account;
-  if (!user.emailVerified || !user.phone || account.welcomeGranted) return;
+  if (!user.emailVerified || !user.phone || account.welcomeGranted) return null;
   user.pointsAvailable += WELCOME_POINTS;
   account.welcomeGranted = true;
+  return WELCOME_POINTS;
 }
 
 /** A brand-new member with no activity yet. */
@@ -167,8 +182,7 @@ export const authHandlers = [
       user: { ...newMember({ fullName, email, phone, emailVerified: false }), hasPassword: true },
     };
     mockAccounts.push(account);
-    saveMockAccounts();
-    sendEmailLink('verify', account.user);
+    sendEmailLink('verify', account);
     return HttpResponse.json(authResponse(account), { status: 201 });
   }),
 
@@ -203,21 +217,33 @@ export const authHandlers = [
 
     const [kind, userId, issued] = refreshToken.split('.');
     const account = findById(userId);
-    const issuedAt = Number((issued ?? '').split('-')[0]);
-    const revoked = issuedAt <= (sessionsRevokedAt.get(userId) ?? 0);
-    if (kind !== 'mock-refresh' || !account || revoked || usedRefreshTokens.has(refreshToken)) {
+    if (kind !== 'mock-refresh' || !account || !issued) {
+      return apiError('INVALID_TOKEN', 401);
+    }
+    const createdAt = issuedAt(issued);
+    if (
+      !Number.isFinite(createdAt) ||
+      Date.now() - createdAt >= REFRESH_TTL_MS ||
+      createdAt <= (account.sessionsRevokedAt ?? 0) ||
+      account.revokedRefreshIds?.includes(issued)
+    ) {
       return apiError('INVALID_TOKEN', 401);
     }
     if (account.suspended) return apiError('ACCOUNT_SUSPENDED', 403);
 
-    usedRefreshTokens.add(refreshToken);
+    revokeRefreshId(account, issued);
     return HttpResponse.json(issueTokens(account.user.id));
   }),
 
   http.post(`${env.API_URL}/auth/logout`, async ({ request }) => {
-    if (!accountFromRequest(request)) return apiError('UNAUTHENTICATED', 401);
+    const account = accountFromRequest(request);
+    if (!account) return apiError('UNAUTHENTICATED', 401);
     const { refreshToken } = await readBody(request);
-    if (typeof refreshToken === 'string') usedRefreshTokens.add(refreshToken);
+    if (typeof refreshToken !== 'string') return fieldError('refreshToken', 'Required');
+    const [kind, userId, issued] = refreshToken.split('.');
+    if (kind === 'mock-refresh' && userId === account.user.id && issued) {
+      revokeRefreshId(account, issued);
+    }
     return new HttpResponse(null, { status: 204 });
   }),
 
@@ -228,9 +254,9 @@ export const authHandlers = [
     const account = consumeEmailToken('verify', (await readBody(request)).token);
     if (!account) return apiError('INVALID_TOKEN', 401);
     account.user.emailVerified = true;
-    grantWelcomePoints(account);
+    const welcomePointsGranted = grantWelcomePoints(account);
     saveMockAccounts();
-    return HttpResponse.json(account.user);
+    return HttpResponse.json({ user: account.user, welcomePointsGranted });
   }),
 
   http.post(`${env.API_URL}/auth/resend-verification`, async ({ request }) => {
@@ -242,13 +268,12 @@ export const authHandlers = [
     if (account.user.emailVerified) return apiError('ALREADY_EXISTS', 409);
 
     const now = Date.now();
-    const sent = (resendLog.get(account.user.id) ?? []).filter((t) => now - t < 86_400_000);
+    const sent = (account.verificationSentAt ?? []).filter((t) => now - t < 86_400_000);
     const last = sent.at(-1) ?? 0;
     if (now - last < RESEND_COOLDOWN_MS || sent.length >= RESEND_PER_DAY) {
       return apiError('RATE_LIMITED', 429);
     }
-    resendLog.set(account.user.id, sent);
-    sendEmailLink('verify', account.user);
+    sendEmailLink('verify', account);
     return new HttpResponse(null, { status: 204 });
   }),
 
@@ -261,7 +286,7 @@ export const authHandlers = [
       return fieldError('email', 'البريد الإلكتروني غير صحيح');
     }
     const account = findByEmail(email);
-    if (account) sendEmailLink('reset', account.user);
+    if (account) sendEmailLink('reset', account);
     return new HttpResponse(null, { status: 204 }); // Same answer when the email is unknown.
   }),
 
@@ -280,7 +305,7 @@ export const authHandlers = [
 
     account.password = parsed.data.password;
     account.user.hasPassword = true; // Google-only members create a password this way.
-    sessionsRevokedAt.set(account.user.id, Date.now());
+    account.sessionsRevokedAt = Date.now();
     saveMockAccounts();
     return new HttpResponse(null, { status: 204 });
   }),
@@ -305,7 +330,9 @@ export const authHandlers = [
     if (!account) return apiError('UNAUTHENTICATED', 401);
 
     // `UpdateMeRequest`: only the fields sent change.
-    const { fullName, phone, bio, city, language } = await readBody(request);
+    const { fullName, phone, bio, city, language, ...unknownFields } = await readBody(request);
+    const unexpected = Object.keys(unknownFields)[0];
+    if (unexpected) return fieldError(unexpected, 'هذا الحقل غير قابل للتعديل');
     const text = (value: unknown, max: number) =>
       value === null || (typeof value === 'string' && value.trim().length <= max);
     if (
@@ -392,15 +419,8 @@ export const authHandlers = [
     if (!account) return apiError('UNAUTHENTICATED', 401);
 
     const { currentPassword, newPassword, newPasswordConfirmation } = await readBody(request);
-    if (
-      typeof newPassword !== 'string' ||
-      newPassword.length < 8 ||
-      newPassword.length > 64 ||
-      !/\p{L}/u.test(newPassword) ||
-      !/\d/.test(newPassword)
-    ) {
-      return fieldError('newPassword', 'كلمة المرور من 8 إلى 64 حرفاً، فيها حرف ورقم');
-    }
+    const password = NewPasswordSchema.safeParse(newPassword);
+    if (!password.success) return fieldError('newPassword', password.error.issues[0].message);
     if (newPasswordConfirmation !== newPassword) {
       return fieldError('newPasswordConfirmation', 'كلمتا المرور غير متطابقتين');
     }
@@ -409,7 +429,7 @@ export const authHandlers = [
         { field: 'currentPassword', message: 'كلمة المرور الحالية غير صحيحة' },
       ]);
     }
-    account.password = newPassword;
+    account.password = password.data;
     saveMockAccounts();
     return new HttpResponse(null, { status: 204 });
   }),

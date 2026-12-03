@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { Me } from '@/features/auth';
+import { useBuyPointsHref } from '@/features/wallet';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { Avatar } from '@/shared/components/ui/Avatar';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
@@ -37,6 +38,8 @@ export function MobileMenu({
   onNavigate,
   onLogout,
 }: MobileMenuProps) {
+  const buyHref = useBuyPointsHref();
+
   return (
     <div
       id="site-menu"
@@ -107,7 +110,7 @@ export function MobileMenu({
               ملفي الشخصي
             </Link>
             <Link
-              to={ROUTES.buyPoints}
+              to={buyHref}
               onClick={onNavigate}
               className={cn(mobileMenuItemClass, 'hover:bg-accent')}
             >

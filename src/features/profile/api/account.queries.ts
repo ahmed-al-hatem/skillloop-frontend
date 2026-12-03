@@ -3,6 +3,7 @@ import { meQueryKey, type Me } from '@/features/auth';
 import { walletKeys } from '@/features/wallet';
 import type { ChangePasswordRequest, UpdateMeRequest } from '../schemas/account.schema';
 import { changePassword, deleteMyPhoto, updateMe, uploadMyPhoto } from './account.api';
+import { profileKeys } from './profile.queries';
 
 /**
  * Edits my profile (`PATCH /me`) and puts the returned `Me` in the cache. Adding a phone for
@@ -15,6 +16,7 @@ export function useUpdateMe() {
     onSuccess: (user) => {
       queryClient.setQueryData(meQueryKey, user);
       void queryClient.invalidateQueries({ queryKey: walletKeys.all });
+      void queryClient.invalidateQueries({ queryKey: profileKeys.publicProfile(user.id) });
     },
   });
 }
@@ -24,7 +26,10 @@ export function useUploadMyPhoto() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (photo: Blob) => uploadMyPhoto(photo),
-    onSuccess: (user) => queryClient.setQueryData(meQueryKey, user),
+    onSuccess: (user) => {
+      queryClient.setQueryData(meQueryKey, user);
+      void queryClient.invalidateQueries({ queryKey: profileKeys.publicProfile(user.id) });
+    },
   });
 }
 
@@ -33,8 +38,12 @@ export function useDeleteMyPhoto() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteMyPhoto,
-    onSuccess: () =>
-      queryClient.setQueryData<Me>(meQueryKey, (user) => user && { ...user, photoUrl: null }),
+    onSuccess: () => {
+      const user = queryClient.getQueryData<Me>(meQueryKey);
+      if (!user) return;
+      queryClient.setQueryData(meQueryKey, { ...user, photoUrl: null });
+      void queryClient.invalidateQueries({ queryKey: profileKeys.publicProfile(user.id) });
+    },
   });
 }
 

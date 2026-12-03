@@ -81,7 +81,7 @@ export function useVerifyEmail() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (token: string) => verifyEmail({ token }),
-    onSuccess: (user) => {
+    onSuccess: ({ user }) => {
       const current = queryClient.getQueryData<Me>(meQueryKey);
       if (current?.id === user.id) queryClient.setQueryData(meQueryKey, user);
     },

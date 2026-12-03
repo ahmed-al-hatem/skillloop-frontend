@@ -23,12 +23,12 @@ Open http://localhost:5173 → you see the app header and a "قريباً" (comi
 
 ## Environment variables
 
-| Variable         | Example                        | Meaning                                   |
-| ---------------- | ------------------------------ | ----------------------------------------- |
-| `VITE_API_URL`   | `http://localhost:8000/api/v1` | Backend base URL                          |
-| `VITE_USE_MOCKS` | `true`                         | `true` = MSW fakes the API in the browser |
+| Variable         | Example                        | Meaning                                       |
+| ---------------- | ------------------------------ | --------------------------------------------- |
+| `VITE_API_URL`   | `http://localhost:3000/api/v1` | Backend base URL                              |
+| `VITE_USE_MOCKS` | `true`                         | `true` forces MSW; `false` forces the backend |
 
-They are validated with Zod in `src/config/env.ts`; a missing or wrong value shows a clear error on start.
+In development, leave `VITE_USE_MOCKS` unset for automatic selection: no URL uses mocks; a local URL is checked once at startup and falls back to mocks when unavailable or not a SkillLoop health endpoint. Other HTTP errors remain backend errors. Reload the page after changing the backend's availability; restart Vite after editing `.env`. Production requires a URL unless mocks are explicitly enabled. Values are validated with Zod in `src/config/env.ts`.
 `.env` is **never** committed — only `.env.example`. If you add a variable, add it to `.env.example`, `src/config/env.ts`, `src/vite-env.d.ts` and this table.
 
 ## Daily commands
@@ -45,6 +45,6 @@ They are validated with Zod in `src/config/env.ts`; a missing or wrong value sho
 
 ## Troubleshooting
 
-- **Blank page / env error** → you forgot `.env`.
+- **Blank page / env error** → check the values in `.env`.
 - **Requests go to the real server** → `VITE_USE_MOCKS` must be exactly `true`; restart `npm run dev` after editing `.env`.
 - **"Port 5173 is in use"** → Vite picks the next port; read the URL in the terminal.

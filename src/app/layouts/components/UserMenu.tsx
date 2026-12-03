@@ -1,4 +1,5 @@
 import type { Me } from '@/features/auth';
+import { useBuyPointsHref } from '@/features/wallet';
 import { Avatar } from '@/shared/components/ui/Avatar';
 import { DropdownMenu } from '@/shared/components/ui/DropdownMenu';
 import { ROUTES } from '@/shared/constants/routes';
@@ -11,6 +12,8 @@ export type UserMenuProps = {
 
 /** Header account menu (desktop): the member's avatar opens profile, buy points and logout. */
 export function UserMenu({ user, onLogout }: UserMenuProps) {
+  const buyHref = useBuyPointsHref();
+
   return (
     <DropdownMenu
       trigger={<Avatar name={user.fullName} src={user.photoUrl} size="md" decorative />}
@@ -26,7 +29,7 @@ export function UserMenu({ user, onLogout }: UserMenuProps) {
       }
       items={[
         { kind: 'link', label: 'ملفي الشخصي', to: ROUTES.profile },
-        { kind: 'link', label: 'شراء نقاط', to: ROUTES.buyPoints },
+        { kind: 'link', label: 'شراء نقاط', to: buyHref },
         { kind: 'separator' },
         { kind: 'button', label: 'تسجيل الخروج', danger: true, onSelect: onLogout },
       ]}
