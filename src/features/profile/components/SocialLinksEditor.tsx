@@ -11,6 +11,9 @@ import { PlatformIcon } from './PlatformIcon';
 import { ProfileIcon } from './ProfileIcon';
 
 const PLUS = 'M12 5v14M5 12h14';
+const SLIDERS = 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4';
+/** From this many links on, the button only manages them: no «+», no add field. */
+const MAX_LINKS = 3;
 const PENCIL = 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z';
 const TRASH = 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3';
 const iconButton =
@@ -21,8 +24,8 @@ export const LINKS_BUTTON_ID = 'profile-links-button';
 
 /**
  * «إدارة روابط التواصل» on `/me` (design `ProfileMe`): one popover that lists my links (edit,
- * delete with confirm) and, at its bottom, the field to add a link. Editing a row loads it into
- * that same field. Esc or a click outside closes it and focus
+ * delete with confirm) and, at its bottom, the field to add a link (only under `MAX_LINKS`).
+ * Editing a row loads it into that same field. Esc or a click outside closes it and focus
  * returns to the button.
  */
 export function SocialLinksEditor() {
@@ -41,6 +44,7 @@ export function SocialLinksEditor() {
   const updateLink = useUpdateMyLink();
   const deleteLink = useDeleteMyLink();
   const items = links.data ?? [];
+  const canAdd = items.length < MAX_LINKS;
 
   const close = () => {
     setOpen(false);
@@ -112,7 +116,7 @@ export function SocialLinksEditor() {
             : 'bg-band text-foreground hover:bg-accent hover:text-accent-foreground',
         )}
       >
-        <ProfileIcon d={PLUS} className="size-5" />
+        <ProfileIcon d={canAdd ? PLUS : SLIDERS} className="size-5" />
       </button>
 
       {open && (
@@ -191,16 +195,22 @@ export function SocialLinksEditor() {
             </ul>
           )}
 
-          <div className="border-t border-border">
-            <LinkForm
-              key={`${editing?.id ?? 'new'}-${formSeq}`}
-              link={editing ?? undefined}
-              others={items.filter((link) => link.id !== editing?.id)}
-              isSaving={addLink.isPending || updateLink.isPending}
-              onCancel={resetForm}
-              onSave={(link) => void save(link)}
-            />
-          </div>
+          {canAdd || editing ? (
+            <div className="border-t border-border">
+              <LinkForm
+                key={`${editing?.id ?? 'new'}-${formSeq}`}
+                link={editing ?? undefined}
+                others={items.filter((link) => link.id !== editing?.id)}
+                isSaving={addLink.isPending || updateLink.isPending}
+                onCancel={resetForm}
+                onSave={(link) => void save(link)}
+              />
+            </div>
+          ) : (
+            <p className="border-t border-border p-4 text-xs text-muted-foreground">
+              وصلت إلى الحد الأقصى ({MAX_LINKS} روابط). احذف رابطاً لتضيف غيره.
+            </p>
+          )}
         </div>
       )}
 
