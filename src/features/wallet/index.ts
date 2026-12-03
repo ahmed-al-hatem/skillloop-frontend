@@ -15,6 +15,7 @@ export {
   walletKeys,
 } from './api/wallet.queries';
 export { BuyPointsHost } from './components/BuyPointsHost';
+export { PaymentResultHost } from './components/PaymentResultHost';
 export { BuyPointsDialog, type BuyPointsDialogProps } from './components/BuyPointsDialog';
 export { useBuyPointsHref, type UseBuyPointsHrefOptions } from './hooks/useBuyPointsHref';
 export { WalletTab } from './components/WalletTab';

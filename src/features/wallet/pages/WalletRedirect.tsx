@@ -1,6 +1,7 @@
 import { Navigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { ROUTES } from '@/shared/constants/routes';
+import { CANCELLED_PARAM, paymentResultHref } from '../lib/paymentResultParams';
 
 /** The payment gateway appends `paymentId` when it sends a member back to `/wallet`. */
 export function WalletRedirect() {
@@ -8,6 +9,10 @@ export function WalletRedirect() {
   const payment = z.uuid().safeParse(params.get('paymentId'));
   if (!payment.success) return <Navigate to={ROUTES.profileTab('wallet')} replace />;
 
-  const cancelled = params.get('cancelled') === '1' ? '?cancelled=1' : '';
-  return <Navigate to={`${ROUTES.paymentResult(payment.data)}${cancelled}`} replace />;
+  return (
+    <Navigate
+      to={paymentResultHref(payment.data, { cancelled: params.get(CANCELLED_PARAM) === '1' })}
+      replace
+    />
+  );
 }
