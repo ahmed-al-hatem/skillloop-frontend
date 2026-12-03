@@ -86,6 +86,8 @@ export function registerAuthInterceptors(
       (accessToken) => {
         request.authRetried = true;
         request.headers.Authorization = `Bearer ${accessToken}`;
+        if (request.url === '/auth/logout')
+          request.data = { refreshToken: tokenStorage.getRefresh() };
         return api.request(request);
       },
       () => {

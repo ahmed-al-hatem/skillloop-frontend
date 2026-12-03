@@ -8,12 +8,12 @@ export {
 } from './api/account.queries';
 export {
   profileKeys,
+  useAddMyCategory,
   useAddMyLink,
+  useDeleteMyCategory,
   useDeleteMyLink,
-  useAddMySkill,
-  useDeleteMySkill,
+  useMyCategories,
   useMyLinks,
-  useMySkills,
   useMyVerification,
   usePublicProfile,
   useRequestVerification,
@@ -31,23 +31,19 @@ export {
   type UpdateMeRequest,
 } from './schemas/account.schema';
 export {
+  AddProfileCategoryRequestSchema,
   CreateVerificationRequestSchema,
   LinkInputSchema,
   LinkUpdateSchema,
-  MAX_LINKS,
   MAX_PROOF_LINKS,
+  type AddProfileCategoryRequest,
   type CreateVerificationRequest,
   type Link,
   type LinkInput,
   type LinkUpdate,
   type MyVerification,
+  type ProfileCategory,
   type PublicProfile,
-  type Skill,
   type VerificationRequest,
   type VerificationStatus,
 } from './schemas/profile.schema';
-export {
-  AddSkillRequestSchema,
-  MAX_SKILLS_PER_KIND,
-  type AddSkillRequest,
-} from './schemas/skill.schema';

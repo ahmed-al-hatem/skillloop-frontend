@@ -7,13 +7,17 @@ import type { Me } from '../schemas/auth.schema';
 export type MockAccount = {
   password: string | null;
   suspended?: boolean;
+  emailTokens?: Partial<Record<'verify' | 'reset', string>>;
+  verificationSentAt?: number[];
+  revokedRefreshIds?: string[];
+  sessionsRevokedAt?: number;
   /** Welcome points already given (rule 3.5: once). */
   welcomeGranted?: boolean;
   user: Me;
 };
 
 /** Welcome points given once an account has a verified email AND a phone (setting `welcome_points`). */
-export const WELCOME_POINTS = 60;
+export const WELCOME_POINTS = 150;
 
 const baseUser = {
   phone: '+962791234567',

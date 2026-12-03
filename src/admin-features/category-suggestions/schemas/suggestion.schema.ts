@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { categoryIcon, categorySlug } from '@/admin-features/categories';
+import { CategorySchema } from '@/features/categories';
 import { listParamsShape } from '@/shared/hooks/useListParams';
 
 /*
@@ -9,16 +11,6 @@ import { listParamsShape } from '@/shared/hooks/useListParams';
 
 export const SuggestionStatusSchema = z.enum(['PENDING', 'APPROVED', 'MERGED', 'REJECTED']);
 export type SuggestionStatus = z.infer<typeof SuggestionStatusSchema>;
-
-/** `Category`. Same shape as the services feature's copy, which does not export it. */
-const CategorySchema = z.object({
-  id: z.uuid(),
-  nameAr: z.string(),
-  nameEn: z.string(),
-  icon: z.string().nullable(),
-  isOther: z.boolean(),
-  sortOrder: z.number().int(),
-});
 
 /** `UserSummary`. Same shape as the services feature's copy. */
 const UserSummarySchema = z.object({
@@ -70,7 +62,8 @@ export const ApproveSuggestionRequestSchema = z
   .object({
     nameAr: name('الاسم بالعربية'),
     nameEn: name('الاسم بالإنجليزية'),
-    icon: z.string().nullable().optional(),
+    slug: categorySlug,
+    icon: categoryIcon.optional(),
     baseRate: points,
     basePoints: points,
     minPoints: points,

@@ -1,13 +1,13 @@
 import { Tooltip } from '@/shared/components/ui/Tooltip';
 import { cn } from '@/shared/lib/cn';
-import { skillName } from '../lib/skills';
-import type { Skill } from '../schemas/profile.schema';
+import { profileCategoryName } from '../lib/profileCategories';
+import type { ProfileCategory } from '../schemas/profile.schema';
 import { ProfileIcon } from './ProfileIcon';
 
 const CLOSE = 'M6 6l12 12M18 6 6 18';
 
-export type SkillChipProps = {
-  skill: Skill;
+export type ProfileCategoryChipProps = {
+  item: ProfileCategory;
   /** Shows the «×» button. */
   onDelete?: () => void;
 };
@@ -16,9 +16,9 @@ export type SkillChipProps = {
  * One skill (design `ProfileComponents`, «شريحة المهارة»): 36px chip. An «أخرى» skill has a
  * dashed border and a «مقترح» tag, since the admins review it as a suggested category.
  */
-export function SkillChip({ skill, onDelete }: SkillChipProps) {
-  const name = skillName(skill);
-  const other = Boolean(skill.customName);
+export function ProfileCategoryChip({ item, onDelete }: ProfileCategoryChipProps) {
+  const name = profileCategoryName(item);
+  const other = Boolean(item.customName);
 
   return (
     <span
@@ -43,7 +43,7 @@ export function SkillChip({ skill, onDelete }: SkillChipProps) {
         <button
           type="button"
           onClick={onDelete}
-          aria-label={`حذف مهارة ${name}`}
+          aria-label={`حذف تصنيف ${name}`}
           // `after:` widens the touch target to 40px without changing how the chip looks.
           className="relative flex size-7 items-center justify-center rounded-full text-muted-foreground after:absolute after:-inset-1.5 hover:bg-danger-muted hover:text-danger focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >

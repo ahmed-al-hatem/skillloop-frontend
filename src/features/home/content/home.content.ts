@@ -6,9 +6,6 @@ import catAiUrl from '../assets/cat-ai.svg';
 import catDesignUrl from '../assets/cat-design.svg';
 import catLanguagesUrl from '../assets/cat-languages.svg';
 import catProgrammingUrl from '../assets/cat-programming.svg';
-import featuredAdnanUrl from '../assets/featured-adnan.webp';
-import featuredLinazUrl from '../assets/featured-linaz.webp';
-import featuredMohammadUrl from '../assets/featured-mohammad.webp';
 import stepCreateUrl from '../assets/step-create.svg';
 import stepExchangeUrl from '../assets/step-exchange.svg';
 import stepFindUrl from '../assets/step-find.svg';
@@ -68,44 +65,6 @@ export const BENEFITS: Benefit[] = [
     title: 'مجتمع موثوق وشهادات تقوي سيرتك',
     description: 'نظام تقييم متبادل من الأعضاء الموثوقين.',
     iconUrl: whyTrustUrl,
-  },
-];
-
-export type FeaturedProvider = {
-  /** Member id (also the key of the card). */
-  id: string;
-  /** The provider's showcased service: «عرض التفاصيل» opens `/skills?service=<serviceId>`. */
-  serviceId: string;
-  name: string;
-  skill: string;
-  photoUrl: string;
-};
-
-/**
- * "Featured providers" are hand-picked for the landing page (the API has no such list), so they
- * are fixed content, in reading order (right to left on screen).
- */
-export const FEATURED_PROVIDERS: FeaturedProvider[] = [
-  {
-    id: '9a7c3e10-52b4-4f6a-8d21-000000000001',
-    serviceId: 'c41d8a2f-7e3b-4b9c-a015-000000000001',
-    name: 'عدنان يبرودي',
-    skill: 'أساسيات استخدام ال AI',
-    photoUrl: featuredAdnanUrl,
-  },
-  {
-    id: '9a7c3e10-52b4-4f6a-8d21-000000000002',
-    serviceId: 'c41d8a2f-7e3b-4b9c-a015-000000000002',
-    name: 'محمد حبش',
-    skill: 'التسويق عبر السوشال ميديا',
-    photoUrl: featuredMohammadUrl,
-  },
-  {
-    id: '9a7c3e10-52b4-4f6a-8d21-000000000003',
-    serviceId: 'c41d8a2f-7e3b-4b9c-a015-000000000003',
-    name: 'ليناز آرت',
-    skill: 'الرسم الهندسي',
-    photoUrl: featuredLinazUrl,
   },
 ];
 

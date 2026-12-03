@@ -13,9 +13,17 @@ export const PAYMENT_STATUS: Record<PaymentStatus, { label: string; variant: Sta
   };
 
 /** Filter chips, in the design's order. */
-export const PAYMENT_FILTERS: { value: PaymentStatus; label: string }[] = (
+const PAYMENT_FILTERS: { value: PaymentStatus; label: string }[] = (
   ['PENDING', 'PENDING_VERIFICATION', 'PAID', 'FAILED', 'EXPIRED', 'REJECTED'] as const
 ).map((value) => ({ value, label: PAYMENT_STATUS[value].label }));
+
+export function paymentFilters(includeManualStatuses: boolean) {
+  return includeManualStatuses
+    ? PAYMENT_FILTERS
+    : PAYMENT_FILTERS.filter(
+        ({ value }) => value !== 'PENDING_VERIFICATION' && value !== 'REJECTED',
+      );
+}
 
 /** A failed, expired or rejected payment can be started again (a new checkout of the same package). */
 export const canRetryPayment = (p: Pick<Payment, 'status'>) =>

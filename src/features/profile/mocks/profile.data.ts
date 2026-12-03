@@ -67,6 +67,7 @@ export const hasBadge = (userId: string) =>
 
 const design: Category = {
   id: '6b1f0c2e-1a4d-4c8e-9f10-000000000001',
+  slug: 'design',
   nameAr: 'التصميم',
   nameEn: 'Design',
   icon: 'design',
@@ -121,9 +122,9 @@ const memberServices: ServiceCard[] = [
   },
 ];
 
-type ProfileBase = Omit<PublicProfile, 'links' | 'hasVerifiedBadge'>;
+type ProfileBase = Omit<PublicProfile, 'links' | 'hasVerifiedBadge' | 'categories'>;
 
-/** Public profiles (`GET /users/{id}`); links, skills and the badge are added live by the handler. */
+/** Public profiles (`GET /users/{id}`); links, categories and the badge are added by the handler. */
 export const mockPublicProfiles: Record<string, ProfileBase> = {
   [MEMBER]: {
     id: MEMBER,
@@ -135,7 +136,6 @@ export const mockPublicProfiles: Record<string, ProfileBase> = {
     ratingCount: 12,
     completedBookingsCount: 12,
     memberSince: '2026-11-01T09:00:00Z',
-    skills: [],
     services: memberServices,
   },
   [ADMIN]: {
@@ -148,7 +148,6 @@ export const mockPublicProfiles: Record<string, ProfileBase> = {
     ratingCount: 0,
     completedBookingsCount: 0,
     memberSince: '2026-11-01T09:00:00Z',
-    skills: [],
     services: [],
   },
 };

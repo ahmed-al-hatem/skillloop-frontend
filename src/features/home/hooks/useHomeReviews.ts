@@ -1,10 +1,12 @@
 import { useServicesReviews, type Review } from '@/features/reviews';
 import { useSearchServices } from '@/features/services';
-import { REVIEWS_COUNT, REVIEWS_SEARCH, pickReviewCandidates } from '../lib/homeReviews';
+import { HOME_SERVICES_SEARCH, REVIEWS_COUNT, pickTopProviderServices } from '../lib/homeReviews';
 
 /** Reviews worth showing on the landing page: with a written comment and 4 stars or more. */
 const MIN_RATING = 4;
 const REVIEWS_PER_SERVICE = { pageSize: 5 };
+// Search three to six providers since some services have no written reviews.
+const CANDIDATES_COUNT = 6;
 
 export type HomeReview = { review: Review; serviceTitle: string };
 
@@ -14,8 +16,8 @@ export type HomeReview = { review: Review; serviceTitle: string };
  * (`GET /services/{id}/reviews`). openapi.yaml has no platform-wide "testimonials" endpoint.
  */
 export function useHomeReviews() {
-  const services = useSearchServices(REVIEWS_SEARCH);
-  const candidates = pickReviewCandidates(services.data?.data ?? []);
+  const services = useSearchServices(HOME_SERVICES_SEARCH);
+  const candidates = pickTopProviderServices(services.data?.data ?? [], CANDIDATES_COUNT);
   const reviewQueries = useServicesReviews(
     candidates.map((s) => s.id),
     REVIEWS_PER_SERVICE,
