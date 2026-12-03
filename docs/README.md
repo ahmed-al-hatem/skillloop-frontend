@@ -12,7 +12,7 @@ Every doc exists in English (`name.md`) and Arabic (`name.ar.md`). When you chan
 | 04  | [Code review & CI](04-code-review.md)        | Reviewing your teammate's PR                     |
 | 05  | [API contract](05-api-contract.md)           | Calling or mocking an endpoint                   |
 | 06  | [Mocking with MSW](06-mocking.md)            | Working without the backend                      |
-| 07  | [Conventions](07-conventions.md)             | Naming, styling, RTL, forms                      |
+| 07  | [Conventions](07-conventions.md)             | Naming, styling, RTL, forms, confirmations       |
 | 08  | [AI assistants](08-ai-assistants.md)         | Using Claude Code / Codex and the project skills |
 | 09  | [Repository setup](09-repo-setup.md)         | One-time GitHub settings (repo owner)            |
 
