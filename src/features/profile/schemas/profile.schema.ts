@@ -4,8 +4,7 @@ import { ServiceCardSchema } from '@/features/services';
 
 /* Schemas copied from openapi.yaml (components/schemas). */
 
-/** Links on a profile (`limits.max_links`, PROF-05) and proof links per badge request (VER-01). */
-export const MAX_LINKS = 3;
+/** Proof links per badge request (VER-01). */
 export const MAX_PROOF_LINKS = 5;
 export const LINK_NAME_MIN = 2;
 export const LINK_NAME_MAX = 40;
@@ -25,7 +24,8 @@ const httpsUrl = z
   .string()
   .trim()
   .min(1, 'الصق الرابط')
-  .regex(/^https:\/\//, 'الرابط يبدأ بـ https://')
+  .max(500, 'الرابط 500 حرف كحد أقصى')
+  .regex(/^https:\/\//i, 'الرابط يبدأ بـ https://')
   .pipe(z.url('الرابط غير صحيح'));
 
 /** `LinkInput` body of `POST /me/links`. Also the shape of a badge proof link (`VerificationLink`). */
@@ -36,17 +36,25 @@ export type LinkInput = z.infer<typeof LinkInputSchema>;
 export const LinkUpdateSchema = LinkInputSchema.partial();
 export type LinkUpdate = z.infer<typeof LinkUpdateSchema>;
 
-export const SkillKindSchema = z.enum(['OFFER', 'LEARN']);
-export type SkillKind = z.infer<typeof SkillKindSchema>;
-
-/** `Skill`: OFFER = I can do it, LEARN = I want to learn it. `customName` only for 'Other'. */
-export const SkillSchema = z.object({
-  id: z.string(),
-  kind: SkillKindSchema,
+/** `ProfileCategory`: a category on a member's profile. `customName` only for "Other". */
+export const ProfileCategorySchema = z.object({
+  id: z.uuid(),
   category: CategorySchema,
   customName: z.string().nullable(),
 });
-export type Skill = z.infer<typeof SkillSchema>;
+export type ProfileCategory = z.infer<typeof ProfileCategorySchema>;
+
+/** `POST /me/categories`. "Other" requires a custom name, which creates a suggestion. */
+export const AddProfileCategoryRequestSchema = z.strictObject({
+  categoryId: z.uuid('اختر تصنيفاً.'),
+  customName: z
+    .string()
+    .trim()
+    .min(2, 'الاسم حرفان على الأقل')
+    .max(50, 'الاسم 50 حرفاً كحد أقصى')
+    .optional(),
+});
+export type AddProfileCategoryRequest = z.infer<typeof AddProfileCategoryRequestSchema>;
 
 /** `PublicProfile` (`GET /users/{id}`): what anyone can see. Never the email or the phone. */
 export const PublicProfileSchema = z.object({
@@ -60,7 +68,7 @@ export const PublicProfileSchema = z.object({
   completedBookingsCount: z.number().int(),
   memberSince: z.iso.datetime(),
   hasVerifiedBadge: z.boolean(),
-  skills: z.array(SkillSchema),
+  categories: z.array(ProfileCategorySchema),
   links: z.array(LinkSchema),
   /** Active services only. */
   services: z.array(ServiceCardSchema),

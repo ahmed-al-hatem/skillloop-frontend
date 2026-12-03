@@ -4,7 +4,8 @@ import {
   LinkSchema,
   MyVerificationSchema,
   PublicProfileSchema,
-  SkillSchema,
+  ProfileCategorySchema,
+  type AddProfileCategoryRequest,
   VerificationRequestSchema,
   type CreateVerificationRequest,
   type Link,
@@ -12,10 +13,9 @@ import {
   type LinkUpdate,
   type MyVerification,
   type PublicProfile,
-  type Skill,
+  type ProfileCategory,
   type VerificationRequest,
 } from '../schemas/profile.schema';
-import type { AddSkillRequest } from '../schemas/skill.schema';
 
 /** `GET /me/links` — my links. */
 export async function getMyLinks(): Promise<Link[]> {
@@ -23,7 +23,7 @@ export async function getMyLinks(): Promise<Link[]> {
   return listSchema(LinkSchema).parse(res.data).data;
 }
 
-/** `POST /me/links` — adds a link (max `MAX_LINKS`: `LIMIT_REACHED`). */
+/** `POST /me/links` — adds a link (`LIMIT_REACHED` at the server's limit). */
 export async function addMyLink(body: LinkInput): Promise<Link> {
   const res = await api.post('/me/links', body);
   return LinkSchema.parse(res.data);
@@ -60,19 +60,19 @@ export async function getPublicProfile(id: string): Promise<PublicProfile> {
   return PublicProfileSchema.parse(res.data);
 }
 
-/** `GET /me/skills` — my skills, both kinds. */
-export async function getMySkills(): Promise<Skill[]> {
-  const res = await api.get('/me/skills');
-  return listSchema(SkillSchema).parse(res.data).data;
+/** `GET /me/categories` — the categories on my profile. */
+export async function getMyCategories(): Promise<ProfileCategory[]> {
+  const res = await api.get('/me/categories');
+  return listSchema(ProfileCategorySchema).parse(res.data).data;
 }
 
-/** `POST /me/skills` — adds a skill. `ALREADY_EXISTS`, `LIMIT_REACHED` (10 per kind). */
-export async function addMySkill(body: AddSkillRequest): Promise<Skill> {
-  const res = await api.post('/me/skills', body);
-  return SkillSchema.parse(res.data);
+/** `POST /me/categories` — adds a category. `ALREADY_EXISTS`, `LIMIT_REACHED`. */
+export async function addMyCategory(body: AddProfileCategoryRequest): Promise<ProfileCategory> {
+  const res = await api.post('/me/categories', body);
+  return ProfileCategorySchema.parse(res.data);
 }
 
-/** `DELETE /me/skills/{id}` (204). */
-export async function deleteMySkill(id: string): Promise<void> {
-  await api.delete(`/me/skills/${id}`);
+/** `DELETE /me/categories/{id}` (204), using the profile row id. */
+export async function deleteMyCategory(id: string): Promise<void> {
+  await api.delete(`/me/categories/${id}`);
 }

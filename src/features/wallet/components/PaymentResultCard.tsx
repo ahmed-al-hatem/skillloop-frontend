@@ -4,6 +4,7 @@ import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatDateTime, formatPoints } from '@/shared/lib/format';
+import { paymentDestination } from '../lib/buyErrors';
 import { PAYMENT_METHODS, formatPrice, paymentRef } from '../lib/payments';
 import { RESULT_COPY, type ResultState } from '../lib/paymentResult';
 import type { Payment } from '../schemas/payment.schema';
@@ -35,7 +36,7 @@ export function PaymentResultCard({
   isChecking,
 }: PaymentResultCardProps) {
   const copy = RESULT_COPY[state];
-  const returnTo = payment.returnTo;
+  const returnTo = paymentDestination(payment.returnTo);
   const wallet = ROUTES.profileTab('wallet');
   const retry = ROUTES.checkoutPackage(payment.package.id, returnTo ?? undefined);
   const method = payment.method ?? 'STRIPE';

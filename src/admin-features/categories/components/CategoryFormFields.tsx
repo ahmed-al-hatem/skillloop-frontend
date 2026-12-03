@@ -21,10 +21,11 @@ function Required() {
 export type CategoryFormFieldsProps = {
   /** Fields are read-only while the request runs. */
   disabled: boolean;
+  isNew: boolean;
 };
 
 /** Names, icon and points pricing (`CategoryCreate`). Lives inside the drawer's `FormProvider`. */
-export function CategoryFormFields({ disabled }: CategoryFormFieldsProps) {
+export function CategoryFormFields({ disabled, isNew }: CategoryFormFieldsProps) {
   const id = useId();
   const {
     register,
@@ -36,6 +37,21 @@ export function CategoryFormFields({ disabled }: CategoryFormFieldsProps) {
 
   return (
     <>
+      {isNew && (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${id}-slug`}>معرّف الرابط *</Label>
+          <Input
+            id={`${id}-slug`}
+            dir="ltr"
+            disabled={disabled}
+            error={errors.slug?.message}
+            {...register('slug')}
+          />
+          <p className="text-xs text-muted-foreground">
+            حروف إنجليزية صغيرة وأرقام وشرطات؛ لا يمكن تغييره لاحقاً.
+          </p>
+        </div>
+      )}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${id}-ar`} className="text-[13px] font-semibold">
           الاسم بالعربية
@@ -73,7 +89,7 @@ export function CategoryFormFields({ disabled }: CategoryFormFieldsProps) {
         <Input
           id={`${id}-icon`}
           dir="ltr"
-          placeholder="pen"
+          placeholder="general"
           aria-describedby={`${id}-icon-hint`}
           disabled={disabled}
           className="h-11 rounded-[10px] font-latin"
@@ -81,7 +97,7 @@ export function CategoryFormFields({ disabled }: CategoryFormFieldsProps) {
           {...register('icon')}
         />
         <p id={`${id}-icon-hint`} className="text-xs text-muted-foreground">
-          اسم الأيقونة. يظهر الحرف الأول من الاسم حتى تُضاف الأيقونات.
+          اسم الأيقونة من مفاتيح التصنيفات المعتمدة، أو اتركه فارغاً للقيمة الافتراضية general.
         </p>
       </div>
       <fieldset
