@@ -43,7 +43,7 @@ export function BookingActionDialogs({ target, onClose }: BookingActionDialogsPr
       title={copy.title}
       effect={copy.effect}
       confirmLabel={copy.confirmLabel}
-      cancelLabel="تراجع"
+      cancelLabel="رجوع"
       isPending={isPending}
       onConfirm={async () => {
         const succeeded = await run(booking.id, { action: PATHS[action] }, copy.done);

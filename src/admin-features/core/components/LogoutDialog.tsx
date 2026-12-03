@@ -26,6 +26,7 @@ export function LogoutDialog({ open, onOpenChange }: LogoutDialogProps) {
       icon={<LogoutIcon className="size-5.5" />}
       iconTone="danger"
       confirmVariant="destructive"
+      cancelLabel="البقاء في لوحة الإدارة"
       confirmLabel="تسجيل الخروج"
       pendingLabel="جارٍ تسجيل الخروج…"
       isPending={logout.isPending}

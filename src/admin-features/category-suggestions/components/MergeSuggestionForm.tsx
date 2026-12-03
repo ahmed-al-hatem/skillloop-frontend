@@ -96,7 +96,7 @@ export function MergeSuggestionForm({ suggestion, disabled }: MergeSuggestionFor
           </>
         }
         effect={`تنتقل المهارات والخدمات المصنفة «أخرى» بهذا الاقتراح إلى «${target}»، ويُغلق الاقتراح.`}
-        confirmLabel="دمج"
+        confirmLabel="دمج الاقتراح"
         pendingLabel="جارٍ الدمج…"
         disabledReason={disabled ? 'لا يمكن الدمج دون اتصال بالإنترنت.' : undefined}
         isPending={merge.isPending}

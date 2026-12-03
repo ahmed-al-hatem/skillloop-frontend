@@ -212,7 +212,7 @@ export function SocialLinksEditor() {
         confirmVariant="destructive"
         title={toDelete ? `حذف رابط ${platformOf(toDelete).label}؟` : ''}
         description="لن يظهر في ملفك بعد الآن."
-        confirmLabel="حذف"
+        confirmLabel="حذف الرابط"
         pendingLabel="جارٍ الحذف…"
         isPending={deleteLink.isPending}
         onConfirm={async () => {

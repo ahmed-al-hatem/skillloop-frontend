@@ -258,7 +258,7 @@ export function ResolveForm({ dispute, locked }: ResolveFormProps) {
         }
         cancelLabel="رجوع"
         confirmLabel="تأكيد الحل النهائي"
-        pendingLabel="جارٍ التنفيذ…"
+        pendingLabel="جارٍ حل النزاع…"
         isPending={resolve.isPending}
         disabledReason={offline ? RESOLVE_GATE_TEXT.offline : undefined}
         onConfirm={confirm}
