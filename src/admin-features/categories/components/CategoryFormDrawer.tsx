@@ -2,9 +2,10 @@ import { useId, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toApiError } from '@/shared/api/client';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { DiscardChangesDialog } from '@/shared/components/DiscardChangesDialog';
 import { Button } from '@/shared/components/ui/Button';
 import { Drawer } from '@/shared/components/ui/Drawer';
+import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 import { useToast } from '@/shared/hooks/useToast';
 import { cn } from '@/shared/lib/cn';
@@ -42,7 +43,6 @@ export function CategoryFormDrawer({ open, onOpenChange, category }: CategoryFor
   const isOnline = useOnlineStatus();
   const create = useCreateCategory();
   const update = useUpdateCategory();
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
   // Other errors go in the drawer: a toast would sit under the modal backdrop.
   const [serverError, setServerError] = useState<string | null>(null);
   const form = useForm<CategoryFormInput, unknown, CategoryFormValues>({
@@ -57,11 +57,7 @@ export function CategoryFormDrawer({ open, onOpenChange, category }: CategoryFor
   const pending = create.isPending || update.isPending;
   const isNew = category === null;
 
-  function requestClose(next: boolean) {
-    if (next) return onOpenChange(true);
-    if (isDirty) setConfirmDiscard(true);
-    else onOpenChange(false);
-  }
+  const guard = useDiscardGuard({ isDirty, isBusy: pending, onClose: () => onOpenChange(false) });
 
   const submit = form.handleSubmit(async (values) => {
     if (!isOnline) return;
@@ -109,7 +105,7 @@ export function CategoryFormDrawer({ open, onOpenChange, category }: CategoryFor
     <>
       <Drawer
         open={open}
-        onOpenChange={requestClose}
+        onOpenChange={(next) => (next ? onOpenChange(true) : guard.requestClose())}
         dismissible={!pending}
         title={isNew ? 'تصنيف جديد' : `تعديل «${category.nameAr}»`}
         footer={
@@ -119,7 +115,7 @@ export function CategoryFormDrawer({ open, onOpenChange, category }: CategoryFor
             </span>
             <Button
               variant="outline"
-              onClick={() => requestClose(false)}
+              onClick={guard.requestClose}
               disabled={pending}
               className="h-11 rounded-[10px] px-[18px] font-semibold"
             >
@@ -151,15 +147,10 @@ export function CategoryFormDrawer({ open, onOpenChange, category }: CategoryFor
           </form>
         </FormProvider>
       </Drawer>
-      <ConfirmDialog
-        open={confirmDiscard}
-        onOpenChange={setConfirmDiscard}
-        risk="medium"
-        title="تجاهل التغييرات؟"
-        effect="لم تُحفظ التغييرات على هذا التصنيف بعد، وستُفقد إذا أغلقت."
-        cancelLabel="متابعة التعديل"
-        confirmLabel="تجاهل وإغلاق"
-        onConfirm={() => onOpenChange(false)}
+      <DiscardChangesDialog
+        open={guard.confirmOpen}
+        onOpenChange={guard.setConfirmOpen}
+        onDiscard={guard.discard}
       />
     </>
   );
