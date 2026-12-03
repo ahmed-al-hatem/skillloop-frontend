@@ -49,7 +49,7 @@ export function FooterAccountLinks() {
         </Link>
       </li>
       <li>
-        <Link to={ROUTES.newService} className={linkClass}>
+        <Link to={ROUTES.myServices} className={linkClass}>
           اعرض خدمتك
         </Link>
       </li>
