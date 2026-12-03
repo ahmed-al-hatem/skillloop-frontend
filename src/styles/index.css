@@ -60,6 +60,14 @@
   --input: #45424f;
   --ring: var(--brand-purple);
 
+  /* Admin dashboard (Sidebar and Home artboards): greys around muted-foreground, brightest first. */
+  --soft-foreground: #b8b5c3;
+  --subtle-foreground: #8f8c9c;
+  --faint-foreground: #67646f;
+  /* Tinted card with a dashed border: a number that has a place but no data yet. */
+  --placeholder: #26242d;
+  --placeholder-border: #55525f;
+
   /* Semantic colors: <name> = text/icon/solid, -muted = tinted background, -foreground = text on solid */
   --success: #4ade80;
   --success-muted: #1f3628;
@@ -109,6 +117,12 @@
   --border-subtle: #f0eef4;
   --input: #d9d6e0;
 
+  --soft-foreground: #55525f;
+  --subtle-foreground: #8a8796;
+  --faint-foreground: #b3b0be;
+  --placeholder: #faf9fc;
+  --placeholder-border: #c9c6d3;
+
   --success: #1b7340;
   --success-muted: #e7f6ec;
   --success-foreground: var(--brand-white);
@@ -154,6 +168,11 @@
   --color-border-subtle: var(--border-subtle);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-soft-foreground: var(--soft-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-faint-foreground: var(--faint-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-placeholder-border: var(--placeholder-border);
 
   --color-success: var(--success);
   --color-success-muted: var(--success-muted);

@@ -5,6 +5,7 @@ import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 import { useAdminDashboard } from '../api/overview.queries';
 import { AttentionAlert } from '../components/AttentionAlert';
 import { BookingsByStatusCard } from '../components/BookingsByStatusCard';
+import { EconomySection } from '../components/EconomySection';
 import { OldestDisputesCard } from '../components/OldestDisputesCard';
 import { OverviewStats } from '../components/OverviewStats';
 
@@ -21,7 +22,7 @@ export function OverviewPage() {
     (dashboard.dataUpdatedAt ? new Date(dashboard.dataUpdatedAt).toISOString() : undefined);
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-5 p-4 md:p-8">
+    <div className="flex w-full max-w-300 flex-col gap-6 p-4 md:px-8 md:pt-5 md:pb-10">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[22px] font-bold">نظرة عامة على المنصة</h1>
@@ -57,6 +58,7 @@ export function OverviewPage() {
         <>
           {data && <AttentionAlert data={data} />}
           <OverviewStats data={data} isLoading={isLoading} />
+          <EconomySection />
           <div className="grid gap-4 lg:grid-cols-3">
             <BookingsByStatusCard counts={data?.bookingsByStatus} isLoading={isLoading} />
             <OldestDisputesCard />
