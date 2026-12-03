@@ -1,4 +1,5 @@
 import { toApiError } from '@/shared/api/client';
+import { ROUTES } from '@/shared/constants/routes';
 
 export type AccountBlock = 'EMAIL_NOT_VERIFIED' | 'PHONE_REQUIRED';
 
@@ -31,7 +32,23 @@ export function buyError(error: unknown): BuyError {
   };
 }
 
-/** `returnTo` only if it is a path on our site the API accepts (`^/[^/]`, ≤ 300). */
+/** `returnTo` only if it is a relative path on our site that the API accepts. */
 export function safeReturnTo(value: string | null | undefined) {
-  return value && value.length <= 300 && /^\/[^/]/.test(value) ? value : undefined;
+  return value && value.length <= 300 && /^\/(?!\/)[^\s\\]*$/.test(value) ? value : undefined;
+}
+
+/** The gateway appends `paymentId` to this URL. Keep the member's next destination in the query. */
+export function checkoutReturnTo(destination: string | undefined) {
+  const next = safeReturnTo(destination);
+  return safeReturnTo(
+    next ? `${ROUTES.wallet}?${new URLSearchParams({ returnTo: next })}` : undefined,
+  );
+}
+
+/** Extract the destination saved in a gateway callback or a previous payment. */
+export function paymentDestination(returnTo: string | null) {
+  const path = safeReturnTo(returnTo);
+  if (!path) return undefined;
+  const url = new URL(path, window.location.origin);
+  return url.pathname === ROUTES.wallet ? safeReturnTo(url.searchParams.get('returnTo')) : path;
 }

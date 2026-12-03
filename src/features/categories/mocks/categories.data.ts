@@ -10,6 +10,7 @@ const category = (
   id: `6b1f0c2e-1a4d-4c8e-9f10-${String(n).padStart(12, '0')}`,
   nameAr,
   nameEn,
+  slug: isOther ? 'other' : icon,
   icon,
   isOther,
   sortOrder: n,
@@ -17,8 +18,7 @@ const category = (
 
 /**
  * Fake active categories, shaped like `Category` in openapi.yaml.
- * The list and order follow the skills page in Figma. `icon` uses the same keys as the footer
- * links (`SKILL_CATEGORIES` slugs), so `?category=<slug>` links can find their category.
+ * The list and order follow the skills page in Figma.
  */
 export const mockCategories: Category[] = [
   category(1, 'design', 'التصميم', 'Design'),

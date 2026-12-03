@@ -45,7 +45,9 @@ export const categoriesAdminHandlers = [
     if (response) return response;
     const body = CategoryCreateSchema.safeParse(await readJson(request));
     if (!body.success) return validationError(body.error);
-    if (nameTaken(body.data)) return apiError('ALREADY_EXISTS', 409);
+    if (nameTaken(body.data) || sorted().some((c) => c.slug === body.data.slug)) {
+      return apiError('ALREADY_EXISTS', 409);
+    }
     const now = new Date().toISOString();
     // New categories go before «أخرى», which always stays last.
     const lastNormal = Math.max(
@@ -56,7 +58,7 @@ export const categoriesAdminHandlers = [
     );
     const category: Category = {
       id: crypto.randomUUID(),
-      icon: null,
+      icon: 'general',
       isActive: true,
       sortOrder: lastNormal + 1,
       ...body.data,

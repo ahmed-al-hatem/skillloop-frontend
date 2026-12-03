@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
+import { env } from '@/config/env';
 import { Spinner } from '@/shared/components/ui/Spinner';
 import { formatPoints } from '@/shared/lib/format';
 import { formatPrice } from '../lib/payments';
@@ -17,6 +18,8 @@ export type StripeRedirectCardProps = {
 
 /** Step 3 while the browser is sent to the gateway: «جارٍ التحويل إلى Stripe». */
 export function StripeRedirectCard({ pkg, checkoutUrl, cancelTo }: StripeRedirectCardProps) {
+  const simulated = checkoutUrl.startsWith(`${env.API_URL}/payments/simulated-checkout/`);
+
   useEffect(() => {
     const timer = window.setTimeout(() => window.location.assign(checkoutUrl), REDIRECT_DELAY_MS);
     return () => window.clearTimeout(timer);
@@ -38,10 +41,17 @@ export function StripeRedirectCard({ pkg, checkoutUrl, cancelTo }: StripeRedirec
           يستغرق ذلك ثوانٍ. لا تغلق الصفحة ولا تضغط زر الرجوع.
         </p>
       </div>
+      {simulated && (
+        <p role="note" className="rounded-xl bg-info-muted px-4 py-3 text-sm text-info">
+          دفع تجريبي. لن يُخصم أي مبلغ حقيقي في هذه النسخة.
+        </p>
+      )}
       <div className="flex items-center gap-3 text-sm font-semibold" aria-hidden="true">
         <span className="rounded-lg bg-muted px-3 py-1.5">SkillLoop</span>
         <span className="text-muted-foreground">⟵</span>
-        <span className="rounded-lg bg-muted px-3 py-1.5 font-latin">Stripe</span>
+        <span className="rounded-lg bg-muted px-3 py-1.5">
+          {simulated ? 'بوابة الدفع التجريبية' : 'Stripe'}
+        </span>
       </div>
       <dl className="flex w-full max-w-[380px] flex-col gap-2 rounded-xl bg-muted px-4 py-3 text-[13px]">
         <div className="flex justify-between gap-3">

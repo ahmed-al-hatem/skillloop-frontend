@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { env } from '@/config/env';
 import { useCurrentUser } from '@/features/auth';
 import { Button } from '@/shared/components/ui/Button';
 import { ROUTES } from '@/shared/constants/routes';
@@ -30,7 +31,7 @@ export function CheckoutMethodPage() {
   const navigate = useNavigate();
   const { data: user } = useCurrentUser();
   const create = useCreatePayment();
-  const [method, setMethod] = useState<PaymentMethod | null>(null);
+  const [method, setMethod] = useState<PaymentMethod | null>(env.USE_MOCKS ? null : 'STRIPE');
   const [terms, setTerms] = useState(false);
   const [error, setError] = useState<BuyError | null>(null);
 
@@ -108,14 +109,16 @@ export function CheckoutMethodPage() {
               timing={{ label: 'فوراً', tone: 'success' }}
               detail="ستُدخل بيانات بطاقتك في صفحة Stripe الآمنة، ثم تعود إلى SkillLoop وتُضاف النقاط فور نجاح الدفع."
             />
-            <MethodOption
-              method="SHAM_CASH"
-              selected={method === 'SHAM_CASH'}
-              onSelect={setMethod}
-              caption="تحويل من تطبيق شام كاش"
-              timing={{ label: 'بعد المراجعة', tone: 'warning' }}
-              detail="سنعرض لك رقم المحفظة والمبلغ لتحوّل من التطبيق، ثم ترفع صورة الإشعار ورقم العملية. يراجعها فريقنا ثم نضيف النقاط."
-            />
+            {env.USE_MOCKS && (
+              <MethodOption
+                method="SHAM_CASH"
+                selected={method === 'SHAM_CASH'}
+                onSelect={setMethod}
+                caption="تحويل من تطبيق شام كاش"
+                timing={{ label: 'بعد المراجعة', tone: 'warning' }}
+                detail="سنعرض لك رقم المحفظة والمبلغ لتحوّل من التطبيق، ثم ترفع صورة الإشعار ورقم العملية. يراجعها فريقنا ثم نضيف النقاط."
+              />
+            )}
           </fieldset>
           <TermsCheckbox checked={terms} onChange={setTerms} disabled={create.isPending} />
           <div className="flex flex-col gap-2.5">
