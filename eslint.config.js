@@ -62,7 +62,8 @@ const adminFeature = [...base, noRelativeFeatureEscape];
 const appCodeFolders = '{components,pages,hooks,api}';
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'public/mockServiceWorker.js']),
+  // .claude/worktrees holds full copies of the repo (git worktrees); each one lints itself.
+  globalIgnores(['dist', 'coverage', 'public/mockServiceWorker.js', '.claude/worktrees']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -74,6 +75,8 @@ export default defineConfig([
     languageOptions: {
       ecmaVersion: 2023,
       globals: globals.browser,
+      // Editors can lint a nested worktree and the main checkout in one process.
+      parserOptions: { tsconfigRootDir: import.meta.dirname },
     },
     rules: restrictImports(...base),
   },
