@@ -1,10 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
+import { DiscardChangesDialog } from '@/shared/components/DiscardChangesDialog';
 import { Button } from '@/shared/components/ui/Button';
 import { CharCounter } from '@/shared/components/ui/CharCounter';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { Label } from '@/shared/components/ui/Label';
 import { Textarea } from '@/shared/components/ui/Textarea';
+import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useRunBookingAction } from '../hooks/useRunBookingAction';
 import type { ActionTarget } from '../lib/bookingActions';
 import {
@@ -37,42 +39,55 @@ export function BookingChangesDialog({ booking, onClose }: BookingChangesDialogP
     if (ok) onClose();
   });
 
+  const guard = useDiscardGuard({ isDirty: form.formState.isDirty, isBusy: isPending, onClose });
+
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => !open && !isPending && onClose()}
-      title="اطلب تعديلاً"
-      description="اشرح بوضوح ما تريد تعديله. يصل طلبك إلى مقدّم الخدمة ويتوقف الإتمام التلقائي."
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose} disabled={isPending}>
-            إلغاء
-          </Button>
-          <Button type="submit" form="booking-changes" isLoading={isPending}>
-            أرسل الطلب
-          </Button>
-        </>
-      }
-    >
-      <form id="booking-changes" onSubmit={(e) => void submit(e)} className="flex flex-col gap-1.5">
-        <Label htmlFor="booking-changes-note">ما المطلوب تعديله؟</Label>
-        <Textarea
-          id="booking-changes-note"
-          rows={4}
-          maxLength={1000}
-          invalid={Boolean(error)}
-          aria-describedby="booking-changes-count"
-          className="bidi-plaintext"
-          {...form.register('note')}
-        />
-        <CharCounter
-          id="booking-changes-count"
-          length={note.length}
-          max={1000}
-          min={10}
-          error={error}
-        />
-      </form>
-    </Dialog>
+    <>
+      <Dialog
+        open
+        onOpenChange={(open) => !open && guard.requestClose()}
+        title="اطلب تعديلاً"
+        description="اشرح بوضوح ما تريد تعديله. يصل طلبك إلى مقدّم الخدمة ويتوقف الإتمام التلقائي."
+        footer={
+          <>
+            <Button variant="outline" onClick={guard.requestClose} disabled={isPending}>
+              إلغاء
+            </Button>
+            <Button type="submit" form="booking-changes" isLoading={isPending}>
+              أرسل الطلب
+            </Button>
+          </>
+        }
+      >
+        <form
+          id="booking-changes"
+          onSubmit={(e) => void submit(e)}
+          className="flex flex-col gap-1.5"
+        >
+          <Label htmlFor="booking-changes-note">ما المطلوب تعديله؟</Label>
+          <Textarea
+            id="booking-changes-note"
+            rows={4}
+            maxLength={1000}
+            invalid={Boolean(error)}
+            aria-describedby="booking-changes-count"
+            className="bidi-plaintext"
+            {...form.register('note')}
+          />
+          <CharCounter
+            id="booking-changes-count"
+            length={note.length}
+            max={1000}
+            min={10}
+            error={error}
+          />
+        </form>
+      </Dialog>
+      <DiscardChangesDialog
+        open={guard.confirmOpen}
+        onOpenChange={guard.setConfirmOpen}
+        onDiscard={guard.discard}
+      />
+    </>
   );
 }

@@ -1,9 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { DiscardChangesDialog } from '@/shared/components/DiscardChangesDialog';
 import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { Input } from '@/shared/components/ui/Input';
 import { Label } from '@/shared/components/ui/Label';
+import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useRunBookingAction } from '../hooks/useRunBookingAction';
 import type { ActionTarget } from '../lib/bookingActions';
 import { ScheduleFormSchema, type ScheduleForm } from '../schemas/booking-action-forms.schema';
@@ -32,45 +34,54 @@ export function BookingScheduleDialog({ booking, onClose }: BookingScheduleDialo
     if (ok) onClose();
   });
 
+  const guard = useDiscardGuard({ isDirty: form.formState.isDirty, isBusy: isPending, onClose });
+
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => !open && !isPending && onClose()}
-      title="حدّد موعد الجلسة"
-      description="اتفقت مع العميل على الموعد؟ سجّله هنا ليظهر لكما في تفاصيل الحجز."
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose} disabled={isPending}>
-            إلغاء
-          </Button>
-          <Button type="submit" form="booking-schedule" isLoading={isPending}>
-            احفظ الموعد
-          </Button>
-        </>
-      }
-    >
-      <form
-        id="booking-schedule"
-        onSubmit={(e) => void submit(e)}
-        className="flex flex-col gap-1.5"
+    <>
+      <Dialog
+        open
+        onOpenChange={(open) => !open && guard.requestClose()}
+        title="حدّد موعد الجلسة"
+        description="اتفقت مع العميل على الموعد؟ سجّله هنا ليظهر لكما في تفاصيل الحجز."
+        footer={
+          <>
+            <Button variant="outline" onClick={guard.requestClose} disabled={isPending}>
+              إلغاء
+            </Button>
+            <Button type="submit" form="booking-schedule" isLoading={isPending}>
+              احفظ الموعد
+            </Button>
+          </>
+        }
       >
-        <Label htmlFor="booking-schedule-at">التاريخ والوقت</Label>
-        <Input
-          id="booking-schedule-at"
-          type="datetime-local"
-          dir="ltr"
-          aria-invalid={Boolean(error)}
-          aria-describedby="booking-schedule-error"
-          {...form.register('scheduledAt')}
-        />
-        <span
-          id="booking-schedule-error"
-          aria-live="polite"
-          className="min-h-4 text-xs text-danger"
+        <form
+          id="booking-schedule"
+          onSubmit={(e) => void submit(e)}
+          className="flex flex-col gap-1.5"
         >
-          {error}
-        </span>
-      </form>
-    </Dialog>
+          <Label htmlFor="booking-schedule-at">التاريخ والوقت</Label>
+          <Input
+            id="booking-schedule-at"
+            type="datetime-local"
+            dir="ltr"
+            aria-invalid={Boolean(error)}
+            aria-describedby="booking-schedule-error"
+            {...form.register('scheduledAt')}
+          />
+          <span
+            id="booking-schedule-error"
+            aria-live="polite"
+            className="min-h-4 text-xs text-danger"
+          >
+            {error}
+          </span>
+        </form>
+      </Dialog>
+      <DiscardChangesDialog
+        open={guard.confirmOpen}
+        onOpenChange={guard.setConfirmOpen}
+        onDiscard={guard.discard}
+      />
+    </>
   );
 }

@@ -1,10 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { toApiError } from '@/shared/api/client';
+import { DiscardChangesDialog } from '@/shared/components/DiscardChangesDialog';
 import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { Label } from '@/shared/components/ui/Label';
 import { PasswordInput } from '@/shared/components/ui/PasswordInput';
+import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useToast } from '@/shared/hooks/useToast';
 import { useChangePassword } from '../api/account.queries';
 import { ChangePasswordRequestSchema, type ChangePasswordRequest } from '../schemas/account.schema';
@@ -27,7 +29,7 @@ export function ChangePasswordDialog({ onClose }: ChangePasswordDialogProps) {
     register,
     handleSubmit,
     setError,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ChangePasswordRequest>({
     resolver: zodResolver(ChangePasswordRequestSchema),
     defaultValues: { currentPassword: '', newPassword: '', newPasswordConfirmation: '' },
@@ -66,64 +68,77 @@ export function ChangePasswordDialog({ onClose }: ChangePasswordDialogProps) {
       },
     });
 
+  const guard = useDiscardGuard({ isDirty: isDirty, isBusy: changePassword.isPending, onClose });
+
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => !open && onClose()}
-      title="تغيير كلمة المرور"
-      dismissible={!changePassword.isPending}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose} disabled={changePassword.isPending}>
-            إلغاء
-          </Button>
-          <Button type="submit" form="change-password-form" isLoading={changePassword.isPending}>
-            غيّر كلمة المرور
-          </Button>
-        </>
-      }
-    >
-      <form
-        id="change-password-form"
-        noValidate
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col gap-4"
+    <>
+      <Dialog
+        open
+        onOpenChange={(open) => !open && guard.requestClose()}
+        title="تغيير كلمة المرور"
+        dismissible={!changePassword.isPending}
+        footer={
+          <>
+            <Button
+              variant="outline"
+              onClick={guard.requestClose}
+              disabled={changePassword.isPending}
+            >
+              إلغاء
+            </Button>
+            <Button type="submit" form="change-password-form" isLoading={changePassword.isPending}>
+              غيّر كلمة المرور
+            </Button>
+          </>
+        }
       >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="pw-current">
-            كلمة المرور الحالية <span className="text-danger">*</span>
-          </Label>
-          <PasswordInput
-            id="pw-current"
-            autoComplete="current-password"
-            {...register('currentPassword')}
-            error={errors.currentPassword?.message}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="pw-new">
-            كلمة المرور الجديدة <span className="text-danger">*</span>
-          </Label>
-          <PasswordInput
-            id="pw-new"
-            autoComplete="new-password"
-            hint="8–64 حرفاً، فيها حرف لاتيني ورقم على الأقل."
-            {...register('newPassword')}
-            error={errors.newPassword?.message}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="pw-repeat">
-            أعد كتابة كلمة المرور الجديدة <span className="text-danger">*</span>
-          </Label>
-          <PasswordInput
-            id="pw-repeat"
-            autoComplete="new-password"
-            {...register('newPasswordConfirmation')}
-            error={errors.newPasswordConfirmation?.message}
-          />
-        </div>
-      </form>
-    </Dialog>
+        <form
+          id="change-password-form"
+          noValidate
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex flex-col gap-4"
+        >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="pw-current">
+              كلمة المرور الحالية <span className="text-danger">*</span>
+            </Label>
+            <PasswordInput
+              id="pw-current"
+              autoComplete="current-password"
+              {...register('currentPassword')}
+              error={errors.currentPassword?.message}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="pw-new">
+              كلمة المرور الجديدة <span className="text-danger">*</span>
+            </Label>
+            <PasswordInput
+              id="pw-new"
+              autoComplete="new-password"
+              hint="8–64 حرفاً، فيها حرف لاتيني ورقم على الأقل."
+              {...register('newPassword')}
+              error={errors.newPassword?.message}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="pw-repeat">
+              أعد كتابة كلمة المرور الجديدة <span className="text-danger">*</span>
+            </Label>
+            <PasswordInput
+              id="pw-repeat"
+              autoComplete="new-password"
+              {...register('newPasswordConfirmation')}
+              error={errors.newPasswordConfirmation?.message}
+            />
+          </div>
+        </form>
+      </Dialog>
+      <DiscardChangesDialog
+        open={guard.confirmOpen}
+        onOpenChange={guard.setConfirmOpen}
+        onDiscard={guard.discard}
+      />
+    </>
   );
 }

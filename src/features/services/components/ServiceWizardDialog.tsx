@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useCategories } from '@/features/categories';
 import { toApiError } from '@/shared/api/client';
+import { DiscardChangesDialog } from '@/shared/components/DiscardChangesDialog';
 import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { useDebounce } from '@/shared/hooks/useDebounce';
+import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useToast } from '@/shared/hooks/useToast';
 import { useCreateService, usePriceQuote, useUpdateService } from '../api/services.queries';
 import {
@@ -175,78 +177,86 @@ export function ServiceWizardDialog({ service, onClose }: ServiceWizardDialogPro
   };
 
   const pending = create.isPending || update.isPending;
+  const guard = useDiscardGuard({ isDirty: form.formState.isDirty, isBusy: pending, onClose });
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => !open && onClose()}
-      title={isEdit ? 'تعديل الخدمة' : 'أضف خدمة'}
-      description={`الخطوة ${step} من 3`}
-      size="lg"
-      dismissible={!pending}
-      footer={
-        <>
-          {step > 1 && (
-            <Button
-              variant="outline"
-              onClick={() => setStep((s) => (s - 1) as Step)}
-              disabled={pending}
-              className="me-auto"
-            >
-              رجوع
+    <>
+      <Dialog
+        open
+        onOpenChange={(open) => !open && guard.requestClose()}
+        title={isEdit ? 'تعديل الخدمة' : 'أضف خدمة'}
+        description={`الخطوة ${step} من 3`}
+        size="lg"
+        dismissible={!pending}
+        footer={
+          <>
+            {step > 1 && (
+              <Button
+                variant="outline"
+                onClick={() => setStep((s) => (s - 1) as Step)}
+                disabled={pending}
+                className="me-auto"
+              >
+                رجوع
+              </Button>
+            )}
+            <Button variant="ghost" onClick={guard.requestClose} disabled={pending}>
+              إلغاء
             </Button>
-          )}
-          <Button variant="ghost" onClick={onClose} disabled={pending}>
-            إلغاء
-          </Button>
-          {step < 3 ? (
-            <Button onClick={() => void next()}>التالي</Button>
-          ) : (
-            <Button
-              type="submit"
-              form="service-wizard-form"
-              isLoading={pending}
-              disabled={!quote.data || price === undefined}
-            >
-              {pending ? 'جارٍ الحفظ…' : isEdit ? 'حفظ التعديلات' : 'انشر الخدمة'}
-            </Button>
-          )}
-        </>
-      }
-    >
-      <FormProvider {...form}>
-        <form
-          id="service-wizard-form"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (step === 3) void handleSubmit(onSubmit)(event);
-          }}
-          className="flex flex-col gap-6"
-        >
-          <WizardStepper
-            step={step}
-            reachable={reachable}
-            onStepChange={(n) => setStep(n as Step)}
-          />
-          {formError && (
-            <p role="alert" className="rounded-lg bg-danger-muted px-3 py-2 text-sm text-danger">
-              {formError}
-            </p>
-          )}
-          {step === 1 && <ServiceTypeStep locked={isEdit} onPicked={() => goTo(2)} />}
-          {step === 2 && <ServiceDetailsStep locked={isEdit} onChangeType={() => setStep(1)} />}
-          {step === 3 && (
-            <ServicePriceStep
-              quote={quote.data}
-              isLoading={quote.isFetching}
-              error={quote.error}
-              onRetry={() => void quote.refetch()}
-              categoryName={category?.nameAr ?? ''}
+            {step < 3 ? (
+              <Button onClick={() => void next()}>التالي</Button>
+            ) : (
+              <Button
+                type="submit"
+                form="service-wizard-form"
+                isLoading={pending}
+                disabled={!quote.data || price === undefined}
+              >
+                {pending ? 'جارٍ الحفظ…' : isEdit ? 'حفظ التعديلات' : 'انشر الخدمة'}
+              </Button>
+            )}
+          </>
+        }
+      >
+        <FormProvider {...form}>
+          <form
+            id="service-wizard-form"
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (step === 3) void handleSubmit(onSubmit)(event);
+            }}
+            className="flex flex-col gap-6"
+          >
+            <WizardStepper
+              step={step}
+              reachable={reachable}
+              onStepChange={(n) => setStep(n as Step)}
             />
-          )}
-        </form>
-      </FormProvider>
-    </Dialog>
+            {formError && (
+              <p role="alert" className="rounded-lg bg-danger-muted px-3 py-2 text-sm text-danger">
+                {formError}
+              </p>
+            )}
+            {step === 1 && <ServiceTypeStep locked={isEdit} onPicked={() => goTo(2)} />}
+            {step === 2 && <ServiceDetailsStep locked={isEdit} onChangeType={() => setStep(1)} />}
+            {step === 3 && (
+              <ServicePriceStep
+                quote={quote.data}
+                isLoading={quote.isFetching}
+                error={quote.error}
+                onRetry={() => void quote.refetch()}
+                categoryName={category?.nameAr ?? ''}
+              />
+            )}
+          </form>
+        </FormProvider>
+      </Dialog>
+      <DiscardChangesDialog
+        open={guard.confirmOpen}
+        onOpenChange={guard.setConfirmOpen}
+        onDiscard={guard.discard}
+      />
+    </>
   );
 }

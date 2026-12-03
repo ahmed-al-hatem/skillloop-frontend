@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toApiError } from '@/shared/api/client';
@@ -26,13 +26,23 @@ export type PointsAdjustmentFormProps = {
   member: AdminUserDetails;
   adjust: ReturnType<typeof useAdjustPoints>;
   onDone: () => void;
+  /** The «إلغاء» button; the dialog decides whether to ask before closing. */
+  onCancel: () => void;
+  /** Reports unsaved input to the dialog, so Esc and the close button can ask first. */
+  onDirtyChange: (dirty: boolean) => void;
 };
 
 /**
  * Amount, before → after preview, reason and (above 500) an acknowledgement. Server field errors
  * go next to their field; 422 and others to a banner. Mounted on each open, so it starts empty.
  */
-export function PointsAdjustmentForm({ member, adjust, onDone }: PointsAdjustmentFormProps) {
+export function PointsAdjustmentForm({
+  member,
+  adjust,
+  onDone,
+  onCancel,
+  onDirtyChange,
+}: PointsAdjustmentFormProps) {
   const id = useId();
   const toast = useToast();
   const isOnline = useOnlineStatus();
@@ -43,7 +53,7 @@ export function PointsAdjustmentForm({ member, adjust, onDone }: PointsAdjustmen
     handleSubmit,
     setError,
     setValue,
-    formState: { errors, isValid },
+    formState: { errors, isValid, dirtyFields },
   } = useForm<PointsFormInput, unknown, PointsFormValues>({
     resolver: zodResolver(PointsFormSchema),
     mode: 'onTouched',
@@ -52,6 +62,10 @@ export function PointsAdjustmentForm({ member, adjust, onDone }: PointsAdjustmen
   const [amount, reason] = useWatch({ control, name: ['amount', 'reason'] });
   const large = Number.isFinite(amount) && Math.abs(amount ?? 0) > LARGE_ADJUSTMENT;
   const pending = adjust.isPending;
+  // Per-field flags, not `isDirty`: an empty number input reads as NaN, which counts as a change.
+  const isDirty = Boolean(dirtyFields.amount || dirtyFields.reason);
+  useEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange]);
+  useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
 
   const submit = handleSubmit(async ({ amount, reason }) => {
     setServerError(null);
@@ -141,7 +155,7 @@ export function PointsAdjustmentForm({ member, adjust, onDone }: PointsAdjustmen
         </p>
       )}
       <div className="flex flex-wrap justify-end gap-2.5">
-        <Button variant="outline" onClick={onDone} disabled={pending} className="h-11">
+        <Button variant="outline" onClick={onCancel} disabled={pending} className="h-11">
           إلغاء
         </Button>
         <Button
