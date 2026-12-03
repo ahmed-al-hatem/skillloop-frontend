@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { useCurrentUser, useLogout } from '@/features/auth';
+import { useCurrentUser } from '@/features/auth';
 import { ROUTES } from '@/shared/constants/routes';
+import { MemberLogoutDialog } from './MemberLogoutDialog';
 
 const linkClass = 'text-foreground transition-colors hover:text-primary';
 
@@ -10,7 +12,7 @@ const linkClass = 'text-foreground transition-colors hover:text-primary';
  */
 export function FooterAccountLinks() {
   const { data: user } = useCurrentUser();
-  const logout = useLogout();
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
   if (!user) {
     return (
@@ -52,18 +54,12 @@ export function FooterAccountLinks() {
         </Link>
       </li>
       <li>
-        <button
-          type="button"
-          disabled={logout.isPending}
-          // Full page load after logout: `useLogout` empties the query cache, but components
-          // already on screen (like the header) would keep showing the old user until re-render.
-          onClick={() =>
-            logout.mutate(undefined, { onSettled: () => window.location.assign(ROUTES.home) })
-          }
-          className={`${linkClass} disabled:opacity-50`}
-        >
+        <button type="button" onClick={() => setLogoutOpen(true)} className={linkClass}>
           تسجيل الخروج
         </button>
+        {/* Full page load after logout: `useLogout` empties the query cache, but components
+            already on screen (like the header) would keep showing the old user until re-render. */}
+        <MemberLogoutDialog open={logoutOpen} onOpenChange={setLogoutOpen} fullReload />
       </li>
     </>
   );

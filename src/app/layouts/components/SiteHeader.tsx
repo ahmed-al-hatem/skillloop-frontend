@@ -10,6 +10,7 @@ import { cn } from '@/shared/lib/cn';
 import bellUrl from '../assets/bell.svg';
 import unreadBellUrl from '../assets/bell_n.svg';
 import { HeaderPoints } from './HeaderPoints';
+import { MemberLogoutDialog } from './MemberLogoutDialog';
 import { MobileMenu } from './MobileMenu';
 import { mobileMenuItemClass } from './mobileMenuStyles';
 import { UserMenu } from './UserMenu';
@@ -71,7 +72,10 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
   // `isLoading`: a stored token is being checked (`GET /me`). No token → idle, not loading.
   const { data: user, isLoading: sessionLoading } = useCurrentUser();
   const [menuOpen, setMenuOpen] = useState(false);
+  // The logout dialog lives here, not in the menus: they unmount as soon as `me` is cleared.
+  const [logoutOpen, setLogoutOpen] = useState(false);
   const close = () => setMenuOpen(false);
+  const askLogout = () => setLogoutOpen(true);
 
   // Desktop: underlined tabs. Mobile: full-width rows, the current page as a tinted pill.
   const navLinks = (mobile: boolean) =>
@@ -161,7 +165,7 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
         <div className="hidden items-center gap-4 justify-self-end lg:flex">
           <ThemeToggle />
           {actions}
-          {user && <UserMenu user={user} />}
+          {user && <UserMenu user={user} onLogout={askLogout} />}
         </div>
 
         <button
@@ -193,8 +197,10 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
           hasUnreadNotifications={hasUnreadNotifications}
           nav={navLinks(true)}
           onNavigate={close}
+          onLogout={askLogout}
         />
       )}
+      <MemberLogoutDialog open={logoutOpen} onOpenChange={setLogoutOpen} onLoggedOut={close} />
     </header>
   );
 }
