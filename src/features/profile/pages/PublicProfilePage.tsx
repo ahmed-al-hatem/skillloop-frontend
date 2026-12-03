@@ -1,16 +1,20 @@
 import { Link, useParams } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
+import { ServiceDetailsDialog } from '@/features/services';
 import { ApiRequestError } from '@/shared/api/client';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/lib/cn';
 import { usePublicProfile } from '../api/profile.queries';
+import { MemberSince } from '../components/MemberSince';
 import { ProfileIcon } from '../components/ProfileIcon';
 import { ProfileIdentity } from '../components/ProfileIdentity';
 import { ProfileLinks } from '../components/ProfileLinks';
 import { PublicReviews } from '../components/PublicReviews';
 import { PublicServices } from '../components/PublicServices';
+import { PublicSkills } from '../components/PublicSkills';
+import { useServiceDialogParams } from '../hooks/useServiceDialogParams';
 
 const EYE = 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z';
 const card = 'rounded-[14px] border border-border bg-surface-raised p-5';
@@ -18,12 +22,14 @@ const card = 'rounded-[14px] border border-border bg-surface-raised p-5';
 /**
  * `/users/:id` (design `ProfilePublic`): what anyone can see of a member. Never the email or the
  * phone (PROF-07). The member viewing their own profile gets a «هكذا يرى الآخرون ملفك» banner.
- * Profile categories are in the contract and have no section in the current design.
+ * A service opens its details (and booking) in a dialog over the profile (`?service=<id>`).
+ * The design has no skills section or «عضو منذ»; both follow PROF-06 in the project's card style.
  */
 export function PublicProfilePage() {
   const { id } = useParams<{ id: string }>();
   const { data: me } = useCurrentUser();
   const profile = usePublicProfile(id);
+  const serviceDialog = useServiceDialogParams();
 
   const notFound = profile.error instanceof ApiRequestError && profile.error.status === 404;
 
@@ -81,7 +87,12 @@ export function PublicProfilePage() {
               'flex flex-col items-center gap-5 text-center sm:flex-row sm:gap-6 sm:p-6 sm:text-start',
             )}
           >
-            <ProfileIdentity profile={profile.data} nameId="public-name" nameAs="h1">
+            <ProfileIdentity
+              profile={profile.data}
+              nameId="public-name"
+              nameAs="h1"
+              contact={<MemberSince value={profile.data.memberSince} />}
+            >
               <ProfileLinks links={profile.data.links} />
             </ProfileIdentity>
           </section>
@@ -99,10 +110,22 @@ export function PublicProfilePage() {
             )}
           </section>
 
-          <PublicServices services={profile.data.services} />
+          <PublicSkills categories={profile.data.categories} />
+          <PublicServices
+            services={profile.data.services}
+            serviceHref={serviceDialog.serviceHref}
+          />
           <PublicReviews userId={profile.data.id} ratingCount={profile.data.ratingCount} />
         </>
       )}
+
+      <ServiceDetailsDialog
+        serviceId={serviceDialog.serviceId}
+        booking={serviceDialog.booking}
+        onBook={serviceDialog.openBooking}
+        onCloseBooking={serviceDialog.closeBooking}
+        onClose={serviceDialog.close}
+      />
     </div>
   );
 }

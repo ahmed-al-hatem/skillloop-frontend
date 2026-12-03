@@ -10,15 +10,21 @@ export type ProfileCategoryChipProps = {
   item: ProfileCategory;
   /** Shows the «×» button. */
   onDelete?: () => void;
+  /**
+   * Visitors' view (public profile): an «أخرى» skill looks like any other, without the «مقترح»
+   * tag, since the admins' review of it concerns the owner only.
+   */
+  plain?: boolean;
 };
 
 /**
- * One skill (design `ProfileComponents`, «شريحة المهارة»): 36px chip. An «أخرى» skill has a
- * dashed border and a «مقترح» tag, since the admins review it as a suggested category.
+ * One skill (design `ProfileComponents`, «شريحة المهارة»): 36px chip. On the owner's profile an
+ * «أخرى» skill has a dashed border and a «مقترح» tag, since the admins review it as a suggested
+ * category.
  */
-export function ProfileCategoryChip({ item, onDelete }: ProfileCategoryChipProps) {
+export function ProfileCategoryChip({ item, onDelete, plain = false }: ProfileCategoryChipProps) {
   const name = profileCategoryName(item);
-  const other = Boolean(item.customName);
+  const other = !plain && Boolean(item.customName);
 
   return (
     <span
