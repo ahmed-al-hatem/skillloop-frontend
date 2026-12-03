@@ -97,7 +97,7 @@ Pick the **least friction that still protects the user**. The more it costs to u
 ### Microcopy
 
 - No vague buttons: never «نعم / لا / حسناً / موافق / OK / Cancel».
-- The confirm button names the action and its result: «حذف المهارة», «أرشفة الخدمة», «إزالة الصورة». Not «حذف» or «تأكيد».
+- The confirm button names the action and its result: «حذف الرابط», «أرشفة الخدمة», «إزالة الصورة». Not «حذف» or «تأكيد».
 - Keep «إلغاء» (the default cancel) only when it is unambiguous. Otherwise say what happens: «متابعة التعديل», «البقاء في الحساب», «إبقاؤه مفعّلاً». Don't use «تراجع» on a cancel button: it is the toast's undo action.
 - Each dialog says the consequence in **one short sentence** (`description` or `effect`).
 - `pendingLabel` is a present-tense phrase ending with «…»: «جارٍ الحذف…».
@@ -107,7 +107,7 @@ Pick the **least friction that still protects the user**. The more it costs to u
 
 ```tsx
 const toast = useToast();
-toast.success('حُذفت المهارة', { description: '«تصميم» لم تعد في ملفك.' });
+toast.success('حُذف الرابط', { description: '«فيسبوك» لم يعد في ملفك.' });
 toast.success('تم إلغاء تفعيل «ويب»', { action: { label: 'تراجع', onClick: undo } });
 ```
 
@@ -116,7 +116,7 @@ toast.success('تم إلغاء تفعيل «ويب»', { action: { label: 'تر�
 - The timer **pauses on hover** and while focus is inside the toast.
 - The same variant and title replaces the toast on screen instead of stacking.
 - Screen readers hear them through `aria-live` regions (`polite` for success and info, `assertive` for errors).
-- A toast confirms what happened in the past tense («حُذفت المهارة»). An error says what did not change and what to do.
+- A toast confirms what happened in the past tense («حُذف الرابط»). An error says what did not change and what to do.
 
 ### `useConfirm()`
 
@@ -130,7 +130,7 @@ const ok = await confirm({
   title: 'حذف «تصميم شعار»؟',
   description: 'لن تظهر في ملفك بعد الآن.',
   confirmVariant: 'destructive',
-  confirmLabel: 'حذف المهارة',
+  confirmLabel: 'حذف الرابط',
   pendingLabel: 'جارٍ الحذف…',
   onConfirm: () => deleteSkill.mutateAsync(id), // shows the spinner; if it rejects the dialog stays open to retry
 });
