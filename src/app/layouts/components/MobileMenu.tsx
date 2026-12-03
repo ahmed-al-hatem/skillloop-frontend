@@ -134,7 +134,7 @@ export function MobileMenu({
               <div className="flex items-center justify-between">
                 <HeaderPoints
                   onNavigate={onClose}
-                  className="h-10 rounded-full bg-surface px-3 text-base"
+                  className="inline-flex h-10 items-center justify-center rounded-full bg-surface px-3.5 text-base leading-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 />
                 <Link
                   to={ROUTES.notifications}
