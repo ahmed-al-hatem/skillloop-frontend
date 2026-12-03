@@ -1,4 +1,9 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import {
+  canReloadForStaleChunk,
+  isStaleChunkError,
+  reloadForStaleChunk,
+} from '@/shared/lib/stale-chunk';
 import { ErrorState } from './ErrorState';
 
 export type ErrorBoundaryProps = {
@@ -18,6 +23,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    // A release replaced a lazy component's file while this tab ran the old version.
+    if (isStaleChunkError(error) && canReloadForStaleChunk()) return reloadForStaleChunk();
     console.error('ErrorBoundary caught an error', error, info.componentStack);
   }
 

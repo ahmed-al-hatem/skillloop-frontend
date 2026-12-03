@@ -9,6 +9,7 @@ import { Spinner } from '@/shared/components/ui/Spinner';
 import { AuthLayout } from './layouts/AuthLayout';
 import { MainLayout } from './layouts/MainLayout';
 import { PlaceholderPage } from './pages/PlaceholderPage';
+import { RouteErrorPage } from './pages/RouteErrorPage';
 import { placeholderRoutes } from './placeholderRoutes';
 
 const routeFallback = (
@@ -24,12 +25,14 @@ const routeFallback = (
 export const router = createBrowserRouter([
   {
     element: <AuthLayout />,
+    errorElement: <RouteErrorPage />,
     hydrateFallbackElement: routeFallback,
     children: [...authRoutes],
   },
-  ...adminRoutes,
+  { errorElement: <RouteErrorPage />, children: [...adminRoutes] },
   {
     element: <MainLayout />,
+    errorElement: <RouteErrorPage />,
     children: [
       {
         hydrateFallbackElement: routeFallback,
