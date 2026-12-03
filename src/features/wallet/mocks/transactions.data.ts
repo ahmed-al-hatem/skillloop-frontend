@@ -23,7 +23,7 @@ const e = (
 
 const none = {};
 
-/** member@skillloop.test, oldest first. Ends at 150 available / 25 held (see `wallet.data.ts`). */
+/** member@skillloop.test, oldest first. Ends at 150 available / 25 held. */
 const memberEntries: Entry[] = [
   e('WELCOME_BONUS', 100, 0, '2026-10-20T09:00:00Z', null, none),
   e('FIRST_SERVICE_BONUS', 50, 0, '2026-10-22T12:00:00Z', 'محادثة إنجليزية للمبتدئين', none),

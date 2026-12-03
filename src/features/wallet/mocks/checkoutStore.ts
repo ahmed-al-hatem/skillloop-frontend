@@ -1,7 +1,7 @@
+import { mockWallets } from '@/mocks/wallet-balances';
 import type { Payment } from '../schemas/payment.schema';
 import { mockCheckouts, mockPayments, type MockOutcome } from './payments.data';
 import { mockTransactions } from './transactions.data';
-import { mockWallets } from './wallet.data';
 
 /**
  * The fake checkout sends the browser to a new page, which restarts MSW with fresh in-memory data.

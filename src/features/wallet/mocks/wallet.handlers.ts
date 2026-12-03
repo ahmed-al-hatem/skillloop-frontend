@@ -1,11 +1,11 @@
 import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
 import { apiError, paginate, withScenario } from '@/mocks/utils';
+import { mockWallets } from '@/mocks/wallet-balances';
 import { TransactionTypeSchema } from '../schemas/transaction.schema';
 import { paymentsHandlers } from './payments.handlers';
 import { mockTransactions } from './transactions.data';
 import { userIdFromRequest } from './userId';
-import { mockWallets } from './wallet.data';
 
 export const walletHandlers = [
   http.get(`${env.API_URL}/wallet`, async ({ request }) => {

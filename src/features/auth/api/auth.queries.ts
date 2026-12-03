@@ -55,7 +55,7 @@ export function useLogin() {
   });
 }
 
-/** Creates the account and logs in right away (the email is still unverified). */
+/** Creates the account and starts the session with the verification status from the API. */
 export function useRegister() {
   const queryClient = useQueryClient();
   return useMutation({

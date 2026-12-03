@@ -1,8 +1,7 @@
-import type { Wallet } from '../schemas/wallet.schema';
+import type { Wallet } from '@/features/wallet';
 
 /**
- * Fake balances per member id. The ids are the mock accounts in `features/auth/mocks/auth.data.ts`
- * (features can't import each other's mocks), and the balances match their `pointsAvailable`.
+ * Wallet balances shared by the auth and wallet mocks. The seeded IDs match the demo accounts.
  */
 export const mockWallets: Record<string, Wallet> = {
   // admin@skillloop.test

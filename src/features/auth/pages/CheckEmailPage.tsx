@@ -14,7 +14,7 @@ const strings = authStrings.checkEmail;
 
 /**
  * `/check-email` (members, behind `RequireAuth`): replaces the Figma phone-OTP screen, since the
- * contract verifies the email by link. Register lands here; verified members are sent home.
+ * contract supports email verification by link. Verified members are sent home.
  */
 export function CheckEmailPage() {
   const me = useCurrentUser();
