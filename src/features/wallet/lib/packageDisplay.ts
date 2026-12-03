@@ -6,7 +6,7 @@
  * TODO(backend): replace this file when `GET /point-packages` returns
  *  - `isPopular`            (instead of POPULAR_PACKAGE_CODE),
  *  - a description          (instead of PACKAGE_DESCRIPTIONS),
- *  - a reference price      (instead of REFERENCE_PRICE_CENTS_PER_POINT, and the saving %).
+ *  - a reference price      (instead of REFERENCE_PRICE_CENTS_PER_POINT, and the bonus %).
  */
 import type { PointPackage } from '../schemas/payment.schema';
 
@@ -28,11 +28,11 @@ export const packageDescription = (code: string): string | undefined => PACKAGE_
 export const isPopularPackage = (pkg: Pick<PointPackage, 'code'>) =>
   pkg.code === POPULAR_PACKAGE_CODE;
 
-/** Saving against the reference price, in whole percent. Rounded, never below 0. */
-export function savingPct(pkg: Pick<PointPackage, 'points' | 'priceCents'>): number {
-  if (pkg.points <= 0) return 0;
-  const reference = pkg.points * REFERENCE_PRICE_CENTS_PER_POINT;
-  return Math.max(0, Math.round((1 - pkg.priceCents / reference) * 100));
+/** Free points on top of what the price buys at the reference price, in whole percent. Never below 0. */
+export function bonusPct(pkg: Pick<PointPackage, 'points' | 'priceCents'>): number {
+  if (pkg.priceCents <= 0) return 0;
+  const paidPoints = pkg.priceCents / REFERENCE_PRICE_CENTS_PER_POINT;
+  return Math.max(0, Math.round((pkg.points / paidPoints - 1) * 100));
 }
 
 /** Wallet balance once the purchase is paid (display only). */
