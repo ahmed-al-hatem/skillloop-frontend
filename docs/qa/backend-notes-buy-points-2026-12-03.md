@@ -8,19 +8,19 @@ The modal follows the design canvas (page «شراء النقاط»). Contract r
 ## 1. `PointPackage` is missing display fields
 
 **Gap.** The design shows a «الأكثر طلباً» (most popular) badge, a one-line description, and
-«توفير X% عن السعر المرجعي» (saving against a reference price per point). `GET /point-packages`
+«تتضمن X% نقاط هدية» (bonus points against a reference price per point). `GET /point-packages`
 returns `id, code, nameAr, nameEn, points, priceCents, currency, sortOrder`. None of these values
 is in it.
 
 **What the frontend does now.** It keeps temporary values in one file,
 `src/features/wallet/lib/packageDisplay.ts`, marked `TODO(backend)`:
 
-| Value              | Temporary source                                  | Proposed field                                                      |
-| ------------------ | ------------------------------------------------- | ------------------------------------------------------------------- |
-| Most popular badge | `code === 'GROWTH'`                               | `isPopular: boolean`                                                |
-| Description        | map by `code` (STARTER / GROWTH / SCALE)          | `descriptionAr`, `descriptionEn` (nullable)                         |
-| Reference price    | constant `$0.10` per point                        | `referencePriceCentsPerPoint` in the response or in public settings |
-| Saving %           | computed: `1 − priceCents / (points × reference)` | `savingPct` (integer, computed by the backend)                      |
+| Value              | Temporary source                                | Proposed field                                                      |
+| ------------------ | ----------------------------------------------- | ------------------------------------------------------------------- |
+| Most popular badge | `code === 'GROWTH'`                             | `isPopular: boolean`                                                |
+| Description        | map by `code` (STARTER / GROWTH / SCALE)        | `descriptionAr`, `descriptionEn` (nullable)                         |
+| Reference price    | constant `$0.10` per point                      | `referencePriceCentsPerPoint` in the response or in public settings |
+| Bonus %            | computed: `points × reference / priceCents − 1` | `bonusPct` (integer, computed by the backend)                       |
 
 **Backend action.** Add these fields to `PointPackage` (and to the admin package form) and publish
 them in OpenAPI. Once they are in the contract, the frontend deletes `packageDisplay.ts` and reads
@@ -28,21 +28,20 @@ them from the API.
 
 ## 2. Values the frontend calculates for display
 
-Project rule: the backend calculates prices and balances. The design needs three numbers the API
+Project rule: the backend calculates prices and balances. The design needs two numbers the API
 doesn't send, so the frontend calculates them **for display only**. Nothing is sent back or charged:
 
-- **Price per point**: `priceCents / points` («≈ $0.083 للنقطة الواحدة»).
-- **Saving %**: see the table above.
+- **Bonus %**: see the table above.
 - **Balance after purchase**: `wallet.pointsAvailable + package.points` («رصيدك بعد الشراء»).
 
 **Backend action.** Confirm that calculating these on the frontend is acceptable, or return them:
-`pricePerPointCents` and `savingPct` on each package. The balance after purchase can stay on the
+`bonusPct` on each package. The balance after purchase can stay on the
 frontend, because the real balance always comes from `GET /wallet` after the payment is `PAID`.
 
 ## 3. Confirm the package catalog
 
 The OpenAPI example says _Starter 220 = $20, Growth 400 = $35, Scale 600 = $50_. The design and
-the MSW mocks use **Starter 150 = $15, Growth 300 = $25, Scale 550 = $45**. The frontend shows
+the MSW mocks use **Starter 150 = $15, Growth 300 = $25, Scale 600 = $45**. The frontend shows
 whatever the API returns, so this only needs a decision about the seed data. Tell us which catalog
 is final.
 
