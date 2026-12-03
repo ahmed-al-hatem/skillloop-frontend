@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState, type FocusEvent } from 'react';
 import { cn } from '@/shared/lib/cn';
-import { TOAST_DURATION_MS, type ToastItem, type ToastVariant } from '@/shared/lib/toast';
+import {
+  getToastDuration,
+  TOAST_DURATION_MS,
+  type ToastItem,
+  type ToastVariant,
+} from '@/shared/lib/toast';
 import { Button } from './Button';
 
 const styles: Record<ToastVariant, { card: string; icon: string; bar: string; path: string }> = {
@@ -30,7 +35,7 @@ export type ToastProps = {
 };
 
 /**
- * One toast card. Hides itself after 4.5 s; the timer (and the duration bar) pause while
+ * One toast card. Hides itself after its duration (4.5 s, or 7 s with an action); the timer (and the duration bar) pause while
  * the pointer is over it or focus is inside it. Rendered by ToastViewport — use `useToast()`.
  */
 export function Toast({ toast, onDismiss }: ToastProps) {
@@ -38,7 +43,8 @@ export function Toast({ toast, onDismiss }: ToastProps) {
   const [isPaused, setIsPaused] = useState(false);
   const isHovered = useRef(false);
   const isFocused = useRef(false);
-  const remaining = useRef(TOAST_DURATION_MS);
+  const duration = getToastDuration(toast);
+  const remaining = useRef(duration);
 
   useEffect(() => {
     if (isPaused) return;
@@ -139,7 +145,8 @@ export function Toast({ toast, onDismiss }: ToastProps) {
       <span
         aria-hidden="true"
         className={cn(
-          'absolute start-0 bottom-0 h-1 animate-toast-progress motion-reduce:hidden',
+          'absolute start-0 bottom-0 h-1 motion-reduce:hidden',
+          duration > TOAST_DURATION_MS ? 'animate-toast-progress-long' : 'animate-toast-progress',
           isPaused && '[animation-play-state:paused]',
           style.bar,
         )}

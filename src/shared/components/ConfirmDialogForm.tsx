@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode, type Ref } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/shared/components/ui/Button';
@@ -35,6 +35,8 @@ export type ConfirmDialogFormProps = {
   /** Shown on the confirm button while pending, e.g. "جارٍ الأرشفة…". */
   pendingLabel?: ReactNode;
   cancelLabel: ReactNode;
+  /** Ref to the cancel button, so the dialog can focus it first (never the confirm button). */
+  cancelRef?: Ref<HTMLButtonElement>;
   confirmVariant: 'primary' | 'destructive';
   isPending: boolean;
   /** Disables confirm and shows this text, e.g. "لا يمكن الأرشفة دون اتصال بالإنترنت." */
@@ -54,6 +56,7 @@ export function ConfirmDialogForm({
   confirmLabel,
   pendingLabel,
   cancelLabel,
+  cancelRef,
   confirmVariant,
   isPending: pending,
   disabledReason,
@@ -143,7 +146,13 @@ export function ConfirmDialogForm({
         </p>
       )}
       <div className="flex flex-wrap justify-end gap-2.5">
-        <Button variant="outline" onClick={onCancel} disabled={pending} className="h-11">
+        <Button
+          ref={cancelRef}
+          variant="outline"
+          onClick={onCancel}
+          disabled={pending}
+          className="h-11"
+        >
           {cancelLabel}
         </Button>
         <Button
