@@ -1,15 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiRequestError } from '@/shared/api/client';
 import { QUERY_RETRY } from '@/shared/constants/query';
-import type { CreateVerificationRequest, LinkInput, LinkUpdate } from '../schemas/profile.schema';
-import type { AddSkillRequest } from '../schemas/skill.schema';
+import type {
+  AddProfileCategoryRequest,
+  CreateVerificationRequest,
+  LinkInput,
+  LinkUpdate,
+} from '../schemas/profile.schema';
 import {
   addMyLink,
-  addMySkill,
+  addMyCategory,
   deleteMyLink,
-  deleteMySkill,
+  deleteMyCategory,
   getMyLinks,
-  getMySkills,
+  getMyCategories,
   getMyVerification,
   getPublicProfile,
   requestVerification,
@@ -19,7 +23,7 @@ import {
 export const profileKeys = {
   all: ['profile'] as const,
   links: () => [...profileKeys.all, 'links'] as const,
-  skills: () => [...profileKeys.all, 'skills'] as const,
+  categories: () => [...profileKeys.all, 'categories'] as const,
   verification: () => [...profileKeys.all, 'verification'] as const,
   publicProfiles: () => [...profileKeys.all, 'public'] as const,
   publicProfile: (id: string) => [...profileKeys.publicProfiles(), id] as const,
@@ -42,7 +46,7 @@ function useLinkMutation<TVars>(mutationFn: (vars: TVars) => Promise<unknown>) {
   });
 }
 
-/** Adds a link (`POST /me/links`). `LIMIT_REACHED` past `MAX_LINKS`. */
+/** Adds a link (`POST /me/links`). `LIMIT_REACHED` at the server's limit. */
 export function useAddMyLink() {
   return useLinkMutation((body: LinkInput) => addMyLink(body));
 }
@@ -98,29 +102,29 @@ export function usePublicProfile(id: string | undefined) {
   });
 }
 
-/** My skills, both kinds (`GET /me/skills`). */
-export function useMySkills() {
-  return useQuery({ queryKey: profileKeys.skills(), queryFn: getMySkills });
+/** The categories on my profile (`GET /me/categories`). */
+export function useMyCategories() {
+  return useQuery({ queryKey: profileKeys.categories(), queryFn: getMyCategories });
 }
 
-/** Skill writes change my skills and my public profile. */
-function useSkillMutation<TVars, TData>(mutationFn: (vars: TVars) => Promise<TData>) {
+/** Category writes change my categories and my public profile. */
+function useCategoryMutation<TVars, TData>(mutationFn: (vars: TVars) => Promise<TData>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: profileKeys.skills() });
+      void queryClient.invalidateQueries({ queryKey: profileKeys.categories() });
       void queryClient.invalidateQueries({ queryKey: profileKeys.publicProfiles() });
     },
   });
 }
 
-/** Adds a skill (`POST /me/skills`). */
-export function useAddMySkill() {
-  return useSkillMutation((body: AddSkillRequest) => addMySkill(body));
+/** Adds a category (`POST /me/categories`). */
+export function useAddMyCategory() {
+  return useCategoryMutation((body: AddProfileCategoryRequest) => addMyCategory(body));
 }
 
-/** Removes a skill (`DELETE /me/skills/{id}`). */
-export function useDeleteMySkill() {
-  return useSkillMutation((id: string) => deleteMySkill(id));
+/** Removes a category (`DELETE /me/categories/{id}`). */
+export function useDeleteMyCategory() {
+  return useCategoryMutation((id: string) => deleteMyCategory(id));
 }

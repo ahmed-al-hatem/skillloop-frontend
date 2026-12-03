@@ -18,7 +18,7 @@ const card = 'rounded-[14px] border border-border bg-surface-raised p-5';
 /**
  * `/users/:id` (design `ProfilePublic`): what anyone can see of a member. Never the email or the
  * phone (PROF-07). The member viewing their own profile gets a «هكذا يرى الآخرون ملفك» banner.
- * Skills are in the contract but have no place in the design yet (plan §2, conflict #1).
+ * Profile categories are in the contract and have no section in the current design.
  */
 export function PublicProfilePage() {
   const { id } = useParams<{ id: string }>();

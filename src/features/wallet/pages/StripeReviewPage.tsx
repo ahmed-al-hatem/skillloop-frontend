@@ -12,7 +12,7 @@ import { StripeRedirectCard } from '../components/StripeRedirectCard';
 import { TermsCheckbox } from '../components/TermsCheckbox';
 import { WalletIcon } from '../components/WalletIcon';
 import { useCheckoutPackage } from '../hooks/useCheckoutPackage';
-import { buyError, type BuyError } from '../lib/buyErrors';
+import { buyError, checkoutReturnTo, type BuyError } from '../lib/buyErrors';
 import { formatPrice } from '../lib/payments';
 import type { CheckoutLocationState } from './CheckoutMethodPage';
 
@@ -46,7 +46,7 @@ export function StripeReviewPage() {
     if (!accepted) return;
     setError(null);
     create.mutate(
-      { packageId: pkg.id, acceptTerms: true, method: 'STRIPE', returnTo },
+      { packageId: pkg.id, acceptTerms: true, returnTo: checkoutReturnTo(returnTo) },
       {
         onSuccess: ({ checkoutUrl: url }) => {
           if (url) setCheckoutUrl(url);

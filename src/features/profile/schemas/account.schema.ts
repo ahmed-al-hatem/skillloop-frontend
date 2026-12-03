@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PASSWORD_MAX, PASSWORD_MIN, PHONE_PATTERN } from '@/features/auth';
+import { NewPasswordSchema, PHONE_PATTERN } from '@/features/auth';
 
 /* Request bodies copied from openapi.yaml (components/schemas). */
 
@@ -44,12 +44,7 @@ export type UpdateMeRequest = z.input<typeof UpdateMeRequestSchema>;
 export const ChangePasswordRequestSchema = z
   .object({
     currentPassword: z.string().min(1, 'أدخل كلمة المرور الحالية'),
-    newPassword: z
-      .string()
-      .min(PASSWORD_MIN, `كلمة المرور ${PASSWORD_MIN} أحرف على الأقل`)
-      .max(PASSWORD_MAX, `كلمة المرور ${PASSWORD_MAX} حرفاً كحد أقصى`)
-      .regex(/\p{L}/u, 'كلمة المرور تحتاج حرفاً واحداً على الأقل')
-      .regex(/\d/, 'كلمة المرور تحتاج رقماً واحداً على الأقل'),
+    newPassword: NewPasswordSchema,
     newPasswordConfirmation: z.string().min(1, 'أعد كتابة كلمة المرور الجديدة'),
   })
   .refine((body) => body.newPassword === body.newPasswordConfirmation, {

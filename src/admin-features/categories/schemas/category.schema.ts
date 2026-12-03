@@ -15,6 +15,7 @@ export const CategorySchema = z.object({
   id: z.uuid(),
   nameAr: z.string(),
   nameEn: z.string(),
+  slug: z.string(),
   icon: z.string().nullable(),
   /** True only for the special «أخرى» category, which can never be deactivated. */
   isOther: z.boolean(),
@@ -44,10 +45,28 @@ const name = (label: string) =>
 
 const points = z.number({ error: 'أدخل عدد النقاط' }).int('أدخل رقماً صحيحاً').min(1, 'أكبر من صفر');
 
+export const categorySlug = z
+  .string()
+  .min(2)
+  .max(50)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'استخدم حروفاً إنجليزية صغيرة وأرقاماً وشرطات');
+export const categoryIcon = z.enum([
+  'design',
+  'programming',
+  'languages',
+  'music',
+  'cooking',
+  'business',
+  'digital-marketing',
+  'voice-over',
+  'ai-services',
+  'general',
+]);
+
 export const categoryFields = {
   nameAr: name('الاسم بالعربية'),
   nameEn: name('الاسم بالإنجليزية'),
-  icon: z.string().nullable().optional(),
+  icon: categoryIcon.optional(),
   baseRate: points,
   basePoints: points,
   minPoints: points,
@@ -63,7 +82,7 @@ export const maxNotBelowMin = {
 
 /** `CategoryCreate`: body of `POST /admin/categories`. */
 export const CategoryCreateSchema = z
-  .object(categoryFields)
+  .object({ ...categoryFields, slug: categorySlug })
   .refine((c) => c.maxPoints >= c.minPoints, maxNotBelowMin);
 export type CategoryCreate = z.infer<typeof CategoryCreateSchema>;
 

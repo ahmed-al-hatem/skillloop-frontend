@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 const EnvSchema = z.object({
-  VITE_API_URL: z.url(),
-  VITE_USE_MOCKS: z.enum(['true', 'false']).default('false'),
+  VITE_API_URL: z.union([z.url(), z.literal('')]).optional(),
+  VITE_USE_MOCKS: z.enum(['true', 'false']).optional(),
 });
 
 const parsed = EnvSchema.safeParse(import.meta.env);
@@ -13,7 +13,22 @@ if (!parsed.success) {
   );
 }
 
+const configuredUrl = parsed.data.VITE_API_URL || undefined;
+if (!configuredUrl && !import.meta.env.DEV && parsed.data.VITE_USE_MOCKS !== 'true') {
+  throw new Error('VITE_API_URL is required when mocks are not enabled.');
+}
+
+let useMocks = parsed.data.VITE_USE_MOCKS === 'true';
+
+export function setMockMode(enabled: boolean) {
+  useMocks = enabled;
+}
+
 export const env = {
-  API_URL: parsed.data.VITE_API_URL,
-  USE_MOCKS: parsed.data.VITE_USE_MOCKS === 'true',
+  API_URL: (configuredUrl ?? `${window.location.origin}/api/v1`).replace(/\/$/, ''),
+  MOCK_MODE: parsed.data.VITE_USE_MOCKS,
+  HAS_API_URL: Boolean(configuredUrl),
+  get USE_MOCKS() {
+    return useMocks;
+  },
 } as const;

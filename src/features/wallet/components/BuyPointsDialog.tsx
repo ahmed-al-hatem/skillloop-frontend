@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router';
+import { env } from '@/config/env';
 import { useCurrentUser } from '@/features/auth';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Button } from '@/shared/components/ui/Button';
@@ -138,7 +139,9 @@ export function BuyPointsDialog({
       <p className="text-xs text-muted-foreground">
         {blocked
           ? 'أكمل حسابك أولاً لتتمكن من الشراء.'
-          : 'بعد اختيار الباقة ستختار طريقة الدفع (بطاقة بنكية أو شام كاش) وتراجع الطلب.'}
+          : env.USE_MOCKS
+            ? 'بعد اختيار الباقة ستختار طريقة الدفع (بطاقة بنكية أو شام كاش) وتراجع الطلب.'
+            : 'بعد اختيار الباقة ستراجع الطلب وتتابع الدفع بالبطاقة البنكية.'}
       </p>
     </Dialog>
   );
