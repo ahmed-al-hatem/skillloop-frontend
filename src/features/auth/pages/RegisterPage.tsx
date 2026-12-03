@@ -6,7 +6,7 @@ import { RegisterForm } from '../components/RegisterForm';
 
 const t = authStrings.register;
 
-/** `/register` (guest only). After sign-up the member lands on `/check-email`. */
+/** `/register` (guest only). Unverified sign-ups continue to `/check-email`. */
 export function RegisterPage() {
   const [params] = useSearchParams();
   const next = params.get('next');

@@ -1,14 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState, type FocusEvent } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { useNavigate } from 'react-router';
 import { toApiError } from '@/shared/api/client';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { Label } from '@/shared/components/ui/Label';
 import { PasswordInput } from '@/shared/components/ui/PasswordInput';
 import { PhoneInput } from '@/shared/components/ui/PhoneInput';
-import { ROUTES } from '@/shared/constants/routes';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useRegister } from '../api/auth.queries';
 import { authStrings, getAuthErrorMessage } from '../auth.strings';
@@ -29,9 +27,8 @@ const t = authStrings.register;
 /** Pause in typing before the confirmation is compared with the password. */
 const CONFIRMATION_CHECK_DELAY = 200;
 
-/** Sign-up form (`POST /auth/register`). On success the member is logged in and sent to "check your email". */
+/** On success, the auth guard routes the new session based on the returned user. */
 export function RegisterForm() {
-  const navigate = useNavigate();
   const registerMutation = useRegister();
   const [formError, setFormError] = useState<string>();
   const {
@@ -85,7 +82,6 @@ export function RegisterForm() {
     if (registerMutation.isPending) return;
     setFormError(undefined);
     registerMutation.mutate(values, {
-      onSuccess: () => void navigate(ROUTES.checkEmail, { replace: true }),
       onError: showServerError,
     });
   };

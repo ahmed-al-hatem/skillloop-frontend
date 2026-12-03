@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
 import { apiError, withScenario } from '@/mocks/utils';
+import { mockWallets } from '@/mocks/wallet-balances';
 import {
   PHONE_PATTERN,
   NewPasswordSchema,
@@ -22,21 +23,6 @@ const ACCESS_TTL_SECONDS = 900;
 const REFRESH_TTL_MS = 30 * 86_400_000;
 const RESEND_COOLDOWN_MS = 60_000;
 const RESEND_PER_DAY = 5;
-
-/**
- * The member's balance from the fake `GET /wallet` (`__mock=off`: no delay or scenario), so `/me`
- * reports the same `pointsAvailable` after a purchase. Features can't import each other's mocks,
- * so it asks the other endpoint like the real server would read one table. `undefined` on error.
- */
-async function walletBalance(request: Request) {
-  const auth = request.headers.get('Authorization');
-  const res = await fetch(`${env.API_URL}/wallet?__mock=off`, {
-    headers: auth ? { Authorization: auth } : {},
-  });
-  if (!res.ok) return undefined;
-  const { pointsAvailable } = (await res.json()) as { pointsAvailable: number };
-  return pointsAvailable;
-}
 
 const findById = (id: string | undefined) => mockAccounts.find((a) => a.user.id === id);
 const findByEmail = (email: unknown) =>
@@ -116,6 +102,8 @@ function grantWelcomePoints(account: MockAccount) {
   if (!user.emailVerified || !user.phone || account.welcomeGranted) return null;
   user.pointsAvailable += WELCOME_POINTS;
   account.welcomeGranted = true;
+  const wallet = (mockWallets[user.id] ??= { pointsAvailable: 0, pointsHeld: 0 });
+  wallet.pointsAvailable += WELCOME_POINTS;
   return WELCOME_POINTS;
 }
 
@@ -179,10 +167,11 @@ export const authHandlers = [
 
     const account: MockAccount = {
       password,
-      user: { ...newMember({ fullName, email, phone, emailVerified: false }), hasPassword: true },
+      user: { ...newMember({ fullName, email, phone, emailVerified: true }), hasPassword: true },
     };
     mockAccounts.push(account);
-    sendEmailLink('verify', account);
+    grantWelcomePoints(account);
+    saveMockAccounts();
     return HttpResponse.json(authResponse(account), { status: 201 });
   }),
 
@@ -318,7 +307,8 @@ export const authHandlers = [
     if (!account) return apiError('UNAUTHENTICATED', 401);
     return HttpResponse.json({
       ...account.user,
-      pointsAvailable: (await walletBalance(request)) ?? account.user.pointsAvailable,
+      pointsAvailable:
+        mockWallets[account.user.id]?.pointsAvailable ?? account.user.pointsAvailable,
     });
   }),
 

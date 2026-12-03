@@ -30,7 +30,7 @@ export const authStrings = {
   },
   register: {
     title: 'أنشئ حسابك في SkillLoop',
-    subtitle: 'دقيقتان وتبدأ. بعد توثيق بريدك تصلك نقاط ترحيبية.',
+    subtitle: 'دقيقتان وتبدأ. تصلك نقاط ترحيبية عند تفعيل حسابك.',
     fullNameLabel: 'الاسم الكامل',
     phoneLabel: 'رقم الهاتف',
     passwordConfirmationLabel: 'تأكيد كلمة المرور',
