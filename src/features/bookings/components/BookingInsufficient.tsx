@@ -1,4 +1,5 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { useBuyPointsHref } from '@/features/wallet';
 import pointsIconUrl from '@/shared/assets/brand/points.svg';
 import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/lib/cn';
@@ -22,7 +23,7 @@ const num = (value: number, className?: string) => (
 
 /**
  * Screen C: not enough available points. Shows the gap and the two ways to get points.
- * Buying is only a link to the buy-points entry (the payment flow isn't part of this task).
+ * Buying opens the buy-points modal over this page.
  */
 export function BookingInsufficient({
   pricePoints,
@@ -31,6 +32,9 @@ export function BookingInsufficient({
   pointsNeeded,
   onBack,
 }: BookingInsufficientProps) {
+  // The buy modal opens over this page; after paying the member comes back to this booking.
+  const { pathname, search } = useLocation();
+  const buyHref = useBuyPointsHref({ need: pointsNeeded, returnTo: `${pathname}${search}` });
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 py-5 sm:gap-6 sm:px-6 sm:pt-6">
@@ -100,7 +104,7 @@ export function BookingInsufficient({
           </h3>
           <div className="grid gap-3 min-[480px]:grid-cols-2">
             <Link
-              to={ROUTES.buyPoints}
+              to={buyHref}
               className="relative flex flex-col gap-2 rounded-[18px] bg-accent p-4 text-foreground ring-2 ring-primary transition-colors ring-inset hover:bg-accent/70 focus-visible:ring-4 focus-visible:outline-none"
             >
               <span className="absolute end-3.5 top-3.5 inline-flex h-[22px] items-center rounded-full bg-secondary px-2 text-[11px] font-extrabold text-secondary-foreground">
@@ -134,7 +138,7 @@ export function BookingInsufficient({
         <button type="button" onClick={onBack} className={secondaryActionClass}>
           رجوع
         </button>
-        <Link to={ROUTES.buyPoints} className={cn(primaryActionClass, 'sm:flex-1')}>
+        <Link to={buyHref} className={cn(primaryActionClass, 'sm:flex-1')}>
           <img src={pointsIconUrl} alt="" className="size-[22px]" />
           اشترِ نقاطاً
         </Link>

@@ -36,6 +36,7 @@ function category([n, nameAr, nameEn, icon, pricing, isActive, servicesCount]: S
     id: uuid(n),
     nameAr,
     nameEn,
+    slug: nameEn.toLowerCase(),
     icon,
     isOther: false,
     sortOrder: n,

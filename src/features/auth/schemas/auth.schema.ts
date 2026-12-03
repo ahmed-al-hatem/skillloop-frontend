@@ -51,11 +51,11 @@ const email = z
 const phone = z.string().regex(PHONE_PATTERN, 'رقم الهاتف غير صحيح');
 
 /** 8–64 characters with at least one letter and one number. */
-const newPassword = z
+export const NewPasswordSchema = z
   .string()
   .min(PASSWORD_MIN, `كلمة المرور ${PASSWORD_MIN} أحرف على الأقل`)
   .max(PASSWORD_MAX, `كلمة المرور ${PASSWORD_MAX} حرفاً كحد أقصى`)
-  .regex(/\p{L}/u, 'كلمة المرور تحتاج حرفاً واحداً على الأقل')
+  .regex(/[A-Za-z]/, 'كلمة المرور تحتاج حرفاً لاتينياً واحداً على الأقل')
   .regex(/\d/, 'كلمة المرور تحتاج رقماً واحداً على الأقل');
 
 const PASSWORDS_DIFFER = 'كلمتا المرور غير متطابقتين';
@@ -77,7 +77,7 @@ export const RegisterRequestSchema = z
       .max(FULL_NAME_MAX, `الاسم ${FULL_NAME_MAX} حرف كحد أقصى`),
     email,
     phone,
-    password: newPassword,
+    password: NewPasswordSchema,
     passwordConfirmation: z.string().min(1, 'أعد كتابة كلمة المرور'),
   })
   .refine((body) => body.password === body.passwordConfirmation, {
@@ -102,7 +102,7 @@ export type ForgotPasswordRequest = z.infer<typeof ForgotPasswordRequestSchema>;
 export const ResetPasswordRequestSchema = z
   .object({
     token: z.string().min(1),
-    password: newPassword,
+    password: NewPasswordSchema,
     passwordConfirmation: z.string().min(1, 'أعد كتابة كلمة المرور'),
   })
   .refine((body) => body.password === body.passwordConfirmation, {
@@ -130,3 +130,10 @@ export const AuthResponseSchema = z.object({
   needsPhone: z.boolean(),
 });
 export type AuthResponse = z.infer<typeof AuthResponseSchema>;
+
+/** `VerifyEmailResponse` of `POST /auth/verify-email`. */
+export const VerifyEmailResponseSchema = z.object({
+  user: MeSchema,
+  welcomePointsGranted: z.number().int().positive().nullable(),
+});
+export type VerifyEmailResponse = z.infer<typeof VerifyEmailResponseSchema>;

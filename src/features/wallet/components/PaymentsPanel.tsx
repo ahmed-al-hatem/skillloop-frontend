@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { env } from '@/config/env';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Button } from '@/shared/components/ui/Button';
 import { usePayments } from '../api/payments.queries';
-import { PAYMENT_FILTERS, PAYMENT_STATUS } from '../lib/payments';
+import { PAYMENT_STATUS, paymentFilters } from '../lib/payments';
 import { WALLET_ICONS } from '../lib/transactionTypes';
 import type { Payment, PaymentStatus } from '../schemas/payment.schema';
 import { FilterChips } from './FilterChips';
@@ -85,7 +86,7 @@ export function PaymentsPanel({ onRetry }: PaymentsPanelProps) {
     <div className="flex flex-col gap-3.5">
       <FilterChips
         label="تصفية حسب الحالة"
-        options={PAYMENT_FILTERS}
+        options={paymentFilters(env.USE_MOCKS)}
         value={status}
         onChange={setStatus}
       />
