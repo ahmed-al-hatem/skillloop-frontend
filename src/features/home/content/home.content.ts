@@ -6,6 +6,9 @@ import catAiUrl from '../assets/cat-ai.svg';
 import catDesignUrl from '../assets/cat-design.svg';
 import catLanguagesUrl from '../assets/cat-languages.svg';
 import catProgrammingUrl from '../assets/cat-programming.svg';
+import featuredAdnanUrl from '../assets/featured-adnan.webp';
+import featuredLinazUrl from '../assets/featured-linaz.webp';
+import featuredMohammadUrl from '../assets/featured-mohammad.webp';
 import stepCreateUrl from '../assets/step-create.svg';
 import stepExchangeUrl from '../assets/step-exchange.svg';
 import stepFindUrl from '../assets/step-find.svg';
@@ -101,5 +104,98 @@ export const FAQS: Faq[] = [
     question: 'كيف يمكنني البدء وأنا لا أمتلك مهارة كافية؟',
     answer:
       'عادي جداً! تقدر تبدأ بمهارة بمهارات بسيطة تتقنها أو أدوات الذكاء الصنعي ومساعدات تنظيمية، ومع الوقت تكتسب خبرة ونقاط جديدة.',
+  },
+];
+
+export type LoopLeader = {
+  /** URL key: «عرض التفاصيل» opens `/?leader=<slug>`. */
+  slug: string;
+  name: string;
+  photoUrl: string;
+  /** One line on the card. */
+  skill: string;
+  /** Short profile («نبذة») in the dialog. */
+  bio: string;
+  session: {
+    title: string;
+    format: string;
+    duration: string;
+    mode: string;
+    about: string;
+    /** «ماذا ستتعلّم؟» */
+    outcomes: string[];
+  };
+  /** Skills page filter for «استكشف مهارات مشابهة»: `ROUTES.skills?category=<slug>`. */
+  category: { slug: string; name: string };
+};
+
+/**
+ * "رواد ال Loop" are hand-picked public figures shown to attract members (a marketing choice, not
+ * members from the API), so everything about them, including the details dialog, is page content.
+ * In reading order (right to left on screen).
+ */
+export const LOOP_LEADERS: LoopLeader[] = [
+  {
+    slug: 'adnan-yabroudi',
+    name: 'عدنان يبرودي',
+    photoUrl: featuredAdnanUrl,
+    skill: 'أساسيات استخدام الذكاء الاصطناعي في العمل',
+    bio: 'مهتم بأدوات الذكاء الاصطناعي ويحب يبسّطها للناس. أسلوبه عملي ومباشر: يعرض لك الأداة، تجربها معه خطوة بخطوة، وتطلع بشي تقدر تستخدمه بشغلك من أول يوم.',
+    session: {
+      title: 'الذكاء الاصطناعي في شغلك اليومي',
+      format: 'ورشة مباشرة',
+      duration: 'ساعتان',
+      mode: 'أونلاين',
+      about:
+        'جلسة عملية لكل شخص سمع كثير عن الذكاء الاصطناعي وما يعرف من وين يبدأ. نشتغل على أمثلة حقيقية من الدراسة والشغل، ونتعلّم كيف نكتب طلب واضح ونتأكد من النتيجة قبل ما نعتمد عليها.',
+      outcomes: [
+        'تكتب أوامر (Prompts) واضحة تعطيك نتيجة مفيدة من أول مرة.',
+        'توفّر وقتك بالمهام المتكررة: تلخيص، كتابة إيميلات، وترتيب أفكار.',
+        'تعرف حدود هذه الأدوات ومتى لازم تراجع شغلها بنفسك.',
+      ],
+    },
+    category: { slug: 'ai-services', name: 'الذكاء الاصطناعي' },
+  },
+  {
+    slug: 'mohammad-habash',
+    name: 'محمد حبش',
+    photoUrl: featuredMohammadUrl,
+    skill: 'التسويق عبر السوشال ميديا',
+    bio: 'شغوف بالتسويق الرقمي وبناء الحضور على السوشال ميديا. يركّز على الأساسيات اللي تفرق فعلاً: مين جمهورك، شو تبغى تقول له، وكيف تعرف إنك ماشي صح.',
+    session: {
+      title: 'ابنِ حضورك على السوشال ميديا',
+      format: 'جلسة مباشرة',
+      duration: 'ساعة ونص',
+      mode: 'أونلاين',
+      about:
+        'جلسة لأصحاب المشاريع الصغيرة ولكل من يحب يسوّق لنفسه. نحدد الجمهور والمنصة المناسبة، ونطلع بخطة محتوى بسيطة تقدر تمشي عليها بدون ميزانية كبيرة.',
+      outcomes: [
+        'تختار المنصة والجمهور الصح لمشروعك أو لاسمك.',
+        'تبني خطة محتوى أسبوعية بسيطة وسهلة الالتزام.',
+        'تقرأ أرقام صفحتك وتعرف شو لازم تغيّر.',
+      ],
+    },
+    category: { slug: 'digital-marketing', name: 'التسويق الرقمي' },
+  },
+  {
+    slug: 'linaz-art',
+    name: 'ليناز آرت',
+    photoUrl: featuredLinazUrl,
+    skill: 'الرسم الهندسي',
+    bio: 'فنانة تحب الخطوط الدقيقة والأشكال الهندسية. تؤمن إن الرسم مهارة تُكتسب بالتمرين وليست موهبة فقط، وتشرح بهدوء وصبر للمبتدئين.',
+    session: {
+      title: 'مدخل إلى الرسم الهندسي',
+      format: 'ورشة مباشرة',
+      duration: 'ساعتان',
+      mode: 'أونلاين',
+      about:
+        'ورشة للمبتدئين ما تحتاج خبرة سابقة، فقط ورقة وقلم ومسطرة وفرجار. نبدأ من الأشكال الأساسية ونوصل لزخرفة هندسية كاملة ترسمها بإيدك.',
+      outcomes: [
+        'تستخدم المسطرة والفرجار بدقة وثقة.',
+        'تبني أشكال وزخارف هندسية من الدائرة والمضلّعات.',
+        'تعرف كيف تتمرّن بنفسك وتطوّر مستواك بعد الورشة.',
+      ],
+    },
+    category: { slug: 'design', name: 'التصميم' },
   },
 ];
