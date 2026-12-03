@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin
+Disallow: /me
+Disallow: /wallet
+Disallow: /checkout
+Disallow: /check-email

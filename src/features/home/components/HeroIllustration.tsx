@@ -5,6 +5,13 @@ import spark1Url from '../assets/hero-spark-1.svg';
 import spark2Url from '../assets/hero-spark-2.svg';
 import spark3Url from '../assets/hero-spark-3.svg';
 import studentsUrl from '../assets/hero-students.webp';
+import students480Url from '../assets/hero-students-480.webp';
+import students800Url from '../assets/hero-students-800.webp';
+import students1320Url from '../assets/hero-students-1320.webp';
+
+// The image occupies 94% of the artwork column in HeroSection.
+const STUDENTS_SIZES =
+  '(min-width: 1440px) 654px, (min-width: 1280px) calc((100vw - 744px) * .94), (min-width: 1024px) calc((100vw - 133px) * .47), (min-width: 592px) 526px, calc((100vw - 32px) * .94)';
 
 /*
  * The Figma hero artwork (a 696 × 585 box). Every layer is placed in % of that box, so the
@@ -33,9 +40,14 @@ export function HeroIllustration() {
           className="h-[64.14%] w-[90.83%] max-w-none rotate-[17.28deg]"
         />
       </div>
-      {/* Transparent cut-out (600 × 401): drawn over the blobs, not clipped. */}
+      {/* Transparent cut-out drawn over the blobs. */}
       <img
-        src={studentsUrl}
+        src={students800Url}
+        srcSet={`${students480Url} 480w, ${students800Url} 800w, ${students1320Url} 1320w, ${studentsUrl} 1800w`}
+        sizes={STUDENTS_SIZES}
+        fetchPriority="high"
+        width={1800}
+        height={1203}
         alt=""
         className="absolute start-[6%] top-[13%] aspect-[600/401] w-[94%] max-w-none"
       />

@@ -75,7 +75,10 @@ export function SkillsPage() {
       </div>
 
       {/* Full-width grey band behind the cards (Figma: 16px vertical padding, #F7F7F7). */}
-      <section className="bg-results-band py-4" aria-label="نتائج البحث">
+      <section className="bg-results-band py-4" aria-labelledby="skills-results-title">
+        <h2 id="skills-results-title" className="sr-only">
+          نتائج البحث
+        </h2>
         <div className={PAGE_WIDTH}>
           <ServiceResults
             services={services}
