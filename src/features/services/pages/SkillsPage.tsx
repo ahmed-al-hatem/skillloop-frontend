@@ -2,7 +2,7 @@ import { SearchInput } from '@/shared/components/ui/SearchInput';
 import { cn } from '@/shared/lib/cn';
 import { useBrowseServices } from '../api/services.queries';
 import { CategoryFilterBar } from '../components/CategoryFilterBar';
-import { ServiceDetailsDialog } from '../components/ServiceDetailsDialog';
+import { DeferredServiceDetailsDialog } from '../components/DeferredServiceDetailsDialog';
 import { ServiceResults } from '../components/ServiceResults';
 import { ServiceResultsEmpty } from '../components/ServiceResultsEmpty';
 import { ServiceTypeFilter } from '../components/ServiceTypeFilter';
@@ -104,7 +104,7 @@ export function SkillsPage() {
         </div>
       </section>
 
-      <ServiceDetailsDialog
+      <DeferredServiceDetailsDialog
         serviceId={params.service}
         booking={params.book === '1'}
         onBook={filters.openBooking}
