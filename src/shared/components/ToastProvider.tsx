@@ -6,7 +6,11 @@ export type ToastProviderProps = {
   children: ReactNode;
 };
 
-/** Holds the toast list and renders the stack. Mounted once in src/app/providers.tsx. */
+/**
+ * Holds the toast list and renders the stack. Mounted once in src/app/providers.tsx.
+ * Showing a toast with the same variant and title as one already on screen replaces it (it moves
+ * to the end and its timer restarts) instead of stacking a duplicate.
+ */
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextId = useRef(0);
@@ -18,7 +22,12 @@ export function ToastProvider({ children }: ToastProviderProps) {
   const api = useMemo<ToastApi>(() => {
     const show: ToastApi['show'] = (toast) => {
       const id = ++nextId.current;
-      setToasts((current) => [...current, { ...toast, id }].slice(-TOAST_LIMIT));
+      setToasts((current) =>
+        [
+          ...current.filter((t) => t.variant !== toast.variant || t.title !== toast.title),
+          { ...toast, id },
+        ].slice(-TOAST_LIMIT),
+      );
       return id;
     };
     return {

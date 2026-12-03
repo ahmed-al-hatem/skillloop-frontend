@@ -86,6 +86,7 @@
   --duration-toast: 380ms;
   --duration-shimmer: 1.4s;
   --toast-auto-hide: 4.5s;
+  --toast-auto-hide-long: 7s;
 }
 
 [data-theme='light'] {
@@ -207,6 +208,8 @@
   --animate-toast-in: toast-in var(--duration-toast) cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
   /* The toast duration bar empties toward the start side over the auto-hide time. */
   --animate-toast-progress: toast-progress var(--toast-auto-hide) linear forwards;
+  /* Same bar for toasts with an action (Undo), which stay longer. */
+  --animate-toast-progress-long: toast-progress var(--toast-auto-hide-long) linear forwards;
 
   /* Brand fonts first; system fonts only as a fallback while they load. */
   --font-sans:

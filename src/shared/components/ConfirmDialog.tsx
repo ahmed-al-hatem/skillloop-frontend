@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { AlertDialog } from '@/shared/components/ui/AlertDialog';
 import type { DialogProps } from '@/shared/components/ui/Dialog';
 import { ConfirmDialogForm, type ConfirmDialogFormProps } from './ConfirmDialogForm';
@@ -9,7 +9,7 @@ export type { ConfirmReasonOptions } from './confirmDialogSchema';
 
 export type ConfirmDialogProps = Omit<
   ConfirmDialogFormProps,
-  'cancelLabel' | 'confirmVariant' | 'isPending' | 'onCancel'
+  'cancelLabel' | 'cancelRef' | 'confirmVariant' | 'isPending' | 'onCancel'
 > & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -35,6 +35,7 @@ export type ConfirmDialogProps = Omit<
 /**
  * Confirmation for risky actions, on `AlertDialog` (Esc closes, backdrop does not).
  * Confirm stays disabled until every shown field is valid; errors appear after blur or edit.
+ * Focus starts on Cancel (also when there are fields), so Enter never confirms by accident.
  * While pending, the dialog stays open with a spinner (Esc, cancel and fields are blocked).
  * When `onConfirm` resolves the dialog closes; when it rejects it stays open for a retry.
  *
@@ -62,6 +63,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const [submitting, setSubmitting] = useState(false);
   const pending = isPending || submitting;
+  const cancelRef = useRef<HTMLButtonElement>(null);
   const close = () => onOpenChange(false);
 
   return (
@@ -74,11 +76,13 @@ export function ConfirmDialog({
       iconTone={iconTone ?? (risk === 'high' ? 'danger' : 'warning')}
       size={risk === 'high' ? 'lg' : 'md'}
       dismissible={!pending}
+      initialFocusRef={cancelRef}
     >
       <ConfirmDialogForm
         {...formProps}
         risk={risk}
         cancelLabel={cancelLabel}
+        cancelRef={cancelRef}
         confirmVariant={confirmVariant ?? (risk === 'high' ? 'destructive' : 'primary')}
         isPending={pending}
         onCancel={close}
