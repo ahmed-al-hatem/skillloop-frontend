@@ -45,14 +45,24 @@ export function MyServiceCard({ service }: MyServiceCardProps) {
   // A paused service is greyed out; its actions stay at full strength so it can be reactivated.
   const dim = paused ? 'opacity-55' : undefined;
 
-  const setStatus = async (status: ServiceStatus) => {
+  const setStatus = async (status: ServiceStatus, isUndo = false) => {
+    // Captured now, so undo still restores the right status after the card re-renders.
+    const previous = service.status;
     try {
       await changeStatus.mutateAsync({ id: service.id, status });
-      toast.success(status === 'ARCHIVED' ? 'أُرشفت الخدمة' : ACTIONS[status].done);
     } catch (cause) {
       const error = toApiError(cause);
       toast.error('لم تتغير حالة الخدمة', { description: ERRORS[error.code] ?? error.message });
       throw cause;
+    }
+    if (status === 'ARCHIVED') {
+      toast.success('أُرشفت الخدمة');
+    } else if (isUndo) {
+      toast.success('أُعيدت الخدمة كما كانت');
+    } else {
+      toast.success(ACTIONS[status].done, {
+        action: { label: 'تراجع', onClick: () => void setStatus(previous, true).catch(() => {}) },
+      });
     }
   };
 
