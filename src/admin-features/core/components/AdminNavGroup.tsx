@@ -24,7 +24,7 @@ export function AdminNavGroup({ label, phase, items, counts }: AdminNavGroupProp
       {label && (
         <div
           id={labelId}
-          className="flex items-center gap-2 px-3.5 pb-1.5 text-xs font-semibold text-subtle-foreground"
+          className="flex items-center gap-2 px-3.5 pb-1.5 text-[12px] font-semibold text-subtle-foreground"
         >
           <span className="flex-1">{label}</span>
           {phase && <PhaseTag phase={phase} />}

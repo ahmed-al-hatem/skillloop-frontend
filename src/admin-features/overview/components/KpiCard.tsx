@@ -40,10 +40,10 @@ export function KpiCard({ label, value, format, to, sub, points, trend }: KpiCar
         !trend && 'pb-5',
       )}
     >
-      <span className="text-sm font-semibold">{label}</span>
+      <span className="text-[14px] font-semibold">{label}</span>
       <span className="flex items-center justify-between gap-2.5">
         <span className="inline-flex items-center gap-2">
-          <bdi dir="ltr" className="font-latin text-3xl leading-tight font-bold tracking-tight">
+          <bdi dir="ltr" className="font-latin text-[30px] leading-[1.15] font-bold tracking-tight">
             {format(value)}
           </bdi>
           {points && <img src={pointsIconUrl} alt="نقطة" className="size-6 shrink-0" />}
@@ -52,7 +52,7 @@ export function KpiCard({ label, value, format, to, sub, points, trend }: KpiCar
           <bdi
             dir="ltr"
             className={cn(
-              'rounded-md border border-current/30 px-2 py-1.25 font-latin text-xs leading-none font-semibold',
+              'rounded-md border border-current/30 px-2 py-1.25 font-latin text-[12px] leading-none font-semibold',
               chipTones[trend.sentiment],
             )}
           >

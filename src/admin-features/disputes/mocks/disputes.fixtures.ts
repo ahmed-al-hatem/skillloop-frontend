@@ -152,6 +152,7 @@ function buildDispute(s: Seed): AdminDispute {
   };
 }
 
+/* The open ones follow the admin design: #D-1042 (61h), #D-1047 (52h) and #D-1051 (20h). */
 const seeds: Seed[] = [
   {
     n: 1,
@@ -162,19 +163,52 @@ const seeds: Seed[] = [
     points: 25,
     reason: 'PROVIDER_NO_SHOW',
     description: 'لم ينضم مقدّم الخدمة إلى مكالمة Zoom في الموعد المتفق عليه.',
-    openedHoursAgo: 70,
+    openedHoursAgo: 18,
   },
   {
     n: 2,
     receiver: 2,
     provider: 3,
-    service: 'تصميم شعار لمشروع ناشئ',
+    service: 'تصميم شعار لمتجر قهوة',
     type: 'DELIVERABLE',
     points: 40,
     reason: 'NOT_AS_DESCRIBED',
     description: 'الشعار المسلَّم لا يطابق الوصف المتفق عليه في الطلب.',
-    openedHoursAgo: 30,
-    response: 'سلّمت ثلاث نسخ حسب الوصف، والصور مرفقة.',
+    openedHoursAgo: 61,
+  },
+  {
+    n: 7,
+    receiver: 0,
+    provider: 4,
+    service: 'دروس إنجليزي محادثة (4 جلسات)',
+    type: 'SESSION',
+    points: 60,
+    reason: 'POOR_QUALITY',
+    description: 'لم تلتزم الجلسات بالمحتوى المتفق عليه.',
+    openedHoursAgo: 52,
+    response: 'التزمت بالخطة المرسلة، والصور مرفقة.',
+  },
+  {
+    n: 8,
+    receiver: 5,
+    provider: 1,
+    service: 'مراجعة سيرة ذاتية',
+    type: 'DELIVERABLE',
+    points: 15,
+    reason: 'OTHER',
+    description: 'وصل الملف بصيغة مختلفة عن المطلوبة.',
+    openedHoursAgo: 3,
+  },
+  {
+    n: 11,
+    receiver: 3,
+    provider: 2,
+    service: 'ترجمة ملف تقني إلى العربية',
+    type: 'DELIVERABLE',
+    points: 35,
+    reason: 'NOT_DELIVERED',
+    description: 'مرّ الموعد النهائي ولم يصل أي ملف.',
+    openedHoursAgo: 20 + 1 / 3,
   },
   {
     n: 3,

@@ -5,16 +5,15 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { ROUTES } from '@/shared/constants/routes';
 import { formatNumber } from '@/shared/lib/format';
+import { CHART_STATUS_ORDER } from '../constants';
 import type { AdminDashboard } from '../schemas/dashboard.schema';
-
-const knownStatuses = Object.keys(BOOKING_STATUS_LABELS) as (keyof typeof BOOKING_STATUS_LABELS)[];
 
 /**
  * The 8 contract statuses in a fixed order (missing ones show 0), then any status the backend
  * adds later under its raw name, so a new value never disappears from the chart.
  */
 function toItems(counts: AdminDashboard['bookingsByStatus']): BarChartItem[] {
-  const known = knownStatuses.map<BarChartItem>((status) => ({
+  const known = CHART_STATUS_ORDER.map<BarChartItem>((status) => ({
     id: status,
     label: BOOKING_STATUS_LABELS[status],
     value: counts[status] ?? 0,
@@ -40,18 +39,21 @@ export function BookingsByStatusCard({ counts, isLoading }: BookingsByStatusCard
     <section
       aria-labelledby="bookings-chart-title"
       // overflow-x-clip: the hidden bar tooltips must not widen the page on phones.
-      className="flex min-w-0 flex-col gap-4 overflow-x-clip rounded-xl border bg-surface p-5 lg:col-span-2"
+      className="flex min-w-0 flex-col gap-4 overflow-x-clip rounded-xl border bg-surface px-5.5 py-5 lg:col-span-2"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="bookings-chart-title" className="font-bold">
+          <h2 id="bookings-chart-title" className="text-[16px] font-bold">
             الحجوزات حسب الحالة
           </h2>
           {isLoading ? (
             <Skeleton className="mt-1.5 h-3 w-48" />
           ) : (
             <p className="mt-1 text-[13px] text-muted-foreground">
-              العدد الحالي لكل حالة · المجموع <span dir="ltr">{formatNumber(total)}</span>
+              العدد الحالي لكل حالة من الحالات الثماني · المجموع{' '}
+              <bdi dir="ltr" className="font-latin font-semibold">
+                {formatNumber(total)}
+              </bdi>
             </p>
           )}
         </div>
