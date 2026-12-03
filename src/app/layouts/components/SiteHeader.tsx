@@ -10,6 +10,7 @@ import { cn } from '@/shared/lib/cn';
 import bellUrl from '../assets/bell.svg';
 import unreadBellUrl from '../assets/bell_n.svg';
 import { HeaderPoints } from './HeaderPoints';
+import { headerIconButtonClass, headerPointsClass } from './headerStyles';
 import { MemberLogoutDialog } from './MemberLogoutDialog';
 import { MobileMenu } from './MobileMenu';
 import { mobileMenuItemClass } from './mobileMenuStyles';
@@ -110,34 +111,41 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
 
   const actions = sessionLoading ? (
     // Neutral placeholder while the session is checked, instead of flashing «تسجيل دخول».
-    <span role="status" aria-label="جارٍ التحقق من تسجيل الدخول" className="flex items-center gap-3">
-      <Skeleton className="h-9 w-20 rounded-full" />
-      <Skeleton className="size-10 rounded-full" />
+    <span role="status" aria-label="جارٍ التحقق من تسجيل الدخول" className="flex items-center gap-2">
+      <Skeleton className="h-11 w-24 rounded-full" />
+      <Skeleton className="size-11 rounded-full" />
+      <Skeleton className="size-11 rounded-full" />
     </span>
   ) : user ? (
+    // Balance · | · utilities · account (the account sits at the far end of the bar).
     <>
-      <HeaderPoints onNavigate={close} />
+      <HeaderPoints onNavigate={close} className={headerPointsClass} />
+      <span aria-hidden="true" className="mx-2 h-6 w-px bg-border" />
+      <ThemeToggle className={headerIconButtonClass} />
       <Link
         to={ROUTES.notifications}
         onClick={close}
         aria-label={hasUnreadNotifications ? 'الإشعارات، توجد إشعارات غير مقروءة' : 'الإشعارات'}
-        // 44px touch target around the 24px bell; the negative margin keeps the layout as it was.
-        className="-m-2.5 inline-flex shrink-0 rounded-md p-2.5"
+        className={headerIconButtonClass}
       >
         <img src={hasUnreadNotifications ? unreadBellUrl : bellUrl} alt="" className="size-6" />
       </Link>
+      <UserMenu user={user} onLogout={askLogout} />
     </>
   ) : (
-    <Link
-      to={ROUTES.login}
-      onClick={close}
-      className={cn(
-        buttonClass,
-        'border border-foreground text-foreground hover:bg-accent light:border-primary light:text-primary',
-      )}
-    >
-      تسجيل دخول
-    </Link>
+    <>
+      <ThemeToggle className={headerIconButtonClass} />
+      <Link
+        to={ROUTES.login}
+        onClick={close}
+        className={cn(
+          buttonClass,
+          'ms-2 border border-foreground text-foreground hover:bg-accent light:border-primary light:text-primary',
+        )}
+      >
+        تسجيل دخول
+      </Link>
+    </>
   );
 
   return (
@@ -162,11 +170,7 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
           {navLinks(false)}
         </nav>
 
-        <div className="hidden items-center gap-4 justify-self-end lg:flex">
-          <ThemeToggle />
-          {actions}
-          {user && <UserMenu user={user} onLogout={askLogout} />}
-        </div>
+        <div className="hidden items-center gap-1 justify-self-end lg:flex">{actions}</div>
 
         <button
           type="button"

@@ -16,7 +16,11 @@ export function UserMenu({ user, onLogout }: UserMenuProps) {
 
   return (
     <DropdownMenu
-      trigger={<Avatar name={user.fullName} src={user.photoUrl} size="md" decorative />}
+      trigger={
+        <Avatar name={user.fullName} src={user.photoUrl} size="md" className="size-10" decorative />
+      }
+      className="ms-1"
+      triggerClassName="size-11 transition-colors duration-micro hover:bg-accent"
       triggerLabel={`قائمة الحساب: ${user.fullName}`}
       label="قائمة الحساب"
       header={
