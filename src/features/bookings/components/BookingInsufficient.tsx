@@ -41,12 +41,12 @@ export function BookingInsufficient({
         <section
           role="alert"
           aria-labelledby="booking-short-title"
-          className="flex flex-col gap-4 rounded-[22px] bg-warning-muted p-4 sm:gap-[18px] sm:p-[22px]"
+          className="flex flex-col gap-4 rounded-[22px] bg-accent p-4 sm:gap-[18px] sm:p-[22px]"
         >
           <div className="flex items-center gap-3 sm:gap-4">
             <span className="relative flex size-14 shrink-0 items-center justify-center sm:size-[72px]">
               <img src={pointsIconUrl} alt="" className="size-12 -rotate-10 sm:size-[60px]" />
-              <span className="absolute -start-0.5 bottom-0 flex size-[26px] items-center justify-center rounded-full border-3 border-warning-muted bg-warning text-warning-foreground">
+              <span className="absolute -start-0.5 bottom-0 flex size-[26px] items-center justify-center rounded-full border-3 border-accent bg-primary text-primary-foreground">
                 <BookingIcon name="minus" strokeWidth={3.5} className="size-3" />
               </span>
             </span>
@@ -55,7 +55,7 @@ export function BookingInsufficient({
                 رصيدك لا يكفي لهذا الحجز
               </h3>
               <p className="text-sm leading-relaxed sm:text-[15px]">
-                تنقصك {num(pointsNeeded, 'text-xl font-extrabold text-warning sm:text-[22px]')} نقطة
+                تنقصك {num(pointsNeeded, 'text-xl font-extrabold text-primary sm:text-[22px]')} نقطة
                 لإتمام الحجز.
               </p>
             </div>
@@ -68,7 +68,7 @@ export function BookingInsufficient({
               aria-label={`رصيدك ${formatPoints(pointsAvailable)} من ${formatPoints(pricePoints)} نقطة`}
               className={cn(
                 'h-3.5 w-full appearance-none overflow-hidden rounded-full',
-                'bg-[repeating-linear-gradient(-45deg,color-mix(in_oklab,var(--warning)_28%,var(--surface))_0_6px,var(--surface)_6px_12px)]',
+                'bg-[repeating-linear-gradient(-45deg,color-mix(in_oklab,var(--primary)_28%,var(--surface))_0_6px,var(--surface)_6px_12px)]',
                 '[&::-webkit-progress-bar]:bg-transparent',
                 '[&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary',
                 '[&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary',
@@ -81,9 +81,9 @@ export function BookingInsufficient({
                 <dd className="font-extrabold">{num(pointsAvailable)}</dd>
               </div>
               <div className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="size-2.5 rounded-[3px] bg-warning/40" />
-                <dt className="text-warning">الناقص</dt>
-                <dd className="font-extrabold text-warning">{num(pointsNeeded)}</dd>
+                <span aria-hidden="true" className="size-2.5 rounded-[3px] bg-primary/30" />
+                <dt className="text-primary">الناقص</dt>
+                <dd className="font-extrabold text-primary">{num(pointsNeeded)}</dd>
               </div>
               <div className="flex items-center gap-1.5">
                 <dt className="text-muted-foreground">سعر الخدمة</dt>
@@ -119,7 +119,7 @@ export function BookingInsufficient({
               </span>
             </Link>
             <Link
-              to={ROUTES.newService}
+              to={ROUTES.myServices}
               className="flex flex-col gap-2 rounded-[18px] border border-border p-4 text-foreground transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
             >
               <span className="flex size-10 items-center justify-center rounded-xl bg-success-muted text-success">

@@ -17,7 +17,7 @@ export function CtaSection() {
       />
       <div className="mt-4 flex justify-center">
         <Link
-          to={user ? ROUTES.newService : ROUTES.register}
+          to={user ? ROUTES.myServices : ROUTES.register}
           className="inline-flex h-12 w-full max-w-[372px] items-center justify-center rounded-xl bg-primary px-4 text-xl font-bold text-primary-foreground transition-colors hover:bg-primary/90"
         >
           ابدأ الآن
