@@ -41,6 +41,8 @@ export const ROUTES = {
   /** Wallet tab with the buy-points dialog open. */
   buyPoints: '/me?tab=wallet&buy=1',
   newService: '/me/services/new',
+  /** «خدماتي» on the profile tab, where the add-service card is (scrolled to by its id). */
+  myServices: '/me#my-services',
   /**
    * Payment result after the gateway (`GET /payments/{id}`). Must match the return link the backend
    * gives the gateway (plan §2.1).
