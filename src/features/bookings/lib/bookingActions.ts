@@ -100,7 +100,7 @@ export function confirmCopy(
     CONFIRM: {
       title: session ? 'تأكيد إتمام الجلسة؟' : 'تأكيد الاستلام؟',
       effect: `تنتقل ${b.pricePoints} نقطة من رصيدك المحجوز إلى ${who}. لا يمكن التراجع بعد التأكيد.`,
-      confirmLabel: 'أكّد',
+      confirmLabel: 'أكّد وحوّل النقاط',
       done: ['اكتمل الحجز', `انتقلت النقاط إلى ${who}. يمكنك تقييمه الآن.`],
       risk: 'medium',
     },

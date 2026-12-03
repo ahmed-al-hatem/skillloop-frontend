@@ -143,7 +143,7 @@ export function ProfilePhoto({ user }: ProfilePhotoProps) {
         confirmVariant="destructive"
         title="إزالة صورتك؟"
         description="سيظهر الحرف الأول من اسمك مكانها."
-        confirmLabel="إزالة"
+        confirmLabel="إزالة الصورة"
         pendingLabel="جارٍ الإزالة…"
         isPending={remove.isPending}
         onConfirm={async () => {

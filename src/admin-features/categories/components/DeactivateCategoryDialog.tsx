@@ -82,7 +82,7 @@ export function DeactivateCategoryDialog({
         </ul>
       }
       cancelLabel="إبقاؤه مفعّلاً"
-      confirmLabel="إلغاء التفعيل"
+      confirmLabel="إلغاء تفعيل التصنيف"
       pendingLabel="جارٍ إلغاء التفعيل…"
       disabledReason={isOnline ? undefined : 'لا يمكن إلغاء التفعيل دون اتصال بالإنترنت.'}
       onConfirm={confirm}
