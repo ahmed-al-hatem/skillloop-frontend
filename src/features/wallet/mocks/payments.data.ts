@@ -13,7 +13,7 @@ export const mockBuyBlocks: Record<string, 'EMAIL_NOT_VERIFIED' | 'PHONE_REQUIRE
   '7e4a1b9c-2d6f-4c8e-a5b7-1c9d3e5f7a2b': 'PHONE_REQUIRED',
 };
 
-/** The contract's initial packages: Starter 150 = $15, Growth 300 = $25, Scale 550 = $45 (as in the design). */
+/** Initial packages: Starter 150 = $15, Growth 300 = $25, Scale 600 = $45. */
 export const mockPackages: PointPackage[] = [
   {
     id: 'a0c1e2f3-0001-4b5c-9d6e-7f8a9b0c1d2e',
@@ -40,7 +40,7 @@ export const mockPackages: PointPackage[] = [
     code: 'SCALE',
     nameAr: 'باقة التوسّع',
     nameEn: 'Scale',
-    points: 550,
+    points: 600,
     priceCents: 4500,
     currency: 'USD',
     sortOrder: 3,

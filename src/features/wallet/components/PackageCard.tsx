@@ -5,11 +5,10 @@ import { cn } from '@/shared/lib/cn';
 import { formatPoints } from '@/shared/lib/format';
 import {
   balanceAfterPurchase,
+  bonusPct,
   formatMoney,
   packageDescription,
-  savingPct,
 } from '../lib/packageDisplay';
-import { formatPerPoint } from '../lib/perPoint';
 import type { PointPackage } from '../schemas/payment.schema';
 import { WalletIcon } from './WalletIcon';
 
@@ -40,22 +39,22 @@ export type PackageCardProps = {
 const ctaBase =
   'inline-flex h-12 w-full items-center justify-center rounded-xl text-base font-bold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised focus-visible:outline-none';
 
-type RowProps = { tone?: 'normal' | 'saving'; children: React.ReactNode };
+type RowProps = { tone?: 'normal' | 'bonus'; children: React.ReactNode };
 
 function Row({ tone = 'normal', children }: RowProps) {
-  const saving = tone === 'saving';
+  const bonus = tone === 'bonus';
   return (
     <li className="flex items-center gap-2.5 text-sm">
       <span
         aria-hidden="true"
         className={cn(
           'flex size-5 shrink-0 items-center justify-center rounded-md',
-          saving ? 'bg-secondary text-secondary-foreground' : 'bg-accent text-primary',
+          bonus ? 'bg-secondary text-secondary-foreground' : 'bg-accent text-primary',
         )}
       >
         <WalletIcon d={CHECK} className="size-3" />
       </span>
-      <span className={cn(saving && 'font-bold text-success')}>{children}</span>
+      <span className={cn(bonus && 'font-bold text-success')}>{children}</span>
     </li>
   );
 }
@@ -77,9 +76,8 @@ export function PackageCard({
   balanceUnavailable = false,
 }: PackageCardProps) {
   const highlighted = Boolean(badge);
-  const perPoint = formatPerPoint(pkg.priceCents, pkg.points, pkg.currency);
   const description = packageDescription(pkg.code);
-  const saving = savingPct(pkg);
+  const bonus = bonusPct(pkg);
   const hover = !disabled;
   const ctaTone = highlighted
     ? cn('bg-primary text-primary-foreground', hover && 'hover:bg-primary/90')
@@ -121,20 +119,12 @@ export function PackageCard({
         />
         <span className="text-sm font-bold text-muted-foreground">نقطة</span>
       </div>
-      <b dir="ltr" className="mt-2 text-center font-latin text-[28px] leading-tight text-primary">
+      <b
+        dir="ltr"
+        className="mt-2 mb-4 text-center font-latin text-[28px] leading-tight text-primary"
+      >
         {formatMoney(pkg.priceCents, pkg.currency)}
       </b>
-      <p className="mt-1 mb-4 text-center text-xs text-muted-foreground">
-        {perPoint && (
-          <>
-            ≈{' '}
-            <bdi dir="ltr" className="font-latin">
-              {perPoint}
-            </bdi>{' '}
-            للنقطة الواحدة
-          </>
-        )}
-      </p>
       {disabled ? (
         <button
           type="button"
@@ -152,10 +142,10 @@ export function PackageCard({
       )}
       <ul className="mt-4 flex flex-col gap-3.5">
         <Row>{num(pkg.points)} نقطة تُضاف إلى رصيدك</Row>
-        <Row tone={saving > 0 ? 'saving' : 'normal'}>
-          {saving > 0 ? (
+        <Row tone={bonus > 0 ? 'bonus' : 'normal'}>
+          {bonus > 0 ? (
             <>
-              توفير <bdi dir="ltr">{saving}%</bdi> عن السعر المرجعي
+              <bdi dir="ltr">{bonus}%</bdi> هدية نقاط
             </>
           ) : (
             'بالسعر المرجعي للنقطة'
