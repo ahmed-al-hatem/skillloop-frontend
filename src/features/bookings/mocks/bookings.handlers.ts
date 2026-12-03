@@ -177,8 +177,8 @@ export const bookingsHandlers = [
       return apiError('ALREADY_REVIEWED', 409, undefined, 'قيّمت هذا الحجز من قبل');
     if (!b.allowedActions.includes('REVIEW')) return apiError('INVALID_STATE_TRANSITION', 409);
     const finishedAt = Date.parse(b.completedAt ?? b.updatedAt);
-    if (Date.now() - finishedAt > 14 * 86_400_000)
-      return apiError('REVIEW_WINDOW_CLOSED', 422, undefined, 'انتهت مهلة التقييم (14 يوماً)');
+    if (Date.now() - finishedAt > 2 * 86_400_000)
+      return apiError('REVIEW_WINDOW_CLOSED', 422, undefined, 'انتهت مهلة التقييم (يومان)');
 
     const body = (await request.json().catch(() => ({}))) as {
       rating?: unknown;

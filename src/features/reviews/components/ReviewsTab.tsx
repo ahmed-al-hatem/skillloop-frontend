@@ -54,7 +54,7 @@ export function ReviewsTab({ userId, ratingAvg, ratingCount }: ReviewsTabProps) 
         <EmptyState
           icon={starIcon}
           title="لم تصلك تقييمات من العملاء بعد"
-          description="بعد إتمام أي حجز على خدماتك، يستطيع العميل تقييمك مرة واحدة خلال 14 يوماً."
+          description="بعد إتمام أي حجز على خدماتك، يستطيع العميل تقييمك مرة واحدة خلال يومين."
           className="border-none"
         />
       );

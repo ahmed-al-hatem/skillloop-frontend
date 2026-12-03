@@ -19,7 +19,7 @@ export type BookingReviewDialogProps = {
   onClose: () => void;
 };
 
-/** Review the other side once, within 14 days of completion (`POST /bookings/{id}/review`). */
+/** Review the other side once, within 2 days of completion (`POST /bookings/{id}/review`). */
 export function BookingReviewDialog({ booking, onClose }: BookingReviewDialogProps) {
   const mutation = useCreateReview();
   const toast = useToast();
@@ -58,7 +58,7 @@ export function BookingReviewDialog({ booking, onClose }: BookingReviewDialogPro
         open
         onOpenChange={(open) => !open && guard.requestClose()}
         title={`قيّم ${who}`}
-        description="يظهر تقييمك في ملفه العام. يمكنك التقييم مرة واحدة خلال 14 يوماً من إتمام الحجز."
+        description="يظهر تقييمك في ملفه العام. يمكنك التقييم مرة واحدة خلال يومين من إتمام الحجز."
         footer={
           <>
             <Button variant="outline" onClick={guard.requestClose} disabled={mutation.isPending}>

@@ -73,7 +73,7 @@ export async function runBookingAction(
   return BookingDetailsSchema.parse(res.data);
 }
 
-/** `POST /bookings/{id}/review` — once per side, COMPLETED or RESOLVED, within 14 days. */
+/** `POST /bookings/{id}/review` — once per side, COMPLETED or RESOLVED, within 2 days (product decision; the backend default is 14 until changed). */
 export async function createReview(id: string, body: ReviewForm): Promise<Review> {
   const res = await api.post(`/bookings/${id}/review`, {
     rating: body.rating,

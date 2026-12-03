@@ -123,9 +123,9 @@ const SEEDS: Seed[] = [
   s(1, R, 'PENDING', 'SESSION', 'محادثة إنجليزية للمبتدئين', 90, people.reem, 4 * HOUR, 44),
   s(2, R, 'ACCEPTED', 'SESSION', 'حصة جيتار للمبتدئين', 120, people.samer, 2 * DAY),
   s(3, R, 'DELIVERED', 'DELIVERABLE', 'تصميم شعار لمشروع ناشئ', 250, people.sara, 5 * DAY),
-  s(4, R, 'COMPLETED', 'SESSION', 'مراجعة سيرة ذاتية', 80, people.ziad, 9 * DAY),
+  s(4, R, 'COMPLETED', 'SESSION', 'مراجعة سيرة ذاتية', 80, people.ziad, 4 * DAY),
   s(5, R, 'DISPUTED', 'DELIVERABLE', 'تعليق صوتي لإعلان قصير', 150, people.noura, 12 * DAY),
-  s(6, R, 'RESOLVED', 'DELIVERABLE', 'ترجمة مقال تقني', 110, people.khaled, 20 * DAY),
+  s(6, R, 'RESOLVED', 'DELIVERABLE', 'ترجمة مقال تقني', 110, people.khaled, 5 * DAY),
   s(7, R, 'DECLINED', 'SESSION', 'أساسيات التصوير بالجوال', 70, people.dana, 15 * DAY),
   s(8, R, 'CANCELLED', 'SESSION', 'تحضير لمقابلة عمل', 100, people.yousef, 25 * DAY),
   // Booked from me (provider)
@@ -134,9 +134,9 @@ const SEEDS: Seed[] = [
   s(13, P, 'ACCEPTED', 'SESSION', 'جلسة React للمبتدئين', 120, people.ziad, 3 * DAY),
   s(14, P, 'ACCEPTED', 'DELIVERABLE', 'صفحة هبوط بـ Tailwind', 300, people.noura, 2 * DAY),
   s(15, P, 'DELIVERED', 'SESSION', 'تهيئة مشروع Vite', 90, people.sara, 4 * DAY),
-  s(16, P, 'COMPLETED', 'DELIVERABLE', 'مراجعة كود مشروع Node.js', 200, people.reem, 10 * DAY),
+  s(16, P, 'COMPLETED', 'DELIVERABLE', 'مراجعة كود مشروع Node.js', 200, people.reem, 5 * DAY),
   s(17, P, 'DISPUTED', 'SESSION', 'جلسة React للمبتدئين', 120, people.samer, 8 * DAY),
-  s(18, P, 'RESOLVED', 'DELIVERABLE', 'صفحة هبوط بـ Tailwind', 300, people.yousef, 30 * DAY),
+  s(18, P, 'RESOLVED', 'DELIVERABLE', 'صفحة هبوط بـ Tailwind', 300, people.yousef, 6 * DAY),
   s(19, P, 'DECLINED', 'SESSION', 'تهيئة مشروع Vite', 90, people.reem, 18 * DAY),
   s(20, P, 'CANCELLED', 'DELIVERABLE', 'مراجعة كود مشروع Node.js', 200, people.ziad, 22 * DAY),
 ];
