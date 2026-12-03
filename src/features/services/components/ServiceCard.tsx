@@ -12,6 +12,8 @@ export type ServiceCardProps = {
   service: ServiceCardData;
   /** Link that opens the details dialog (`?service=<id>`). */
   href: string;
+  /** Hide the provider, e.g. on that provider's own public profile. Default `true`. */
+  showProvider?: boolean;
 };
 
 /**
@@ -19,7 +21,7 @@ export type ServiceCardProps = {
  * (with trust signals), price and the main action; the rest lives in the details dialog.
  * The whole card is clickable through the button's stretched link; it is one tab stop.
  */
-export function ServiceCard({ service, href }: ServiceCardProps) {
+export function ServiceCard({ service, href, showProvider = true }: ServiceCardProps) {
   const { provider } = service;
 
   return (
@@ -46,12 +48,14 @@ export function ServiceCard({ service, href }: ServiceCardProps) {
       </h3>
 
       <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <Avatar name={provider.fullName} src={provider.photoUrl} decorative />
-          <span className="truncate text-sm font-semibold">{provider.fullName}</span>
-          {/* Above the card-wide link overlay, so hovering shows the tooltip. */}
-          {provider.hasVerifiedBadge && <VerifiedBadge className="relative z-10" />}
-        </div>
+        {showProvider && (
+          <div className="flex min-w-0 items-center gap-2">
+            <Avatar name={provider.fullName} src={provider.photoUrl} decorative />
+            <span className="truncate text-sm font-semibold">{provider.fullName}</span>
+            {/* Above the card-wide link overlay, so hovering shows the tooltip. */}
+            {provider.hasVerifiedBadge && <VerifiedBadge className="relative z-10" />}
+          </div>
+        )}
         <RatingSummary
           ratingAvg={service.ratingAvg}
           ratingCount={service.ratingCount}

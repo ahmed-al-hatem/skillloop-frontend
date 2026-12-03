@@ -15,6 +15,7 @@ import {
   mockPublicProfiles,
   mockVerifications,
   NOT_ACTIVATED,
+  sampleProviderLinks,
 } from './profile.data';
 import { profileCategoriesHandlers } from './profile-categories.handlers';
 import { mockProfileCategories } from './profile-categories.data';
@@ -45,7 +46,7 @@ async function providerProfileFromServices(id: string): Promise<PublicProfile | 
     memberSince: '2026-09-15T09:00:00Z',
     hasVerifiedBadge: provider.hasVerifiedBadge ?? false,
     categories: [],
-    links: [],
+    links: mockLinks[id] ?? sampleProviderLinks(id),
     services,
   };
 }

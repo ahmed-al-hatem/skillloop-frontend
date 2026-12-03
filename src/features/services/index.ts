@@ -11,6 +11,10 @@ export {
   useUpdateService,
 } from './api/services.queries';
 export { MyServiceCard, type MyServiceCardProps } from './components/MyServiceCard';
+export {
+  ServiceCard as ServiceListCard,
+  type ServiceCardProps as ServiceListCardProps,
+} from './components/ServiceCard';
 export { DeferredServiceDetailsDialog as ServiceDetailsDialog } from './components/DeferredServiceDetailsDialog';
 export type { ServiceDetailsDialogProps } from './components/ServiceDetailsDialog';
 export {
