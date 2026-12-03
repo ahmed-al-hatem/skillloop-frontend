@@ -12,6 +12,7 @@ import unreadBellUrl from '../assets/bell_n.svg';
 import { HeaderPoints } from './HeaderPoints';
 import { headerIconButtonClass, headerPointsClass } from './headerStyles';
 import { MemberLogoutDialog } from './MemberLogoutDialog';
+import { MenuIcon, type MENU_ICONS } from './MenuIcon';
 import { MobileMenu } from './MobileMenu';
 import { mobileMenuItemClass } from './mobileMenuStyles';
 import { UserMenu } from './UserMenu';
@@ -26,6 +27,8 @@ type NavItem = {
   membersOnly?: boolean;
   /** Left out of the mobile menu, whose member links already have it. */
   desktopOnly?: boolean;
+  /** Icon of the row in the mobile menu. */
+  icon?: keyof typeof MENU_ICONS;
 };
 
 /**
@@ -33,12 +36,13 @@ type NavItem = {
  * so there are no role-specific items.
  */
 const NAV: NavItem[] = [
-  { label: 'الرئيسية', to: ROUTES.home, end: true },
-  { label: 'استكشف المهارات', to: ROUTES.skills },
+  { label: 'الرئيسية', to: ROUTES.home, end: true, icon: 'home' },
+  { label: 'استكشف المهارات', to: ROUTES.skills, icon: 'explore' },
   {
     label: 'كيف نعمل',
     to: { pathname: ROUTES.home, hash: ROUTES.homeSections.howItWorks },
     isSection: true,
+    icon: 'howItWorks',
   },
   { label: 'ملفي الشخصي', to: ROUTES.profile, end: true, membersOnly: true, desktopOnly: true },
 ];
@@ -77,12 +81,24 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
   const [logoutOpen, setLogoutOpen] = useState(false);
   const close = () => setMenuOpen(false);
   const askLogout = () => setLogoutOpen(true);
+  // From the mobile drawer: close it first, so the confirmation isn't stacked on another modal.
+  const askLogoutFromMenu = () => {
+    close();
+    askLogout();
+  };
 
   // Desktop: underlined tabs. Mobile: full-width rows, the current page as a tinted pill.
   const navLinks = (mobile: boolean) =>
     NAV.filter((item) => (!item.membersOnly || user) && !(mobile && item.desktopOnly)).map(
       (item) => {
-        const label = mobile ? item.label : <NavLabel>{item.label}</NavLabel>;
+        const label = mobile ? (
+          <>
+            {item.icon && <MenuIcon name={item.icon} />}
+            {item.label}
+          </>
+        ) : (
+          <NavLabel>{item.label}</NavLabel>
+        );
         const idle = mobile
           ? cn(mobileMenuItemClass, 'hover:bg-accent')
           : cn(navLinkClass, idleClass);
@@ -174,10 +190,10 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
 
         <button
           type="button"
+          aria-haspopup="dialog"
           aria-expanded={menuOpen}
-          aria-controls="site-menu"
-          aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-          onClick={() => setMenuOpen((open) => !open)}
+          aria-label="فتح القائمة"
+          onClick={() => setMenuOpen(true)}
           className="inline-flex size-11 items-center justify-center rounded-xl text-foreground hover:bg-accent lg:hidden"
         >
           <svg
@@ -189,21 +205,20 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
             strokeLinecap="round"
             className="size-6"
           >
-            {menuOpen ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
         </button>
       </div>
 
-      {menuOpen && (
-        <MobileMenu
-          user={user}
-          sessionLoading={sessionLoading}
-          hasUnreadNotifications={hasUnreadNotifications}
-          nav={navLinks(true)}
-          onNavigate={close}
-          onLogout={askLogout}
-        />
-      )}
+      <MobileMenu
+        open={menuOpen}
+        user={user}
+        sessionLoading={sessionLoading}
+        hasUnreadNotifications={hasUnreadNotifications}
+        nav={navLinks(true)}
+        onClose={close}
+        onLogout={askLogoutFromMenu}
+      />
       <MemberLogoutDialog open={logoutOpen} onOpenChange={setLogoutOpen} onLoggedOut={close} />
     </header>
   );
