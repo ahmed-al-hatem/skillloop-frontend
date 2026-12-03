@@ -34,11 +34,15 @@ export function AuthLayout() {
         <div className="flex w-full max-w-[381px] flex-1 flex-col justify-center">
           <img
             src={logoOnDarkUrl}
+            width={178}
+            height={47}
             alt="SkillLoop"
             className="mx-auto mb-4 h-10 w-auto light:hidden"
           />
           <img
             src={logoOnLightUrl}
+            width={178}
+            height={47}
             alt="SkillLoop"
             className="mx-auto mb-4 hidden h-10 w-auto light:block"
           />
