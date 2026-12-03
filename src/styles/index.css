@@ -68,6 +68,13 @@
   --placeholder: #26242d;
   --placeholder-border: #55525f;
 
+  /* "Needs attention": the floating alert and the disputes past their reply window. */
+  --alert: #2e2519;
+  --alert-surface: #28221c;
+  --alert-border: #5e4724;
+  --alert-icon: #4e3c1e;
+  --alert-foreground: #fcd34d;
+
   /* Semantic colors: <name> = text/icon/solid, -muted = tinted background, -foreground = text on solid */
   --success: #4ade80;
   --success-muted: #1f3628;
@@ -123,6 +130,12 @@
   --placeholder: #faf9fc;
   --placeholder-border: #c9c6d3;
 
+  --alert: #fff6e5;
+  --alert-surface: #fffbf2;
+  --alert-border: #f4d79b;
+  --alert-icon: #ffe7b8;
+  --alert-foreground: #6b3a00;
+
   --success: #1b7340;
   --success-muted: #e7f6ec;
   --success-foreground: var(--brand-white);
@@ -173,6 +186,11 @@
   --color-faint-foreground: var(--faint-foreground);
   --color-placeholder: var(--placeholder);
   --color-placeholder-border: var(--placeholder-border);
+  --color-alert: var(--alert);
+  --color-alert-surface: var(--alert-surface);
+  --color-alert-border: var(--alert-border);
+  --color-alert-icon: var(--alert-icon);
+  --color-alert-foreground: var(--alert-foreground);
 
   --color-success: var(--success);
   --color-success-muted: var(--success-muted);

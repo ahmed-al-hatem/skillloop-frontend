@@ -49,7 +49,7 @@ export function Sparkline({ trend, format }: SparklineProps) {
       aria-hidden="true"
       dir="ltr"
       onPointerLeave={() => setHovered(null)}
-      className={cn('relative -mx-5 mt-1 h-16', tones[trend.sentiment])}
+      className={cn('relative -mx-5 mt-2.5 h-16', tones[trend.sentiment])}
     >
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}

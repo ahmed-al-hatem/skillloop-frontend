@@ -3,7 +3,7 @@ import pointsIconUrl from '@/shared/assets/brand/points.svg';
 
 const empty = <bdi className="font-latin font-bold">—</bdi>;
 const bigEmpty = (
-  <bdi className="font-latin text-3xl leading-tight font-bold text-faint-foreground">—</bdi>
+  <bdi className="font-latin text-[30px] leading-[1.15] font-bold text-faint-foreground">—</bdi>
 );
 
 type PlaceholderCardProps = { title: string; note: string; children: ReactNode };
@@ -12,13 +12,13 @@ function PlaceholderCard({ title, note, children }: PlaceholderCardProps) {
   return (
     <div className="flex min-h-37.5 flex-col gap-2 rounded-xl border-[1.5px] border-dashed border-placeholder-border bg-placeholder px-5 py-4.5">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">{title}</h3>
+        <h3 className="text-[14px] font-semibold">{title}</h3>
         <span className="rounded-md border border-placeholder-border px-1.5 font-latin text-[10px] leading-4.5 font-semibold text-soft-foreground">
           P2
         </span>
       </div>
       {children}
-      <p className="text-xs leading-[1.7] text-muted-foreground">{note}</p>
+      <p className="text-[12px] leading-[1.7] text-muted-foreground">{note}</p>
     </div>
   );
 }
@@ -31,7 +31,7 @@ export function EconomySection() {
         <h2 id="economy-title" className="text-[17px] font-bold">
           الاقتصاد والمدفوعات
         </h2>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[12px] text-muted-foreground">
           كل رقم هنا مرتبط بفترة زمنية، ومكانه محجوز حتى يضيف الباك إند هذه القيم.
         </p>
       </div>
@@ -53,7 +53,7 @@ export function EconomySection() {
             <span className="w-1/2 bg-primary/35" />
             <span className="w-1/2 bg-secondary/30" />
           </div>
-          <div className="flex gap-3.5 text-xs text-soft-foreground">
+          <div className="flex gap-3.5 text-[12px] text-soft-foreground">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden="true" className="size-2 rounded-xs bg-primary" />
               مباعة {empty}
@@ -69,7 +69,7 @@ export function EconomySection() {
             {bigEmpty}
             <img src={pointsIconUrl} alt="نقطة" className="size-5.5 opacity-50" />
           </span>
-          <div className="flex flex-wrap gap-1.5 text-xs text-soft-foreground">
+          <div className="flex flex-wrap gap-1.5 text-[12px] text-soft-foreground">
             {['ترحيب', 'توثيق', 'أول مهارة'].map((label) => (
               <span key={label} className="rounded-md border border-input px-2 py-px">
                 {label} {empty}

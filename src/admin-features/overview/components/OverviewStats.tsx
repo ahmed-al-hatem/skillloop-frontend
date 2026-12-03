@@ -114,7 +114,7 @@ export function OverviewStats({ data, isLoading }: OverviewStatsProps) {
           <KpiCard key={id} {...stat} />
         ))}
       </section>
-      <p className="text-xs text-subtle-foreground">
+      <p className="text-[12px] text-subtle-foreground">
         نسب التغيّر والرسوم الصغيرة تعتمد على مقارنة بالفترة السابقة، وهي مرحلة P2. في v1 تظهر القيمة
         وحدها.
       </p>

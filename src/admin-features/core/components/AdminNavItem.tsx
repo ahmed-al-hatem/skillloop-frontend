@@ -27,7 +27,7 @@ const placeholderTones: Record<string, string> = {
   announcements: 'text-subtle-foreground',
 };
 
-const row = 'flex items-center gap-3 rounded-[10px] px-3.5 text-sm font-medium';
+const row = 'flex items-center gap-3 rounded-[10px] px-3.5 text-[14px] font-medium';
 
 /** One sidebar row: a link for a `v1` entry, a disabled placeholder for `P2`/`later`. */
 export function AdminNavItem({ item, count, compact = false }: AdminNavItemProps) {
@@ -76,7 +76,7 @@ export function AdminNavItem({ item, count, compact = false }: AdminNavItemProps
         {item.badge && count ? (
           <span
             className={cn(
-              'h-5.5 min-w-5.5 rounded-full px-1.75 text-center text-xs leading-5.5 font-bold tabular-nums',
+              'h-5.5 min-w-5.5 rounded-full px-1.75 text-center text-[12px] leading-5.5 font-bold tabular-nums',
               badgeTones[item.badge],
             )}
           >

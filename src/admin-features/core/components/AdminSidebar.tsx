@@ -26,7 +26,7 @@ export function AdminSidebar({ counts, className }: AdminSidebarProps) {
     <nav
       aria-label="القائمة الرئيسية"
       className={cn(
-        'flex h-dvh flex-col gap-4.5 border-e border-border bg-sidebar px-3.5 pt-5 text-sidebar-foreground',
+        'flex h-dvh flex-col gap-4.5 border-e border-border bg-sidebar px-3.5 pt-5 leading-[normal] text-sidebar-foreground',
         className,
       )}
     >
@@ -64,10 +64,12 @@ export function AdminSidebar({ counts, className }: AdminSidebarProps) {
               className="size-10"
             />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 leading-snug">
-              <span className="text-sm font-semibold [overflow-wrap:anywhere]">{me.fullName}</span>
+              <span className="text-[14px] font-semibold [overflow-wrap:anywhere]">
+                {me.fullName}
+              </span>
               <span
                 dir="ltr"
-                className="text-end font-latin text-xs break-all text-faint-foreground light:text-muted-foreground"
+                className="text-end font-latin text-[12px] break-all text-faint-foreground light:text-muted-foreground"
               >
                 {me.email}
               </span>
