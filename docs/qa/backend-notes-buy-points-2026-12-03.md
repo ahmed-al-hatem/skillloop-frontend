@@ -8,7 +8,7 @@ The modal follows the design canvas (page «شراء النقاط»). Contract r
 ## 1. `PointPackage` is missing display fields
 
 **Gap.** The design shows a «الأكثر طلباً» (most popular) badge, a one-line description, and
-«X% هدية نقاط» (bonus points against a reference price per point). `GET /point-packages`
+«تتضمن X% نقاط هدية» (bonus points against a reference price per point). `GET /point-packages`
 returns `id, code, nameAr, nameEn, points, priceCents, currency, sortOrder`. None of these values
 is in it.
 
