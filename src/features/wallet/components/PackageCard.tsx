@@ -145,7 +145,7 @@ export function PackageCard({
         <Row tone={bonus > 0 ? 'bonus' : 'normal'}>
           {bonus > 0 ? (
             <>
-              <bdi dir="ltr">{bonus}%</bdi> هدية نقاط
+              تتضمن <bdi dir="ltr">{bonus}%</bdi> نقاط هدية
             </>
           ) : (
             'بالسعر المرجعي للنقطة'
