@@ -172,11 +172,15 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
         <Link to={ROUTES.home} onClick={close} className="shrink-0 justify-self-start rounded-md">
           <img
             src={logoOnDarkUrl}
+            width={178}
+            height={47}
             alt="SkillLoop — الرئيسية"
             className="h-[34px] w-auto lg:h-[47px] light:hidden"
           />
           <img
             src={logoOnLightUrl}
+            width={178}
+            height={47}
             alt="SkillLoop — الرئيسية"
             className="hidden h-[34px] w-auto lg:h-[47px] light:block"
           />

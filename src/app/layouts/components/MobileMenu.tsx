@@ -98,8 +98,20 @@ export function MobileMenu({
       className="w-[min(85vw,320px)]"
       title={
         <>
-          <img src={logoOnDarkUrl} alt="SkillLoop" className="h-8 w-auto light:hidden" />
-          <img src={logoOnLightUrl} alt="SkillLoop" className="hidden h-8 w-auto light:block" />
+          <img
+            src={logoOnDarkUrl}
+            width={178}
+            height={47}
+            alt="SkillLoop"
+            className="h-8 w-auto light:hidden"
+          />
+          <img
+            src={logoOnLightUrl}
+            width={178}
+            height={47}
+            alt="SkillLoop"
+            className="hidden h-8 w-auto light:block"
+          />
         </>
       }
       footer={footer}

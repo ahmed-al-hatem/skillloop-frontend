@@ -1,0 +1,8 @@
+# SkillLoop
+
+> SkillLoop is an Arabic skill-exchange platform: members offer services, others book them with points instead of money, the points are held until the work is confirmed, and both sides review each other.
+
+## Pages
+
+- [Home](/): what SkillLoop is, how it works, featured services and FAQ
+- [Explore skills](/skills): browse and search the services members offer
