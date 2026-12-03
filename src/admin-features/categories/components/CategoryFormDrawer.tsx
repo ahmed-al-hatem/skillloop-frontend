@@ -143,7 +143,7 @@ export function CategoryFormDrawer({ open, onOpenChange, category }: CategoryFor
                 {serverError}
               </p>
             )}
-            <CategoryFormFields disabled={pending} />
+            <CategoryFormFields disabled={pending} isNew={isNew} />
           </form>
         </FormProvider>
       </Drawer>

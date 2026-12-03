@@ -5,7 +5,7 @@ import { useToast } from '@/shared/hooks/useToast';
 import { cn } from '@/shared/lib/cn';
 import { useAddMyLink, useDeleteMyLink, useMyLinks, useUpdateMyLink } from '../api/profile.queries';
 import { platformOf, shortUrl } from '../lib/linkPlatforms';
-import { MAX_LINKS, type Link } from '../schemas/profile.schema';
+import type { Link } from '../schemas/profile.schema';
 import { LinkForm } from './LinkForm';
 import { PlatformIcon } from './PlatformIcon';
 import { ProfileIcon } from './ProfileIcon';
@@ -22,7 +22,7 @@ export const LINKS_BUTTON_ID = 'profile-links-button';
 /**
  * «إدارة روابط التواصل» on `/me` (design `ProfileMe`): one popover that lists my links (edit,
  * delete with confirm) and, at its bottom, the field to add a link. Editing a row loads it into
- * that same field. Max `MAX_LINKS` (`LIMIT_REACHED`). Esc or a click outside closes it and focus
+ * that same field. Esc or a click outside closes it and focus
  * returns to the button.
  */
 export function SocialLinksEditor() {
@@ -41,7 +41,6 @@ export function SocialLinksEditor() {
   const updateLink = useUpdateMyLink();
   const deleteLink = useDeleteMyLink();
   const items = links.data ?? [];
-  const full = items.length >= MAX_LINKS;
 
   const close = () => {
     setOpen(false);
@@ -79,7 +78,9 @@ export function SocialLinksEditor() {
       const error = toApiError(cause);
       toast.error('لم يُحفظ الرابط', {
         description:
-          error.code === 'LIMIT_REACHED' ? `وصلت إلى ${MAX_LINKS} روابط.` : error.message,
+          error.code === 'LIMIT_REACHED'
+            ? 'وصلت إلى الحد الأقصى من الروابط في ملفك.'
+            : error.message,
       });
     }
   };
@@ -126,7 +127,7 @@ export function SocialLinksEditor() {
               روابط التواصل
             </h2>
             <span dir="ltr" className="font-latin text-xs text-muted-foreground">
-              {items.length} / {MAX_LINKS}
+              {items.length}
             </span>
           </div>
 
@@ -191,20 +192,14 @@ export function SocialLinksEditor() {
           )}
 
           <div className="border-t border-border">
-            {full && !editing ? (
-              <p className="p-4 text-sm text-muted-foreground">
-                وصلت إلى {MAX_LINKS} روابط. احذف رابطاً لتضيف غيره.
-              </p>
-            ) : (
-              <LinkForm
-                key={`${editing?.id ?? 'new'}-${formSeq}`}
-                link={editing ?? undefined}
-                others={items.filter((link) => link.id !== editing?.id)}
-                isSaving={addLink.isPending || updateLink.isPending}
-                onCancel={resetForm}
-                onSave={(link) => void save(link)}
-              />
-            )}
+            <LinkForm
+              key={`${editing?.id ?? 'new'}-${formSeq}`}
+              link={editing ?? undefined}
+              others={items.filter((link) => link.id !== editing?.id)}
+              isSaving={addLink.isPending || updateLink.isPending}
+              onCancel={resetForm}
+              onSave={(link) => void save(link)}
+            />
           </div>
         </div>
       )}

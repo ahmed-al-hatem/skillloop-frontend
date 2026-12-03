@@ -11,8 +11,9 @@ import { OrderSummaryDisclosure } from '../components/OrderSummaryDisclosure';
 import { StripeRedirectCard } from '../components/StripeRedirectCard';
 import { TermsCheckbox } from '../components/TermsCheckbox';
 import { WalletIcon } from '../components/WalletIcon';
+import { useBuyPointsHref } from '../hooks/useBuyPointsHref';
 import { useCheckoutPackage } from '../hooks/useCheckoutPackage';
-import { buyError, type BuyError } from '../lib/buyErrors';
+import { buyError, checkoutReturnTo, type BuyError } from '../lib/buyErrors';
 import { formatPrice } from '../lib/payments';
 import type { CheckoutLocationState } from './CheckoutMethodPage';
 
@@ -28,6 +29,7 @@ const ASSURANCES = [
  * opening or reloading this page never starts one.
  */
 export function StripeReviewPage() {
+  const buyHref = useBuyPointsHref();
   const checkout = useCheckoutPackage();
   const location = useLocation();
   const create = useCreatePayment();
@@ -46,7 +48,7 @@ export function StripeReviewPage() {
     if (!accepted) return;
     setError(null);
     create.mutate(
-      { packageId: pkg.id, acceptTerms: true, method: 'STRIPE', returnTo },
+      { packageId: pkg.id, acceptTerms: true, returnTo: checkoutReturnTo(returnTo) },
       {
         onSuccess: ({ checkoutUrl: url }) => {
           if (url) setCheckoutUrl(url);
@@ -68,7 +70,7 @@ export function StripeReviewPage() {
       <CheckoutShell
         step={3}
         method="STRIPE"
-        aside={<OrderSummary pkg={pkg} method="STRIPE" changeTo={ROUTES.buyPoints} />}
+        aside={<OrderSummary pkg={pkg} method="STRIPE" changeTo={buyHref} />}
         summaryBar={<OrderSummaryDisclosure pkg={pkg} />}
       >
         {checkoutUrl ? (

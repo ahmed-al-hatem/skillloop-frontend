@@ -3,6 +3,7 @@ import {
   AuthResponseSchema,
   AuthTokensSchema,
   MeSchema,
+  VerifyEmailResponseSchema,
   type AddPhoneRequest,
   type ForgotPasswordRequest,
   type GoogleLoginRequest,
@@ -43,11 +44,11 @@ export async function logout(refreshToken: string) {
 
 /**
  * `POST /auth/verify-email`: no login needed (the link may be opened on another device).
- * Returns the verified member; `pointsAvailable` includes the welcome points when granted.
+ * Returns the verified member and the welcome points granted by this request, if any.
  */
 export async function verifyEmail(body: VerifyEmailRequest) {
   const res = await api.post('/auth/verify-email', body);
-  return MeSchema.parse(res.data);
+  return VerifyEmailResponseSchema.parse(res.data);
 }
 
 /** `POST /auth/resend-verification` (204). 409 `ALREADY_EXISTS` when already verified. */

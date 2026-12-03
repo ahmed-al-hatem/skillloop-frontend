@@ -116,7 +116,7 @@ export function ChangePasswordDialog({ onClose }: ChangePasswordDialogProps) {
             <PasswordInput
               id="pw-new"
               autoComplete="new-password"
-              hint="8–64 حرفاً، فيها حرف ورقم على الأقل."
+              hint="8–64 حرفاً، فيها حرف لاتيني ورقم على الأقل."
               {...register('newPassword')}
               error={errors.newPassword?.message}
             />

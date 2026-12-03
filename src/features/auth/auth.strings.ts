@@ -10,7 +10,7 @@ export const authStrings = {
     emailLabel: 'البريد الإلكتروني',
     emailPlaceholder: 'name@example.com',
     passwordLabel: 'كلمة المرور',
-    passwordHint: '8 أحرف على الأقل، فيها حرف ورقم',
+    passwordHint: '8 أحرف على الأقل، فيها حرف لاتيني ورقم',
     backToLogin: 'العودة إلى تسجيل الدخول',
     unexpectedError: 'حدث خطأ غير متوقع. حاول مرة أخرى.',
   },

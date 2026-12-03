@@ -13,7 +13,7 @@ const strings = authStrings.welcome;
 export type WelcomePointsDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The welcome points from the API response (`pointsAvailable`). Never hard-coded. */
+  /** The welcome points just granted by the API. Never hard-coded. */
   points: number;
 };
 

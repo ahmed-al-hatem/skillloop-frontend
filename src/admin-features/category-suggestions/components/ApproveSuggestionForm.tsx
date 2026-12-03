@@ -113,6 +113,13 @@ export function ApproveSuggestionForm({ suggestion, disabled }: ApproveSuggestio
             </div>
           ))}
         </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={id('slug')}>معرّف الرابط</Label>
+          <Input id={id('slug')} dir="ltr" error={errors.slug?.message} {...register('slug')} />
+          <p className="text-xs text-muted-foreground">
+            حروف إنجليزية صغيرة وأرقام وشرطات؛ لا يمكن تغييره لاحقاً.
+          </p>
+        </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {POINT_FIELDS.map((f) => (
             <div key={f.name} className="flex flex-col gap-1.5">
