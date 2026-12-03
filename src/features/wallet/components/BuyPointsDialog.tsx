@@ -1,10 +1,9 @@
-import { useNavigate } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
 import { ErrorState } from '@/shared/components/ErrorState';
-import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
+import { cn } from '@/shared/lib/cn';
 import { ROUTES } from '@/shared/constants/routes';
 import { usePointPackages } from '../api/payments.queries';
 import { useWallet } from '../api/wallet.queries';
@@ -12,6 +11,9 @@ import { safeReturnTo } from '../lib/buyErrors';
 import type { PointPackage } from '../schemas/payment.schema';
 import { AccountIncompleteNotice } from './AccountIncompleteNotice';
 import { PackageCard } from './PackageCard';
+
+// Three columns (first card at the start side), one column under 760px.
+const GRID = 'grid grid-cols-1 gap-6 min-[760px]:grid-cols-3 min-[760px]:gap-[18px]';
 
 export type BuyPointsDialogProps = {
   open: boolean;
@@ -36,7 +38,6 @@ export function BuyPointsDialog({
   packageId,
   returnTo,
 }: BuyPointsDialogProps) {
-  const navigate = useNavigate();
   const { data: user } = useCurrentUser();
   const wallet = useWallet({ enabled: open });
   const packages = usePointPackages({ enabled: open });
@@ -51,10 +52,7 @@ export function BuyPointsDialog({
     ? [...sorted].sort((a, b) => a.points - b.points).find((p) => p.points >= pointsNeeded)
     : undefined;
 
-  function choose(pkg: PointPackage) {
-    onOpenChange(false);
-    void navigate(ROUTES.checkoutPackage(pkg.id, safeReturnTo(returnTo)));
-  }
+  const close = () => onOpenChange(false);
 
   function badgeFor(pkg: PointPackage) {
     if (cover?.id === pkg.id) return 'تكفي حجزك';
@@ -65,9 +63,9 @@ export function BuyPointsDialog({
   function renderPackages() {
     if (packages.isPending)
       return (
-        <div aria-busy="true" aria-label="جارٍ تحميل الباقات" className="grid gap-4 md:grid-cols-3">
+        <div aria-busy="true" aria-label="جارٍ تحميل الباقات" className={GRID}>
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-[300px] rounded-2xl" />
+            <Skeleton key={i} className="h-[330px] rounded-2xl" />
           ))}
         </div>
       );
@@ -87,14 +85,14 @@ export function BuyPointsDialog({
         </p>
       );
     return (
-      <div role="list" aria-label="الباقات" className="grid gap-6 pt-3 md:grid-cols-3 md:gap-4">
+      <div role="list" aria-label="الباقات" className={cn(GRID, 'pt-3')}>
         {sorted.map((pkg) => (
           <PackageCard
             key={pkg.id}
             pkg={pkg}
             badge={badgeFor(pkg)}
-            onBuy={choose}
-            isBuying={false}
+            to={ROUTES.checkoutPackage(pkg.id, safeReturnTo(returnTo))}
+            onNavigate={close}
             disabled={blocked}
           />
         ))}
@@ -107,7 +105,7 @@ export function BuyPointsDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="اشحن نقاطك واختر باقتك"
-      className="max-w-[1000px]"
+      className="relative max-w-[1000px] gap-5 rounded-[20px] p-5 min-[760px]:p-7"
       description={
         <span className="inline-flex flex-wrap items-center gap-1.5">
           رصيدك الحالي
@@ -118,19 +116,28 @@ export function BuyPointsDialog({
           )}
         </span>
       }
-      footer={
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
-          إغلاق
-        </Button>
-      }
     >
+      <button
+        type="button"
+        onClick={close}
+        aria-label="إغلاق"
+        className="absolute end-4 top-4 flex size-9 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="size-5 fill-none stroke-current stroke-2"
+        >
+          <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />
+        </svg>
+      </button>
       {pointsNeeded !== undefined && pointsNeeded > 0 && (
-        <p role="status" className="rounded-xl bg-accent px-4 py-3 text-sm leading-relaxed">
+        <p role="status" className="rounded-2xl bg-accent px-5 py-3.5 text-sm leading-relaxed">
           ينقصك{' '}
           <bdi dir="ltr" className="font-latin font-bold">
             {pointsNeeded}
           </bdi>{' '}
-          نقطة لإتمام حجزك.{cover && ' ميّزنا لك أصغر باقة تكفيه.'}
+          نقطة لإتمام حجزك.{cover && ' ميّزنا لك أصغر باقة تكفي حجزك.'}
         </p>
       )}
       {blocked && <AccountIncompleteNotice needEmail={needEmail} needPhone={needPhone} />}
@@ -138,7 +145,7 @@ export function BuyPointsDialog({
       <p className="text-xs text-muted-foreground">
         {blocked
           ? 'أكمل حسابك أولاً لتتمكن من الشراء.'
-          : 'بعد اختيار الباقة ستختار طريقة الدفع (بطاقة بنكية أو شام كاش) وتراجع الطلب.'}
+          : 'ستنتقل إلى صفحة الدفع الآمنة: اختر هناك البطاقة البنكية أو شام كاش وراجع طلبك. تُضاف النقاط بعد تأكيد الدفع.'}
       </p>
     </Dialog>
   );
