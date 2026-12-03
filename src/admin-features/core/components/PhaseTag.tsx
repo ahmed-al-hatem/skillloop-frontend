@@ -6,9 +6,9 @@ export type PhaseTagProps = {
 
 /** "P2" outline tag, or a plain "لاحقاً" for entries with no release planned yet. */
 export function PhaseTag({ phase }: PhaseTagProps) {
-  if (phase === 'later') return <span className="text-[11px] text-muted-foreground">لاحقاً</span>;
+  if (phase === 'later') return <span className="text-[11px] text-subtle-foreground">لاحقاً</span>;
   return (
-    <span className="rounded-md border border-input px-1.5 font-sans text-[10px] leading-4.5 font-semibold text-muted-foreground">
+    <span className="rounded-md border border-input px-1.5 font-sans text-[10px] leading-4.5 font-semibold text-soft-foreground">
       P2
     </span>
   );

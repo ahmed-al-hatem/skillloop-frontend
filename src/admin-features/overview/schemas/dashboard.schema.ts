@@ -21,6 +21,28 @@ export const AdminDashboardAlertsSchema = z.object({
 export type AdminDashboardAlerts = z.infer<typeof AdminDashboardAlertsSchema>;
 
 /**
+ * Proposed history of one KPI (🟡): change against the previous period and 30 daily values for
+ * the sparkline. The backend decides whether the change is good news (`sentiment`).
+ */
+export const AdminDashboardTrendSchema = z.object({
+  changePercent: z.number(),
+  sentiment: z.enum(['good', 'bad', 'neutral']),
+  points: z.array(z.object({ date: z.iso.date(), value: z.number() })).min(2),
+});
+export type AdminDashboardTrend = z.infer<typeof AdminDashboardTrendSchema>;
+
+export const AdminDashboardTrendsSchema = z
+  .object({
+    activeMembers30d: AdminDashboardTrendSchema,
+    completionRate: AdminDashboardTrendSchema,
+    newBookings7d: AdminDashboardTrendSchema,
+    pointsInCirculation: AdminDashboardTrendSchema,
+    pointsPerActiveMember: AdminDashboardTrendSchema,
+    openDisputes: AdminDashboardTrendSchema,
+  })
+  .partial();
+
+/**
  * `GET /admin/dashboard` response (`AdminDashboard`, bare object, no envelope).
  * All numbers are computed by the backend; the UI only displays them.
  */
@@ -50,6 +72,11 @@ export const AdminDashboardSchema = z.object({
   newBookings7d: z.number().int().optional(),
   /** Part of `pointsInCirculation` currently held in bookings. */
   pointsHeldTotal: z.number().int().optional(),
+  /** `pointsHeldTotal` as a share of `pointsInCirculation`, 0–100. */
+  pointsHeldRatio: z.number().min(0).max(100).optional(),
+  /** Short note under «نقاط لكل عضو نشط», e.g. an announced threshold change. */
+  inflationNote: z.string().optional(),
+  trends: AdminDashboardTrendsSchema.optional(),
   openDisputesOver48h: z.number().int().optional(),
   oldestOpenDisputeAt: z.iso.datetime().nullable().optional(),
   alerts: AdminDashboardAlertsSchema.optional(),

@@ -7,9 +7,9 @@ import { Tooltip } from '@/shared/components/ui/Tooltip';
 import { cn } from '@/shared/lib/cn';
 import { adminNav, adminNavGroups, type AdminNavBadge } from '../nav.config';
 import { AdminNavGroup } from './AdminNavGroup';
+import { AdminThemeToggle } from './AdminThemeToggle';
 import { LogoutDialog } from './LogoutDialog';
 import { LogoutIcon } from './LogoutIcon';
-import { ThemeToggle } from '@/shared/components/ThemeToggle';
 
 export type AdminSidebarProps = {
   /** Badge counters (open disputes, pending suggestions). Undefined = no badge. */
@@ -37,11 +37,11 @@ export function AdminSidebar({ counts, className }: AdminSidebarProps) {
           <span className="rounded-md bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
             الإدارة
           </span>
-          <ThemeToggle />
+          <AdminThemeToggle />
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 [scrollbar-width:none] flex-col gap-5.5 overflow-y-auto pb-6">
+      <div className="flex min-h-0 flex-1 [scrollbar-width:none] flex-col gap-5.5 overflow-y-auto mask-b-from-[calc(100%-3.5rem)] pb-10">
         {adminNavGroups.map((group) => (
           <AdminNavGroup
             key={group.key}
@@ -67,7 +67,7 @@ export function AdminSidebar({ counts, className }: AdminSidebarProps) {
               <span className="text-sm font-semibold [overflow-wrap:anywhere]">{me.fullName}</span>
               <span
                 dir="ltr"
-                className="text-end font-sans text-xs break-all text-muted-foreground"
+                className="text-end font-latin text-xs break-all text-faint-foreground light:text-muted-foreground"
               >
                 {me.email}
               </span>

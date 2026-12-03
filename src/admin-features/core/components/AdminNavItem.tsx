@@ -18,7 +18,16 @@ export type AdminNavItemProps = {
   compact?: boolean;
 };
 
-const row = 'relative flex items-center gap-3 rounded-[10px] px-3.5 text-sm font-medium';
+/* Disabled rows are drawn as in the design: most read like links, the last two are dimmer. */
+const placeholderTones: Record<string, string> = {
+  purchases: 'text-soft-foreground',
+  reviews: 'text-soft-foreground',
+  packages: 'text-soft-foreground',
+  auditLog: 'text-faint-foreground',
+  announcements: 'text-subtle-foreground',
+};
+
+const row = 'flex items-center gap-3 rounded-[10px] px-3.5 text-sm font-medium';
 
 /** One sidebar row: a link for a `v1` entry, a disabled placeholder for `P2`/`later`. */
 export function AdminNavItem({ item, count, compact = false }: AdminNavItemProps) {
@@ -33,7 +42,11 @@ export function AdminNavItem({ item, count, compact = false }: AdminNavItemProps
       <li>
         <div
           aria-disabled="true"
-          className={cn(row, 'text-muted-foreground/70', compact ? 'h-9.5 text-[13px]' : 'h-11')}
+          className={cn(
+            row,
+            compact ? 'h-9.5 text-[13px] font-normal text-faint-foreground' : 'h-11',
+            !compact && placeholderTones[item.key],
+          )}
         >
           {icon}
           <span className="flex-1">{item.label}</span>
@@ -53,8 +66,8 @@ export function AdminNavItem({ item, count, compact = false }: AdminNavItemProps
             row,
             'h-11 transition-colors duration-micro focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
             isActive
-              ? 'bg-accent text-foreground before:absolute before:inset-y-2.5 before:start-0 before:w-0.75 before:rounded-full before:bg-primary'
-              : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              ? 'bg-accent text-foreground'
+              : 'text-soft-foreground hover:bg-muted hover:text-foreground',
           )
         }
       >
