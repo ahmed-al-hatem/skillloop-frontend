@@ -104,3 +104,21 @@ The homepage entry and module preloads fell from 1,107,701 to 888,021 uncompress
 The first route-split build moved the footer during `/skills` loading when the API was unavailable. The revised build reserves a viewport for the route fallback, keeps the auth layout out of the initial fallback, and reserves intrinsic dimensions for the footer logo. Chrome traces showed the added 0.834 skills shift and the added 0.065 login shift disappeared. The pre-existing 0.279 shift from the skills skeleton to the API-error state remains. Track the member layout and accessibility findings separately in [#309](https://github.com/ahmed-al-hatem/skillloop-frontend/issues/309).
 
 The populated MSW skills comparison improved accessibility 98 → 100 and performance 45 → 49. LCP was 5.62 → 6.20 s and CLS was 0.002 → 0.005. The comparable no-data skills CLS was 0.281 → 0.279 after the loading layout revision. These results include both a loaded catalog and an unavailable API.
+
+## Production verification after PR #316
+
+The image for `b4a24b9` was published and the host served the new `robots.txt` as plain text. Chrome 158 and Lighthouse 12.8.2 ran these additional mobile samples against the live host.
+
+| Route and sample            | Scores         | FCP (s) | LCP (s) | TBT (ms) | CLS   |
+| --------------------------- | -------------- | ------- | ------- | -------- | ----- |
+| `/` · after rollout         | 54/100/100/100 | 5.56    | 6.60    | 262      | 0.012 |
+| `/skills` · after rollout   | 54/100/100/100 | 7.61    | 8.70    | 191      | 0.005 |
+| `/skills` · isolated repeat | 41/100/100/100 | 6.40    | 7.80    | 649      | 0.002 |
+
+The live homepage hero resource shrank from 283,388 to 67,966 bytes. Homepage scripts transferred about 33 kB less across 50 requests, up from 25. Skills kept the same 25,398-byte service response and first card heading as the LCP element. The heading's render delay rose from 5.25 s to 7.86 s and 7.05 s in the two new samples. The route recorded 58 script requests, up from 25. These observations justify checking the skills startup dependency chain and the HTTP protocol independently. [Skills follow-up #319](https://github.com/ahmed-al-hatem/skillloop-frontend/issues/319)
+
+### Skills dialog follow-up
+
+On top of `401e414`, `/skills` now uses the existing deferred dialog. In a cold populated MSW preview, Chrome loaded the catalog without the dialog chunk and fetched that chunk on the first card open. Keyboard activation, focus restoration, Escape, direct detail links, and the guest booking prompt passed.
+
+The paired mobile Lighthouse sample moved from 41/100/100/100 to 60/100/100/100, with LCP 6.27 → 6.11 s, TBT 1,091 → 236 ms, and CLS 0.002 in both builds. The separate browser trace counted 58 → 59 JavaScript resource entries on `/skills` with encoded bytes 517,320 → 516,455. On `/`, entries were 55 → 57 with 507,276 → 509,930 bytes. Recheck production results across multiple runs before attributing the timing improvement to this change.
