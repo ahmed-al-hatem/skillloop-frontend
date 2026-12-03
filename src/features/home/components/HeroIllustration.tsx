@@ -7,7 +7,6 @@ import spark3Url from '../assets/hero-spark-3.svg';
 import studentsUrl from '../assets/hero-students.webp';
 import students480Url from '../assets/hero-students-480.webp';
 import students800Url from '../assets/hero-students-800.webp';
-import students1320Url from '../assets/hero-students-1320.webp';
 
 // The image occupies 94% of the artwork column in HeroSection.
 const STUDENTS_SIZES =
@@ -43,11 +42,11 @@ export function HeroIllustration() {
       {/* Transparent cut-out drawn over the blobs. */}
       <img
         src={students800Url}
-        srcSet={`${students480Url} 480w, ${students800Url} 800w, ${students1320Url} 1320w, ${studentsUrl} 1800w`}
+        srcSet={`${students480Url} 480w, ${students800Url} 800w, ${studentsUrl} 1308w`}
         sizes={STUDENTS_SIZES}
         fetchPriority="high"
-        width={1800}
-        height={1203}
+        width={1308}
+        height={874}
         alt=""
         className="absolute start-[6%] top-[13%] aspect-[600/401] w-[94%] max-w-none"
       />

@@ -14,7 +14,7 @@ export function HeroSection() {
             منصة تبادل مهارات وخبرات الشباب بكل المجالات
           </h1>
           <p className="max-w-[733px] text-lg text-foreground md:text-xl md:leading-[22px] xl:w-[733px] xl:max-w-none">
-            شارك مهارتك مع الشباب، وتعلّم أيّ مجال بتبادل النقاط
+            شارك مهارتك مع الشباب، وتعلّم أيّ مجال وتبادل النقاط
           </p>
           <div className="mt-4 w-full lg:mt-8">
             <HeroSearchForm />
