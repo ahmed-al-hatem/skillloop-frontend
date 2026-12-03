@@ -18,7 +18,7 @@ export const settingsFixture: Settings = {
   'booking.reminder_hours_before': 24,
   'dispute.max_images': 5,
   'dispute.provider_response_hours': 48,
-  'review.window_days': 14,
+  'review.window_days': 2,
   'limits.max_active_services': 10,
   'limits.max_skills_per_kind': 10,
   'limits.max_links': 10,

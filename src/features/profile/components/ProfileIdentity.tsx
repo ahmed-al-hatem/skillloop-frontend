@@ -28,7 +28,10 @@ export type ProfileIdentityProps = {
   nameAs?: 'h1' | 'h2';
   /** Replaces the plain avatar, e.g. with the editable photo on `/me`. */
   photo?: ReactNode;
-  /** Extra items next to the city, e.g. my phone number on `/me` (private, never on the public profile). */
+  /**
+   * Extra items next to the city: my phone number on `/me` (private, never on the public
+   * profile), «عضو منذ» on the public profile.
+   */
   contact?: ReactNode;
   /** Extra items at the end of the stats row, e.g. my points balance on `/me`. */
   stats?: ReactNode;
