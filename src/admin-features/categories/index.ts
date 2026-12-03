@@ -12,6 +12,8 @@ export {
   CategoryCreateSchema,
   CategorySchema,
   CategoryUpdateSchema,
+  categoryIcon,
+  categorySlug,
   type Category,
   type CategoryCreate,
   type CategoryUpdate,

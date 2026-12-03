@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { Tabs } from '@/shared/components/ui/Tabs';
 import { ROUTES } from '@/shared/constants/routes';
 import { useBuyPointsHref } from '../hooks/useBuyPointsHref';
+import { paymentDestination } from '../lib/buyErrors';
 import { WALLET_ICONS } from '../lib/transactionTypes';
 import { PaymentsPanel } from './PaymentsPanel';
 import { TransactionsPanel } from './TransactionsPanel';
@@ -51,7 +52,11 @@ export function WalletTab() {
             <TransactionsPanel />
           ) : (
             <PaymentsPanel
-              onRetry={(payment) => void navigate(ROUTES.checkoutPackage(payment.package.id))}
+              onRetry={(payment) =>
+                void navigate(
+                  ROUTES.checkoutPackage(payment.package.id, paymentDestination(payment.returnTo)),
+                )
+              }
             />
           )}
         </Tabs>

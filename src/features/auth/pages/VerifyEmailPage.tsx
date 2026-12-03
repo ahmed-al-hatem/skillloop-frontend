@@ -9,12 +9,14 @@ import { tokenStorage } from '@/shared/lib/token-storage';
 import { useCurrentUser, useVerifyEmail } from '../api/auth.queries';
 import { authStrings, getAuthErrorMessage } from '../auth.strings';
 import { WelcomePointsDialog } from '../components/WelcomePointsDialog';
-import type { Me } from '../schemas/auth.schema';
+import type { VerifyEmailResponse } from '../schemas/auth.schema';
 
 const strings = authStrings.verifyEmail;
 
 type VerifyResult =
-  { status: 'pending' } | { status: 'success'; user: Me } | { status: 'error'; error: unknown };
+  | { status: 'pending' }
+  | { status: 'success'; data: VerifyEmailResponse }
+  | { status: 'error'; error: unknown };
 
 const linkButtonClass =
   'inline-flex h-12 w-full items-center justify-center rounded-md bg-primary px-6 font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
@@ -40,9 +42,9 @@ export function VerifyEmailPage() {
   const send = () => {
     setResult({ status: 'pending' });
     mutateAsync(token).then(
-      (user) => {
-        setResult({ status: 'success', user });
-        setWelcomeOpen(user.pointsAvailable > 0);
+      (data) => {
+        setResult({ status: 'success', data });
+        setWelcomeOpen(data.welcomePointsGranted !== null);
       },
       (error: unknown) => {
         setResult({ status: 'error', error });
@@ -158,11 +160,11 @@ export function VerifyEmailPage() {
     <>
       <meta name="referrer" content="no-referrer" />
       {content}
-      {result.status === 'success' && (
+      {result.status === 'success' && result.data.welcomePointsGranted !== null && (
         <WelcomePointsDialog
           open={welcomeOpen}
           onOpenChange={setWelcomeOpen}
-          points={result.user.pointsAvailable}
+          points={result.data.welcomePointsGranted}
         />
       )}
     </>

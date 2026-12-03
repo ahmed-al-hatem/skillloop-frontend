@@ -5,7 +5,6 @@ import {
   CreateVerificationRequestSchema,
   LinkInputSchema,
   LinkUpdateSchema,
-  MAX_LINKS,
   type MyVerification,
 } from '../schemas/profile.schema';
 import {
@@ -15,8 +14,10 @@ import {
   mockVerifications,
   NOT_ACTIVATED,
 } from './profile.data';
-import { skillsHandlers } from './skills.handlers';
-import { mockSkills } from './skills.data';
+import { profileCategoriesHandlers } from './profile-categories.handlers';
+import { mockProfileCategories } from './profile-categories.data';
+
+const DEFAULT_MAX_LINKS = 10;
 
 /** Member id from a valid fake access token `mock-access.<userId>.<expiresAtMs>` (see auth mocks). */
 function userIdFromRequest(request: Request) {
@@ -71,7 +72,7 @@ export const profileHandlers = [
     const parsed = LinkInputSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return validationError(parsed.error.issues);
     const links = (mockLinks[userId] ??= []);
-    if (links.length >= MAX_LINKS) return apiError('LIMIT_REACHED', 422);
+    if (links.length >= DEFAULT_MAX_LINKS) return apiError('LIMIT_REACHED', 422);
     const link = { id: crypto.randomUUID(), ...parsed.data };
     links.push(link);
     return HttpResponse.json(link, { status: 201 });
@@ -160,9 +161,9 @@ export const profileHandlers = [
       ...profile,
       hasVerifiedBadge: hasBadge(profile.id),
       links: mockLinks[profile.id] ?? [],
-      skills: mockSkills[profile.id] ?? [],
+      categories: mockProfileCategories[profile.id] ?? [],
     });
   }),
 
-  ...skillsHandlers,
+  ...profileCategoriesHandlers,
 ];

@@ -47,10 +47,13 @@ export const categorySuggestionsAdminHandlers = [
       return apiError('VALIDATION_ERROR', 400, details);
     }
     if (suggestion.status !== 'PENDING') return apiError('INVALID_STATE_TRANSITION', 409);
-    const { nameAr, nameEn, icon } = body.data;
+    const { nameAr, nameEn, slug, icon } = body.data;
     const taken = [...store.values()].some(
       (s) =>
-        s.resultCategory && [s.resultCategory.nameAr, s.resultCategory.nameEn].includes(nameAr),
+        s.resultCategory &&
+        (s.resultCategory.nameAr === nameAr ||
+          s.resultCategory.nameEn === nameEn ||
+          s.resultCategory.slug === slug),
     );
     if (taken) return apiError('ALREADY_EXISTS', 409, undefined, 'يوجد تصنيف بهذا الاسم');
     Object.assign(suggestion, decided('APPROVED'), {
@@ -58,7 +61,8 @@ export const categorySuggestionsAdminHandlers = [
         id: crypto.randomUUID(),
         nameAr,
         nameEn,
-        icon: icon ?? null,
+        slug,
+        icon: icon ?? 'general',
         isOther: false,
         sortOrder: store.size,
       },
@@ -84,9 +88,9 @@ export const categorySuggestionsAdminHandlers = [
       .catch(() => ({ data: [] }));
     const target = categories.data.find((c) => c.id === body.data.categoryId);
     if (!target) return apiError('NOT_FOUND', 404);
-    const { id, nameAr, nameEn, icon, isOther, sortOrder } = target;
+    const { id, nameAr, nameEn, slug, icon, isOther, sortOrder } = target;
     Object.assign(suggestion, decided('MERGED'), {
-      resultCategory: { id, nameAr, nameEn, icon, isOther, sortOrder },
+      resultCategory: { id, nameAr, nameEn, slug, icon, isOther, sortOrder },
     });
     return HttpResponse.json(suggestion);
   }),
