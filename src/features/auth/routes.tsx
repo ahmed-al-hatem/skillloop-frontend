@@ -3,12 +3,6 @@ import { ROUTES } from '@/shared/constants/routes';
 import type { AuthRouteHandle } from './components/AuthBrandPanel';
 import { RedirectIfAuthed } from './components/RedirectIfAuthed';
 import { RequireAuth } from './components/RequireAuth';
-import { CheckEmailPage } from './pages/CheckEmailPage';
-import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
-import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
-import { ResetPasswordPage } from './pages/ResetPasswordPage';
-import { VerifyEmailPage } from './pages/VerifyEmailPage';
 
 /**
  * Rendered inside `AuthLayout`. Pages are added when the screens are built (plan §5).
@@ -21,12 +15,12 @@ export const authRoutes: RouteObject[] = [
     children: [
       {
         path: ROUTES.login,
-        element: <LoginPage />,
+        lazy: () => import('./pages/LoginPage').then((m) => ({ Component: m.LoginPage })),
         handle: { authHero: 'guitar' } satisfies AuthRouteHandle,
       },
       {
         path: ROUTES.register,
-        element: <RegisterPage />,
+        lazy: () => import('./pages/RegisterPage').then((m) => ({ Component: m.RegisterPage })),
         handle: {
           unverifiedRedirect: ROUTES.checkEmail,
         } satisfies AuthRouteHandle,
@@ -34,13 +28,29 @@ export const authRoutes: RouteObject[] = [
     ],
   },
   // A signed-in member can reset too: the reset logs out every device, this one included.
-  { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
-  { path: ROUTES.resetPassword, element: <ResetPasswordPage /> },
+  {
+    path: ROUTES.forgotPassword,
+    lazy: () =>
+      import('./pages/ForgotPasswordPage').then((m) => ({ Component: m.ForgotPasswordPage })),
+  },
+  {
+    path: ROUTES.resetPassword,
+    lazy: () =>
+      import('./pages/ResetPasswordPage').then((m) => ({ Component: m.ResetPasswordPage })),
+  },
   // The email link opens signed out, signed in, or signed in to another account.
-  { path: ROUTES.verifyEmail, element: <VerifyEmailPage /> },
+  {
+    path: ROUTES.verifyEmail,
+    lazy: () => import('./pages/VerifyEmailPage').then((m) => ({ Component: m.VerifyEmailPage })),
+  },
   // Member-only: the email and the resend limit belong to the logged-in account.
   {
     element: <RequireAuth />,
-    children: [{ path: ROUTES.checkEmail, element: <CheckEmailPage /> }],
+    children: [
+      {
+        path: ROUTES.checkEmail,
+        lazy: () => import('./pages/CheckEmailPage').then((m) => ({ Component: m.CheckEmailPage })),
+      },
+    ],
   },
 ];

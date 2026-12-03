@@ -63,9 +63,17 @@ export function SiteFooter() {
           <div className="col-span-2 flex flex-col gap-4 sm:col-span-3 lg:w-[251px]">
             <div className="flex flex-col gap-1.5">
               <div dir="ltr" className="flex justify-end">
-                <img src={logoOnDarkUrl} alt="SkillLoop" className="h-[47px] w-auto light:hidden" />
+                <img
+                  src={logoOnDarkUrl}
+                  width={178}
+                  height={47}
+                  alt="SkillLoop"
+                  className="h-[47px] w-auto light:hidden"
+                />
                 <img
                   src={logoOnLightUrl}
+                  width={178}
+                  height={47}
                   alt="SkillLoop"
                   className="hidden h-[47px] w-auto light:block"
                 />

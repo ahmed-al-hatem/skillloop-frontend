@@ -1,15 +1,23 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
 import { RequireAuth } from '@/features/auth';
 import { env } from '@/config/env';
+import { Spinner } from '@/shared/components/ui/Spinner';
 import { ROUTES } from '@/shared/constants/routes';
-import { CheckoutMethodPage } from './pages/CheckoutMethodPage';
-import { PaymentResultRedirect } from './pages/PaymentResultRedirect';
-import { ShamCashPage } from './pages/ShamCashPage';
-import { StripeReviewPage } from './pages/StripeReviewPage';
 import { WalletRedirect } from './pages/WalletRedirect';
 
+const ShamCashPage = lazy(() =>
+  import('./pages/ShamCashPage').then((m) => ({ default: m.ShamCashPage })),
+);
+
 function ShamCashRoute() {
-  return env.USE_MOCKS ? <ShamCashPage /> : <Navigate to={ROUTES.buyPoints} replace />;
+  if (!env.USE_MOCKS) return <Navigate to={ROUTES.buyPoints} replace />;
+
+  return (
+    <Suspense fallback={<Spinner label="جارٍ التحميل" className="mx-auto my-12 block" />}>
+      <ShamCashPage />
+    </Suspense>
+  );
 }
 
 /**
@@ -21,13 +29,27 @@ export const walletRoutes: RouteObject[] = [
   {
     element: <RequireAuth />,
     children: [
-      { path: ROUTES.checkout, element: <CheckoutMethodPage /> },
-      { path: ROUTES.checkoutStripe, element: <StripeReviewPage /> },
+      {
+        path: ROUTES.checkout,
+        lazy: () =>
+          import('./pages/CheckoutMethodPage').then((m) => ({ Component: m.CheckoutMethodPage })),
+      },
+      {
+        path: ROUTES.checkoutStripe,
+        lazy: () =>
+          import('./pages/StripeReviewPage').then((m) => ({ Component: m.StripeReviewPage })),
+      },
       {
         path: ROUTES.checkoutSham(':paymentId'),
         element: <ShamCashRoute />,
       },
-      { path: ROUTES.paymentResult(':id'), element: <PaymentResultRedirect /> },
+      {
+        path: ROUTES.paymentResult(':id'),
+        lazy: () =>
+          import('./pages/PaymentResultRedirect').then((m) => ({
+            Component: m.PaymentResultRedirect,
+          })),
+      },
     ],
   },
 ];
