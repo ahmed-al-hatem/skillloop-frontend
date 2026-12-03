@@ -1,72 +1,177 @@
-import { Button } from '@/shared/components/ui/Button';
+import { Link } from 'react-router';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
+import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { cn } from '@/shared/lib/cn';
 import { formatPoints } from '@/shared/lib/format';
-import { formatPrice } from '../lib/payments';
+import {
+  balanceAfterPurchase,
+  formatMoney,
+  packageDescription,
+  savingPct,
+} from '../lib/packageDisplay';
+import { formatPerPoint } from '../lib/perPoint';
 import type { PointPackage } from '../schemas/payment.schema';
 import { WalletIcon } from './WalletIcon';
 
 const CHECK = 'M20 6 9 17l-5-5';
 
-export type PackageCardProps = {
-  pkg: PointPackage;
-  /** Highlighted card with a badge, e.g. «تكفي حجزك». */
-  badge?: string;
-  onBuy: (pkg: PointPackage) => void;
-  isBuying: boolean;
-  disabled: boolean;
+export type PackageBadge = {
+  label: string;
+  /** `popular` = phosphor pill, `info` = violet pill (e.g. «تكفي حجزك»). */
+  tone: 'popular' | 'info';
 };
 
-/** One package of the buy dialog. Every number comes from `GET /point-packages`. */
-export function PackageCard({ pkg, badge, onBuy, isBuying, disabled }: PackageCardProps) {
+export type PackageCardProps = {
+  pkg: PointPackage;
+  /** Highlighted card: badge on its top edge, primary border, filled button. */
+  badge?: PackageBadge;
+  /** Checkout page of this package. The «اشترِ» button is a real link to it. */
+  to: string;
+  /** Called when the link is followed (the dialog closes itself). */
+  onNavigate: () => void;
+  /** Buying is not possible yet (account incomplete): the button is shown but not a link. */
+  disabled: boolean;
+  /** Wallet balance as the backend sent it; `undefined` while it loads. */
+  pointsAvailable?: number;
+  /** The wallet request failed: the «رصيدك بعد الشراء» row is left out. */
+  balanceUnavailable?: boolean;
+};
+
+const ctaBase =
+  'inline-flex h-12 w-full items-center justify-center rounded-xl text-base font-bold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised focus-visible:outline-none';
+
+type RowProps = { tone?: 'normal' | 'saving'; children: React.ReactNode };
+
+function Row({ tone = 'normal', children }: RowProps) {
+  const saving = tone === 'saving';
+  return (
+    <li className="flex items-center gap-2.5 text-sm">
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex size-5 shrink-0 items-center justify-center rounded-md',
+          saving ? 'bg-secondary text-secondary-foreground' : 'bg-accent text-primary',
+        )}
+      >
+        <WalletIcon d={CHECK} className="size-3" />
+      </span>
+      <span className={cn(saving && 'font-bold text-success')}>{children}</span>
+    </li>
+  );
+}
+
+const num = (n: number) => (
+  <bdi dir="ltr" className="font-latin">
+    {formatPoints(n)}
+  </bdi>
+);
+
+/** One package of the buy dialog. Numbers come from `GET /point-packages`; see `packageDisplay.ts` for the stand-ins. */
+export function PackageCard({
+  pkg,
+  badge,
+  to,
+  onNavigate,
+  disabled,
+  pointsAvailable,
+  balanceUnavailable = false,
+}: PackageCardProps) {
   const highlighted = Boolean(badge);
+  const perPoint = formatPerPoint(pkg.priceCents, pkg.points, pkg.currency);
+  const description = packageDescription(pkg.code);
+  const saving = savingPct(pkg);
+  const hover = !disabled;
+  const ctaTone = highlighted
+    ? cn('bg-primary text-primary-foreground', hover && 'hover:bg-primary/90')
+    : cn('border border-primary bg-transparent text-primary', hover && 'hover:bg-accent');
 
   return (
     <article
       role="listitem"
-      aria-label={pkg.nameAr}
+      aria-label={pkg.nameEn}
       className={cn(
-        'relative flex flex-col gap-4 rounded-2xl border bg-surface-raised p-5',
-        highlighted ? 'border-[1.5px] border-primary shadow-lg shadow-primary/15' : 'border-border',
+        'relative flex flex-col items-stretch rounded-[18px] border bg-surface-raised px-5 pt-6 pb-5',
+        highlighted
+          ? 'border-[1.5px] border-primary shadow-[0_12px_36px_-8px] shadow-primary/25'
+          : 'border-border',
       )}
     >
       {badge && (
-        <span className="absolute start-5 -top-3 rounded-full bg-primary px-3 py-0.5 text-xs font-bold text-primary-foreground">
-          {badge}
+        <span
+          className={cn(
+            'absolute inset-x-0 -top-[13px] mx-auto inline-flex h-[26px] w-fit items-center rounded-full px-3.5 text-xs font-bold',
+            badge.tone === 'popular'
+              ? 'bg-secondary text-secondary-foreground'
+              : 'bg-primary text-primary-foreground',
+          )}
+        >
+          {badge.label}
         </span>
       )}
-      <div className="flex flex-col gap-0.5">
-        <b className="text-lg">{pkg.nameAr}</b>
-        <span dir="ltr" className="text-start font-latin text-xs text-muted-foreground">
-          {pkg.nameEn}
-        </span>
-      </div>
-      <div className="flex items-baseline gap-2">
-        <PointsAmount value={pkg.points} size="md" className="text-[32px] font-extrabold" />
-        <span className="text-sm text-muted-foreground">نقطة</span>
-      </div>
-      <b dir="ltr" className="text-start font-latin text-xl">
-        {formatPrice(pkg.priceCents, pkg.currency)}{' '}
-        <span className="text-sm font-medium text-muted-foreground">{pkg.currency}</span>
+      <b dir="ltr" className="text-center font-latin text-xl">
+        {pkg.nameEn}
       </b>
-      <Button
-        variant={highlighted ? 'primary' : 'outline'}
-        className="h-11 font-bold"
-        isLoading={isBuying}
-        disabled={disabled}
-        onClick={() => onBuy(pkg)}
-      >
-        اشترِ {pkg.nameAr}
-      </Button>
-      <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
-        <WalletIcon d={CHECK} className="size-3.5 text-success" />
-        <span>
-          <bdi dir="ltr" className="font-latin">
-            {formatPoints(pkg.points)}
-          </bdi>{' '}
-          نقطة تُضاف إلى رصيدك
-        </span>
+      {/* Keeps the three cards aligned when a package has no description. */}
+      <p className="mt-1 min-h-5 text-center text-[13px] text-muted-foreground">{description}</p>
+      <div className="mt-3 flex items-center justify-center gap-2">
+        <PointsAmount
+          value={pkg.points}
+          size="lg"
+          className="text-[40px] leading-none font-extrabold [&_img]:size-10"
+        />
+        <span className="text-sm font-bold text-muted-foreground">نقطة</span>
+      </div>
+      <b dir="ltr" className="mt-2 text-center font-latin text-[28px] leading-tight text-primary">
+        {formatMoney(pkg.priceCents, pkg.currency)}
+      </b>
+      <p className="mt-1 mb-4 text-center text-xs text-muted-foreground">
+        {perPoint && (
+          <>
+            ≈{' '}
+            <bdi dir="ltr" className="font-latin">
+              {perPoint}
+            </bdi>{' '}
+            للنقطة الواحدة
+          </>
+        )}
       </p>
+      {disabled ? (
+        <button
+          type="button"
+          aria-disabled="true"
+          className={cn(ctaBase, ctaTone, 'cursor-not-allowed opacity-50')}
+        >
+          اشترِ
+          <span className="sr-only"> {pkg.nameEn}</span>
+        </button>
+      ) : (
+        <Link to={to} onClick={onNavigate} className={cn(ctaBase, ctaTone)}>
+          اشترِ
+          <span className="sr-only"> {pkg.nameEn}</span>
+        </Link>
+      )}
+      <ul className="mt-4 flex flex-col gap-3.5">
+        <Row>{num(pkg.points)} نقطة تُضاف إلى رصيدك</Row>
+        <Row tone={saving > 0 ? 'saving' : 'normal'}>
+          {saving > 0 ? (
+            <>
+              توفير <bdi dir="ltr">{saving}%</bdi> عن السعر المرجعي
+            </>
+          ) : (
+            'بالسعر المرجعي للنقطة'
+          )}
+        </Row>
+        {!balanceUnavailable && (
+          <Row>
+            رصيدك بعد الشراء{' '}
+            {pointsAvailable === undefined ? (
+              <Skeleton className="inline-block h-4 w-8 align-middle" />
+            ) : (
+              <b>{num(balanceAfterPurchase(pointsAvailable, pkg))}</b>
+            )}
+          </Row>
+        )}
+      </ul>
     </article>
   );
 }

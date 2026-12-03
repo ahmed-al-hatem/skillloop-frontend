@@ -1,18 +1,20 @@
-import { useNavigate } from 'react-router';
-import { env } from '@/config/env';
 import { useCurrentUser } from '@/features/auth';
 import { ErrorState } from '@/shared/components/ErrorState';
-import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { ROUTES } from '@/shared/constants/routes';
+import { cn } from '@/shared/lib/cn';
 import { usePointPackages } from '../api/payments.queries';
 import { useWallet } from '../api/wallet.queries';
 import { safeReturnTo } from '../lib/buyErrors';
+import { isPopularPackage, REFERENCE_PRICE_CENTS_PER_POINT } from '../lib/packageDisplay';
 import type { PointPackage } from '../schemas/payment.schema';
 import { AccountIncompleteNotice } from './AccountIncompleteNotice';
-import { PackageCard } from './PackageCard';
+import { PackageCard, type PackageBadge } from './PackageCard';
+
+// Three columns (first card at the start side), one column under 760px.
+const GRID = 'grid grid-cols-1 gap-6 min-[760px]:grid-cols-3 min-[760px]:gap-[18px]';
 
 export type BuyPointsDialogProps = {
   open: boolean;
@@ -37,7 +39,6 @@ export function BuyPointsDialog({
   packageId,
   returnTo,
 }: BuyPointsDialogProps) {
-  const navigate = useNavigate();
   const { data: user } = useCurrentUser();
   const wallet = useWallet({ enabled: open });
   const packages = usePointPackages({ enabled: open });
@@ -52,23 +53,23 @@ export function BuyPointsDialog({
     ? [...sorted].sort((a, b) => a.points - b.points).find((p) => p.points >= pointsNeeded)
     : undefined;
 
-  function choose(pkg: PointPackage) {
-    onOpenChange(false);
-    void navigate(ROUTES.checkoutPackage(pkg.id, safeReturnTo(returnTo)));
-  }
+  const close = () => onOpenChange(false);
 
-  function badgeFor(pkg: PointPackage) {
-    if (cover?.id === pkg.id) return 'تكفي حجزك';
-    if (!cover && packageId === pkg.id) return 'باقتك السابقة';
-    return undefined;
+  // One card is highlighted: the one that covers the shortage, else the previous package of a
+  // failed payment, else the popular one («الأكثر طلباً»).
+  function badgeFor(pkg: PointPackage): PackageBadge | undefined {
+    if (cover) return cover.id === pkg.id ? { label: 'تكفي حجزك', tone: 'info' } : undefined;
+    if (packageId && sorted.some((p) => p.id === packageId))
+      return packageId === pkg.id ? { label: 'باقتك السابقة', tone: 'info' } : undefined;
+    return isPopularPackage(pkg) ? { label: 'الأكثر طلباً', tone: 'popular' } : undefined;
   }
 
   function renderPackages() {
     if (packages.isPending)
       return (
-        <div aria-busy="true" aria-label="جارٍ تحميل الباقات" className="grid gap-4 md:grid-cols-3">
+        <div aria-busy="true" aria-label="جارٍ تحميل الباقات" className={GRID}>
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-[300px] rounded-2xl" />
+            <Skeleton key={i} className="h-[400px] rounded-[18px]" />
           ))}
         </div>
       );
@@ -88,15 +89,17 @@ export function BuyPointsDialog({
         </p>
       );
     return (
-      <div role="list" aria-label="الباقات" className="grid gap-6 pt-3 md:grid-cols-3 md:gap-4">
+      <div role="list" aria-label="الباقات" className={cn(GRID, 'pt-3')}>
         {sorted.map((pkg) => (
           <PackageCard
             key={pkg.id}
             pkg={pkg}
             badge={badgeFor(pkg)}
-            onBuy={choose}
-            isBuying={false}
+            to={ROUTES.checkoutPackage(pkg.id, safeReturnTo(returnTo))}
+            onNavigate={close}
             disabled={blocked}
+            pointsAvailable={wallet.data?.pointsAvailable}
+            balanceUnavailable={wallet.isError}
           />
         ))}
       </div>
@@ -108,10 +111,10 @@ export function BuyPointsDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="اشحن نقاطك واختر باقتك"
-      className="max-w-[1000px]"
+      className="relative max-w-[1000px] gap-5 rounded-[24px] p-5 pt-16 min-[760px]:p-9 [&_h2]:flex-1 [&_h2]:text-center [&_h2]:text-2xl [&_h2]:font-extrabold min-[760px]:[&_h2]:text-[30px] [&>p]:text-center"
       description={
-        <span className="inline-flex flex-wrap items-center gap-1.5">
-          رصيدك الحالي
+        <span className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2 text-sm">
+          <b>رصيدك الحالي</b>
           {wallet.data ? (
             <PointsAmount value={wallet.data.pointsAvailable} className="font-bold" />
           ) : (
@@ -119,29 +122,44 @@ export function BuyPointsDialog({
           )}
         </span>
       }
-      footer={
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
-          إغلاق
-        </Button>
-      }
     >
+      <button
+        type="button"
+        onClick={close}
+        aria-label="إغلاق"
+        className="absolute end-4 top-4 flex size-10 items-center justify-center rounded-xl bg-accent/60 text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="size-5 fill-none stroke-current stroke-2"
+        >
+          <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />
+        </svg>
+      </button>
       {pointsNeeded !== undefined && pointsNeeded > 0 && (
-        <p role="status" className="rounded-xl bg-accent px-4 py-3 text-sm leading-relaxed">
+        <p role="status" className="rounded-2xl bg-accent px-5 py-3.5 text-sm leading-relaxed">
           ينقصك{' '}
           <bdi dir="ltr" className="font-latin font-bold">
             {pointsNeeded}
           </bdi>{' '}
-          نقطة لإتمام حجزك.{cover && ' ميّزنا لك أصغر باقة تكفيه.'}
+          نقطة لإتمام حجزك.{cover && ' ميّزنا لك أصغر باقة تكفي حجزك.'}
         </p>
       )}
       {blocked && <AccountIncompleteNotice needEmail={needEmail} needPhone={needPhone} />}
       {renderPackages()}
-      <p className="text-xs text-muted-foreground">
-        {blocked
-          ? 'أكمل حسابك أولاً لتتمكن من الشراء.'
-          : env.USE_MOCKS
-            ? 'بعد اختيار الباقة ستختار طريقة الدفع (بطاقة بنكية أو شام كاش) وتراجع الطلب.'
-            : 'بعد اختيار الباقة ستراجع الطلب وتتابع الدفع بالبطاقة البنكية.'}
+      <p className="text-center text-xs text-muted-foreground">
+        {blocked ? (
+          'أكمل حسابك أولاً لتتمكن من الشراء.'
+        ) : (
+          <>
+            سعر النقطة المرجعي{' '}
+            <bdi dir="ltr" className="font-latin">
+              ${(REFERENCE_PRICE_CENTS_PER_POINT / 100).toFixed(2)}
+            </bdi>{' '}
+            · ستنتقل إلى صفحة الدفع الآمنة التابعة لبوابة الدفع.
+          </>
+        )}
       </p>
     </Dialog>
   );
