@@ -79,7 +79,10 @@ export function Drawer({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cn(
-        'fixed inset-0 m-0 flex size-full max-h-none max-w-none overflow-hidden bg-transparent text-foreground',
+        // `overflow-clip`, not `hidden`: a hidden box can still be scrolled by the browser. While the
+        // panel slides in from off-screen, `showModal()` focuses its close button and the browser
+        // scrolls the <dialog> sideways to show it, so the panel jumps (the body scrolls itself).
+        'fixed inset-0 m-0 flex size-full max-h-none max-w-none overflow-clip bg-transparent text-foreground',
         centered ? 'items-center justify-center p-4' : 'justify-end',
         'backdrop:bg-background/65 light:backdrop:bg-foreground/40',
         'backdrop:transition-opacity backdrop:duration-modal backdrop:starting:opacity-0',
