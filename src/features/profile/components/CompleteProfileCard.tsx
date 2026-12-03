@@ -144,8 +144,8 @@ export function CompleteProfileCard({ user }: CompleteProfileCardProps) {
               <button
                 type="button"
                 onClick={item.go}
-                aria-label={item.label}
-                className="rounded-lg px-2.5 py-1 text-sm font-semibold text-primary hover:bg-accent"
+                aria-label={`${item.cta} · ${item.label}`}
+                className="rounded-lg px-2.5 py-1 text-sm font-semibold text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {item.cta}
               </button>

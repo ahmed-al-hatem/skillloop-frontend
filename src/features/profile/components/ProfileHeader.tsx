@@ -1,6 +1,7 @@
 import type { Me } from '@/features/auth';
 import { useWallet } from '@/features/wallet';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
+import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { EditProfileButton } from './EditProfileButton';
 import { MyProfileLinks } from './MyProfileLinks';
 import { ProfileIcon } from './ProfileIcon';
@@ -43,12 +44,16 @@ export function ProfileHeader({ user }: ProfileHeaderProps) {
           )
         }
         stats={
-          wallet.data && (
-            <span className="inline-flex items-center gap-1.5">
+          <span aria-busy={wallet.isPending} className="inline-flex min-h-6 items-center gap-1.5">
+            {wallet.data ? (
               <PointsAmount value={wallet.data.pointsAvailable} className="font-bold" />
-              <span className="text-muted-foreground">نقاطي</span>
-            </span>
-          )
+            ) : wallet.isPending ? (
+              <Skeleton className="h-4 w-11" />
+            ) : (
+              <span aria-label="الرصيد غير متاح">—</span>
+            )}
+            <span className="text-muted-foreground">نقاطي</span>
+          </span>
         }
       />
 

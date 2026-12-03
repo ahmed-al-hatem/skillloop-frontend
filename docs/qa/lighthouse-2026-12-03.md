@@ -122,3 +122,37 @@ The live homepage hero resource shrank from 283,388 to 67,966 bytes. Homepage sc
 On top of `401e414`, `/skills` now uses the existing deferred dialog. In a cold populated MSW preview, Chrome loaded the catalog without the dialog chunk and fetched that chunk on the first card open. Keyboard activation, focus restoration, Escape, direct detail links, and the guest booking prompt passed.
 
 The paired mobile Lighthouse sample moved from 41/100/100/100 to 60/100/100/100, with LCP 6.27 → 6.11 s, TBT 1,091 → 236 ms, and CLS 0.002 in both builds. The separate browser trace counted 58 → 59 JavaScript resource entries on `/skills` with encoded bytes 517,320 → 516,455. On `/`, entries were 55 → 57 with 507,276 → 509,930 bytes. Recheck production results across multiple runs before attributing the timing improvement to this change.
+
+### Live skills re-audit and public TLS
+
+Three fresh mobile Lighthouse navigations on the deployed build returned HTTP 200 for the page and the service list. The first card heading remained the LCP element. Chrome never fetched the service details dialog chunk on initial navigation.
+
+| Sample | Scores         | LCP (s) | TBT (ms) | CLS   |
+| ------ | -------------- | ------- | -------- | ----- |
+| 1      | 31/100/100/100 | 8.33    | 1,354    | 0.003 |
+| 2      | 39/100/100/100 | 9.04    | 726      | 0.010 |
+| 3      | 51/100/100/100 | 8.95    | 265      | 0.002 |
+
+Median LCP was 8.95 s. The production data confirms the deferred module and shows that catalog LCP remains high. The deployments and machine load differed across the historical rounds, so the timing samples cannot isolate the effect of the dialog change.
+
+The public endpoint negotiated HTTP/1.1 over verified TLS 1.3 when the client offered `h2,http/1.1`. An `h2`-only negotiation returned ALPN alert 120. The public `Server` header reported nginx 1.28.0. The frontend image uses nginx 1.30 on cleartext port 8080, and GitHub Actions publishes it to the container registry. Enabling `http2 on;` belongs to the public TLS server block. Host configuration, validation, and the post-change Lighthouse check are tracked in [#338](https://github.com/ahmed-al-hatem/skillloop-frontend/issues/338). [Nginx HTTP/2 documentation](https://nginx.org/en/docs/http/ngx_http_v2_module.html)
+
+## Member layout and accessibility follow-up
+
+[Issue #309](https://github.com/ahmed-al-hatem/skillloop-frontend/issues/309) reserves space for the profile and wallet across auth, loading, and short states. The wallet balance skeleton uses the same card structure as the loaded state. The payment result panel keeps its position while the result content changes. The existing wallet and payment redirects retain their history and sign-in behavior.
+
+The follow-up also fixes contrast on paused service cards, booking counts, inactive categories, and the Sham Cash currency label. The profile photo action and booking rows expose accessible names that include their visible text. The points packages and transfer details use native list structures.
+
+These paired mobile samples used the same local MSW fixtures on the `19a5b89` baseline and the final patch. Each cell contains the baseline and patched values.
+
+| Route or state           | CLS           | Accessibility |
+| ------------------------ | ------------- | ------------- |
+| `/me`                    | 0.512 → 0.026 | 97 → 100      |
+| `/me?tab=bookings`       | 0.388 → 0.051 | 96 → 100      |
+| `/wallet`                | 0.985 → 0.005 | 100 → 100     |
+| `/me/payments/:id`       | 1.516 → 0.005 | 100 → 100     |
+| Buy points dialog        | 0.493 → 0.005 | 99 → 100      |
+| Populated Sham Cash mock | 1.059 → 1.059 | 89 → 100      |
+| `/admin/categories`      | 0.000 → 0.000 | 96 → 100      |
+
+Chrome checks covered slow auth, an empty wallet, auth errors, an invalid wallet payment ID, successful and cancelled gateway URLs, sign-in return, Escape, and Back from the wallet alias. The populated mock-only Sham Cash route still exhibited its baseline layout shift. Its accessibility findings passed after fixing contrast and definition list markup.

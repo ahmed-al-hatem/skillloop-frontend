@@ -118,7 +118,7 @@ export function PaymentResultDialog({
       onOpenChange={onClose}
       dismissible={!locked}
       title="حالة الدفع"
-      className="relative max-w-[520px] rounded-[20px] p-5 sm:px-8 sm:py-7 [&>div:first-child]:sr-only"
+      className="relative mt-[max(0px,calc((100dvh-28rem)/2-1rem))] max-w-[520px] self-start rounded-[20px] p-5 sm:px-8 sm:py-7 [&>div:first-child]:sr-only"
     >
       {!locked && (
         <button

@@ -5,7 +5,12 @@ import { ROUTES } from '@/shared/constants/routes';
 /** Rendered inside `MainLayout`. `/me` is for logged-in members only; `/users/:id` is public. */
 export const profileRoutes: RouteObject[] = [
   {
-    element: <RequireAuth />,
+    // The footer stays below the viewport during auth, on errors, and on short tabs.
+    element: (
+      <div className="min-h-svh bg-results-band">
+        <RequireAuth />
+      </div>
+    ),
     children: [
       {
         path: ROUTES.profile,
