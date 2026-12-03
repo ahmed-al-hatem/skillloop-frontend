@@ -2,12 +2,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useCategories } from '@/features/categories';
 import { toApiError } from '@/shared/api/client';
+import { DiscardChangesDialog } from '@/shared/components/DiscardChangesDialog';
 import { Button } from '@/shared/components/ui/Button';
 import { Dialog } from '@/shared/components/ui/Dialog';
 import { Input } from '@/shared/components/ui/Input';
 import { Label } from '@/shared/components/ui/Label';
 import { RadioCardGroup } from '@/shared/components/ui/RadioCardGroup';
 import { Select } from '@/shared/components/ui/Select';
+import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useToast } from '@/shared/hooks/useToast';
 import { useAddMySkill } from '../api/profile.queries';
 import type { Skill, SkillKind } from '../schemas/profile.schema';
@@ -41,7 +43,7 @@ export function AddSkillDialog({ initialKind, skills, onClose }: AddSkillDialogP
     handleSubmit,
     setError,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<AddSkillRequest>({
     resolver: zodResolver(AddSkillRequestSchema),
     defaultValues: { kind: initialKind, categoryId: '', customName: undefined },
@@ -85,84 +87,97 @@ export function AddSkillDialog({ initialKind, skills, onClose }: AddSkillDialogP
     });
   };
 
+  const guard = useDiscardGuard({ isDirty: isDirty, isBusy: addSkill.isPending, onClose });
+
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => !open && onClose()}
-      title="أضف مهارة"
-      dismissible={!addSkill.isPending}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose} disabled={addSkill.isPending}>
-            إلغاء
-          </Button>
-          <Button type="submit" form="add-skill-form" isLoading={addSkill.isPending}>
-            أضف المهارة
-          </Button>
-        </>
-      }
-    >
-      <form
-        id="add-skill-form"
-        noValidate
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col gap-5"
+    <>
+      <Dialog
+        open
+        onOpenChange={(open) => !open && guard.requestClose()}
+        title="أضف مهارة"
+        dismissible={!addSkill.isPending}
+        footer={
+          <>
+            <Button variant="outline" onClick={guard.requestClose} disabled={addSkill.isPending}>
+              إلغاء
+            </Button>
+            <Button type="submit" form="add-skill-form" isLoading={addSkill.isPending}>
+              أضف المهارة
+            </Button>
+          </>
+        }
       >
-        <Controller
-          control={control}
-          name="kind"
-          render={({ field }) => (
-            <RadioCardGroup
-              name="skill-kind"
-              legend="نوع المهارة"
-              value={field.value}
-              onValueChange={(value) => {
-                field.onChange(value);
-                setValue('categoryId', '');
-              }}
-              options={[
-                { value: 'OFFER', label: 'أقدّمها', description: 'أستطيع تعليمها أو تنفيذها لغيري' },
-                { value: 'LEARN', label: 'أريد تعلّمها', description: 'أبحث عمّن يعلّمني إياها' },
-              ]}
-            />
-          )}
-        />
+        <form
+          id="add-skill-form"
+          noValidate
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex flex-col gap-5"
+        >
+          <Controller
+            control={control}
+            name="kind"
+            render={({ field }) => (
+              <RadioCardGroup
+                name="skill-kind"
+                legend="نوع المهارة"
+                value={field.value}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  setValue('categoryId', '');
+                }}
+                options={[
+                  {
+                    value: 'OFFER',
+                    label: 'أقدّمها',
+                    description: 'أستطيع تعليمها أو تنفيذها لغيري',
+                  },
+                  { value: 'LEARN', label: 'أريد تعلّمها', description: 'أبحث عمّن يعلّمني إياها' },
+                ]}
+              />
+            )}
+          />
 
-        <Controller
-          control={control}
-          name="categoryId"
-          render={({ field, fieldState }) => (
-            <Select
-              label="التصنيف"
-              placeholder={categories.isPending ? 'جارٍ التحميل…' : 'اختر تصنيفاً'}
-              options={options}
-              value={field.value || undefined}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              error={fieldState.error?.message}
-              disabled={!categories.data}
-            />
-          )}
-        />
+          <Controller
+            control={control}
+            name="categoryId"
+            render={({ field, fieldState }) => (
+              <Select
+                label="التصنيف"
+                placeholder={categories.isPending ? 'جارٍ التحميل…' : 'اختر تصنيفاً'}
+                options={options}
+                value={field.value || undefined}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={fieldState.error?.message}
+                disabled={!categories.data}
+              />
+            )}
+          />
 
-        {isOther && (
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="skill-custom-name">
-              اسم المهارة <span className="text-danger">*</span>
-            </Label>
-            <Input
-              id="skill-custom-name"
-              placeholder="مثل: الخط العربي"
-              className="bidi-plaintext"
-              {...register('customName')}
-              error={errors.customName?.message}
-            />
-            <p className="text-xs text-muted-foreground">
-              تظهر في ملفك فوراً، وتراجعها الإدارة كتصنيف مقترح.
-            </p>
-          </div>
-        )}
-      </form>
-    </Dialog>
+          {isOther && (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="skill-custom-name">
+                اسم المهارة <span className="text-danger">*</span>
+              </Label>
+              <Input
+                id="skill-custom-name"
+                placeholder="مثل: الخط العربي"
+                className="bidi-plaintext"
+                {...register('customName')}
+                error={errors.customName?.message}
+              />
+              <p className="text-xs text-muted-foreground">
+                تظهر في ملفك فوراً، وتراجعها الإدارة كتصنيف مقترح.
+              </p>
+            </div>
+          )}
+        </form>
+      </Dialog>
+      <DiscardChangesDialog
+        open={guard.confirmOpen}
+        onOpenChange={guard.setConfirmOpen}
+        onDiscard={guard.discard}
+      />
+    </>
   );
 }
