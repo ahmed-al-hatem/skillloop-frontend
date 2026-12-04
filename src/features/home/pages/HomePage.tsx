@@ -6,7 +6,19 @@ import { HowItWorksSection } from '../components/HowItWorksSection';
 import { PopularSkillsSection } from '../components/PopularSkillsSection';
 import { ReviewsSection } from '../components/ReviewsSection';
 import { WhySection } from '../components/WhySection';
+import { Reveal } from '@/shared/components/Reveal';
 import { useScrollToHash } from '../hooks/useScrollToHash';
+
+/** Every section below the hero fades in once as it scrolls into view. Figma order. */
+const REVEALED_SECTIONS = [
+  PopularSkillsSection,
+  HowItWorksSection,
+  WhySection,
+  FeaturedProvidersSection,
+  ReviewsSection,
+  FaqSection,
+  CtaSection,
+];
 
 /** Public landing page. Header and footer come from `MainLayout`. Sections follow the Figma order. */
 export function HomePage() {
@@ -14,14 +26,14 @@ export function HomePage() {
 
   return (
     <div className="flex flex-col gap-8">
+      {/* The hero is already on screen at load, so it never waits on a reveal. */}
       <HeroSection />
-      <PopularSkillsSection />
-      <HowItWorksSection />
-      <WhySection />
-      <FeaturedProvidersSection />
-      <ReviewsSection />
-      <FaqSection />
-      <CtaSection />
+      {REVEALED_SECTIONS.map((Section, i) => (
+        // A fixed list, so the index is a stable key (function names don't survive minifying).
+        <Reveal key={i}>
+          <Section />
+        </Reveal>
+      ))}
     </div>
   );
 }
