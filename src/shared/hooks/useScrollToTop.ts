@@ -1,9 +1,11 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
 
 /**
  * Opens every new page at its top. React Router swaps the page without a reload, so the browser
  * keeps the old scroll position and a link clicked low on one page used to land mid-way down the next.
+ * A link to the page you're already on (the logo or «الرئيسية» while at `/#faq`) scrolls back to its
+ * top smoothly.
  *
  * Skipped when:
  * - the URL has a hash (`/me#my-services`, `/#faq`): those links scroll to their section themselves;
@@ -11,13 +13,24 @@ import { useLocation, useNavigationType } from 'react-router';
  * - only the query string changed (filters on «المهارات», profile tabs): same page, stay in place.
  */
 export function useScrollToTop() {
-  const { pathname, hash } = useLocation();
+  const { pathname, search, hash, key } = useLocation();
   const navigationType = useNavigationType();
+  // Empty on the layout's first render: arriving from another layout (login → home) is a new page.
+  const previous = useRef<{ pathname: string; search: string } | null>(null);
 
   useLayoutEffect(() => {
-    if (hash || navigationType === 'POP') return;
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    // Only a new path counts; `hash` and `navigationType` are read for the current navigation.
+    const samePath = previous.current?.pathname === pathname;
+    const querySwap = samePath && previous.current?.search !== search;
+    previous.current = { pathname, search };
+    if (hash || navigationType === 'POP' || querySwap) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: samePath && !reduceMotion ? 'smooth' : 'instant',
+    });
+    // `key` changes on every navigation, even a click on a link to the URL you're already on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }, [key]);
 }
