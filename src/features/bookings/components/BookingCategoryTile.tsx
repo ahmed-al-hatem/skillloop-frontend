@@ -16,6 +16,8 @@ const TINTS: Record<string, string> = {
 };
 
 const sizes = {
+  xs: { tile: 'size-9 rounded-xl', glyph: 'size-[22px]' },
+  sm: { tile: 'size-12 rounded-2xl', glyph: 'size-7' },
   md: { tile: 'size-14 rounded-2xl', glyph: 'size-8' },
   lg: { tile: 'size-[72px] rounded-[22px]', glyph: 'size-10' },
 } as const;

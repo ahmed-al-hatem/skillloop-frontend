@@ -4,14 +4,23 @@ import { toApiError } from '@/shared/api/client';
 import { DiscardChangesDialog } from '@/shared/components/DiscardChangesDialog';
 import { Button } from '@/shared/components/ui/Button';
 import { CharCounter } from '@/shared/components/ui/CharCounter';
-import { Dialog } from '@/shared/components/ui/Dialog';
 import { Label } from '@/shared/components/ui/Label';
 import { Textarea } from '@/shared/components/ui/Textarea';
 import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useToast } from '@/shared/hooks/useToast';
+import { cn } from '@/shared/lib/cn';
 import { useCreateReview } from '../api/bookings.queries';
 import type { ActionTarget } from '../lib/bookingActions';
+import {
+  DIALOG_BACK_BUTTON,
+  DIALOG_FIELD,
+  DIALOG_GLOW,
+  DIALOG_LABEL,
+  DIALOG_MAIN_BUTTON,
+} from '../lib/dialogStyles';
 import { ReviewFormSchema, type ReviewForm } from '../schemas/review-dispute.schema';
+import { BookingDialogFact } from './BookingDialogFact';
+import { BookingDialogShell } from './BookingDialogShell';
 import { StarRatingInput } from './StarRatingInput';
 
 export type BookingReviewDialogProps = {
@@ -54,25 +63,37 @@ export function BookingReviewDialog({ booking, onClose }: BookingReviewDialogPro
 
   return (
     <>
-      <Dialog
-        open
+      <BookingDialogShell
         onOpenChange={(open) => !open && guard.requestClose()}
-        title={`قيّم ${who}`}
-        description="يظهر تقييمك في ملفه العام. يمكنك التقييم مرة واحدة خلال يومين من إتمام الحجز."
+        layout="form"
+        icon="review"
+        title={`كيف كانت تجربتك مع ${who}؟`}
+        description="تقييمك يساعد الآخرين على الاختيار، ويظهر في ملفه العام."
+        dismissible={!mutation.isPending}
         footer={
           <>
-            <Button variant="outline" onClick={guard.requestClose} disabled={mutation.isPending}>
-              إلغاء
+            <Button
+              type="submit"
+              form="booking-review"
+              isLoading={mutation.isPending}
+              className={cn(DIALOG_MAIN_BUTTON, DIALOG_GLOW)}
+            >
+              أرسل التقييم
             </Button>
-            <Button type="submit" form="booking-review" isLoading={mutation.isPending}>
-              انشر التقييم
+            <Button
+              variant="outline"
+              onClick={guard.requestClose}
+              disabled={mutation.isPending}
+              className={DIALOG_BACK_BUTTON}
+            >
+              لاحقاً
             </Button>
           </>
         }
       >
         <form id="booking-review" onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <span id="booking-review-stars" className="text-sm font-semibold">
+            <span id="booking-review-stars" className="sr-only">
               تقييمك
             </span>
             <Controller
@@ -86,19 +107,22 @@ export function BookingReviewDialog({ booking, onClose }: BookingReviewDialogPro
                 />
               )}
             />
-            <span aria-live="polite" className="min-h-4 text-xs text-danger">
+            <span aria-live="polite" className="text-center text-xs text-danger empty:hidden">
               {errors.rating?.message}
             </span>
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="booking-review-comment">تعليقك (اختياري)</Label>
+            <Label htmlFor="booking-review-comment" className={DIALOG_LABEL}>
+              تعليقك <span className="text-xs font-medium text-muted-foreground">(اختياري)</span>
+            </Label>
             <Textarea
               id="booking-review-comment"
               rows={4}
               maxLength={500}
               invalid={Boolean(errors.comment)}
               aria-describedby="booking-review-count"
-              className="bidi-plaintext"
+              placeholder="ما الذي أعجبك؟ وما الذي يمكن تحسينه؟"
+              className={cn(DIALOG_FIELD, 'bidi-plaintext')}
               {...form.register('comment')}
             />
             <CharCounter
@@ -109,7 +133,13 @@ export function BookingReviewDialog({ booking, onClose }: BookingReviewDialogPro
             />
           </div>
         </form>
-      </Dialog>
+        <BookingDialogFact
+          icon="time"
+          tone="accent"
+          text="تقييم واحد لكل حجز، خلال يومين من إتمامه."
+          emphasis="يومين"
+        />
+      </BookingDialogShell>
       <DiscardChangesDialog
         open={guard.confirmOpen}
         onOpenChange={guard.setConfirmOpen}

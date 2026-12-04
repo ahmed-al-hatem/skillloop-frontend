@@ -5,19 +5,25 @@ import { toApiError } from '@/shared/api/client';
 import { DiscardChangesDialog } from '@/shared/components/DiscardChangesDialog';
 import { Button } from '@/shared/components/ui/Button';
 import { CharCounter } from '@/shared/components/ui/CharCounter';
-import { Dialog } from '@/shared/components/ui/Dialog';
 import { Label } from '@/shared/components/ui/Label';
-import { Select } from '@/shared/components/ui/Select';
 import { Textarea } from '@/shared/components/ui/Textarea';
 import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useToast } from '@/shared/hooks/useToast';
+import { cn } from '@/shared/lib/cn';
 import { useOpenDispute } from '../api/bookings.queries';
 import { DISPUTE_RETRY_MESSAGE, finalDisputeError } from '../lib/disputeErrors';
 import type { ActionTarget } from '../lib/bookingActions';
-import { DISPUTE_REASONS } from '../lib/disputeLabels';
+import {
+  DIALOG_BACK_BUTTON,
+  DIALOG_FIELD,
+  DIALOG_GLOW,
+  DIALOG_LABEL,
+  DIALOG_MAIN_BUTTON,
+} from '../lib/dialogStyles';
 import { DisputeFormSchema, type DisputeForm } from '../schemas/review-dispute.schema';
-import { BookingIcon } from './BookingIcon';
-import { DisputeHowItWorks } from './DisputeHowItWorks';
+import { BookingDialogFact } from './BookingDialogFact';
+import { BookingDialogShell } from './BookingDialogShell';
+import { DisputeReasonChips } from './DisputeReasonChips';
 import { DisputeImagesInput } from './DisputeImagesInput';
 
 export type BookingDisputeDialogProps = {
@@ -70,26 +76,31 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
 
   return (
     <>
-      <Dialog
-        open
+      <BookingDialogShell
         onOpenChange={(open) => !open && guard.requestClose()}
+        layout="form"
+        icon="dispute"
         title="افتح نزاعاً"
-        description="يراجع فريق المنصة الحجز والرسائل. تبقى النقاط محجوزة حتى صدور القرار."
-        icon={<BookingIcon name="scale" />}
-        iconTone="danger"
+        description="يراجع فريق المنصة الحجز والرسائل بحياد، ويقرّر لمن تذهب النقاط."
+        dismissible={!mutation.isPending}
         size="lg"
         footer={
           <>
-            <Button variant="outline" onClick={guard.requestClose} disabled={mutation.isPending}>
-              إلغاء
-            </Button>
             <Button
               type="submit"
               form="booking-dispute"
-              variant="destructive"
               isLoading={mutation.isPending}
+              className={cn(DIALOG_MAIN_BUTTON, DIALOG_GLOW)}
             >
               افتح النزاع
+            </Button>
+            <Button
+              variant="outline"
+              onClick={guard.requestClose}
+              disabled={mutation.isPending}
+              className={DIALOG_BACK_BUTTON}
+            >
+              إلغاء
             </Button>
           </>
         }
@@ -99,31 +110,44 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
           onSubmit={(e) => void form.handleSubmit(onValid)(e)}
           className="flex flex-col gap-4"
         >
-          <DisputeHowItWorks />
-          <Controller
-            control={form.control}
-            name="reason"
-            render={({ field }) => (
-              <Select
-                label="سبب النزاع"
-                placeholder="اختر السبب"
-                options={DISPUTE_REASONS}
-                value={field.value}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-                error={errors.reason && 'اختر السبب'}
-              />
-            )}
-          />
+          <div className="flex flex-col gap-2">
+            <span id="booking-dispute-reason-label" className={DIALOG_LABEL}>
+              سبب النزاع
+            </span>
+            <Controller
+              control={form.control}
+              name="reason"
+              render={({ field }) => (
+                <DisputeReasonChips
+                  name={field.name}
+                  labelId="booking-dispute-reason-label"
+                  value={field.value}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  invalid={Boolean(errors.reason)}
+                  errorId="booking-dispute-reason-error"
+                />
+              )}
+            />
+            <span
+              id="booking-dispute-reason-error"
+              aria-live="polite"
+              className="text-xs text-danger empty:hidden"
+            >
+              {errors.reason && 'اختر السبب'}
+            </span>
+          </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="booking-dispute-text">ماذا حدث؟</Label>
+            <Label htmlFor="booking-dispute-text" className={DIALOG_LABEL}>
+              ماذا حدث؟
+            </Label>
             <Textarea
               id="booking-dispute-text"
               rows={4}
               maxLength={2000}
               invalid={Boolean(errors.description)}
               aria-describedby="booking-dispute-count"
-              className="bidi-plaintext"
+              className={cn(DIALOG_FIELD, 'bidi-plaintext')}
               {...form.register('description')}
             />
             <CharCounter
@@ -134,9 +158,10 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
               error={errors.description?.message}
             />
           </div>
-          <div className="flex flex-col gap-2 rounded-xl bg-results-band p-3">
-            <Label id="booking-dispute-images-label">
-              لقطات شاشة <span className="font-normal text-muted-foreground">(اختياري)</span>
+          <div className="flex flex-col gap-2">
+            <Label id="booking-dispute-images-label" className={DIALOG_LABEL}>
+              لقطات شاشة{' '}
+              <span className="text-xs font-medium text-muted-foreground">(اختياري)</span>
             </Label>
             <Controller
               control={form.control}
@@ -159,7 +184,13 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
             </span>
           </div>
         </form>
-      </Dialog>
+        <BookingDialogFact
+          icon="lock"
+          tone="accent"
+          text={`تبقى ${booking.pricePoints} نقطة محجوزة حتى صدور القرار، ويصلك بريد عند الحكم.`}
+          emphasis={`${booking.pricePoints} نقطة`}
+        />
+      </BookingDialogShell>
       <DiscardChangesDialog
         open={guard.confirmOpen}
         onOpenChange={guard.setConfirmOpen}
