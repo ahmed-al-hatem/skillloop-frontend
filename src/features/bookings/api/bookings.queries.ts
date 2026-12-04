@@ -166,12 +166,23 @@ export function useOpenDispute() {
   });
 }
 
-/** `GET /disputes/{id}`. Pass `null` to send nothing. */
+/** Image links in a `Dispute` are signed for 15 minutes: refetch before they expire. */
+const DISPUTE_REFRESH_MS = 10 * 60_000;
+
+/**
+ * `GET /disputes/{id}`. Pass `null` to send nothing. A 403/404 is final (not my dispute, or no such
+ * dispute), so it isn't retried.
+ */
 export function useDispute(id: string | null) {
   return useQuery({
     queryKey: bookingsKeys.dispute(id ?? ''),
     queryFn: () => getDispute(id ?? ''),
     enabled: Boolean(id),
+    refetchInterval: DISPUTE_REFRESH_MS,
+    retry: (failures, error) => {
+      const { status } = toApiError(error);
+      return failures < 1 && status !== 403 && status !== 404;
+    },
   });
 }
 
