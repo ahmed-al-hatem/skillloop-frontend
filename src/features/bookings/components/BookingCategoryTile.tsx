@@ -2,19 +2,6 @@ import { CategoryGlyph } from '@/features/categories';
 import { cn } from '@/shared/lib/cn';
 import { useServiceCategoryIcon } from '../api/bookings.queries';
 
-/** Soft background per category icon key (`Category.icon`); unknown keys use `muted`. */
-const TINTS: Record<string, string> = {
-  design: 'bg-accent',
-  languages: 'bg-success-muted',
-  music: 'bg-warning-muted',
-  business: 'bg-info-muted',
-  programming: 'bg-band',
-  cooking: 'bg-danger-muted',
-  'digital-marketing': 'bg-info-muted',
-  'voice-over': 'bg-accent',
-  'ai-services': 'bg-band',
-};
-
 const sizes = {
   xs: { tile: 'size-9 rounded-xl', glyph: 'size-[22px]' },
   sm: { tile: 'size-12 rounded-2xl', glyph: 'size-7' },
@@ -27,17 +14,16 @@ export type BookingCategoryTileProps = {
   size?: keyof typeof sizes;
 };
 
-/** The booked service's category icon on a tinted tile. Generic icon while loading or on error. */
+/**
+ * The booked service's category icon on one soft grey tile, the same for every category. Generic
+ * icon while loading or on error.
+ */
 export function BookingCategoryTile({ serviceId, size = 'md' }: BookingCategoryTileProps) {
   const icon = useServiceCategoryIcon(serviceId).data ?? null;
   return (
     <span
       aria-hidden="true"
-      className={cn(
-        'flex shrink-0 items-center justify-center',
-        sizes[size].tile,
-        (icon && TINTS[icon]) ?? 'bg-muted',
-      )}
+      className={cn('flex shrink-0 items-center justify-center bg-muted', sizes[size].tile)}
     >
       <CategoryGlyph icon={icon} className={sizes[size].glyph} />
     </span>
