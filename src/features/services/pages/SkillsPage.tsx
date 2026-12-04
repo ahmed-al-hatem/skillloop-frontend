@@ -101,8 +101,13 @@ export function SkillsPage() {
         </header>
       </div>
 
-      {/* Full-width grey band behind the cards (Figma: 16px vertical padding, #F7F7F7). */}
-      <section className="bg-results-band py-4" aria-labelledby="skills-results-title">
+      {/* Full-width grey band behind the cards (Figma: 16px vertical padding, #F7F7F7).
+          It runs on under the footer (its 32px top margin + 35px rounded corners), so the
+          footer sits on the grey band instead of a white strip. */}
+      <section
+        className="-mb-[67px] bg-results-band pt-4 pb-[83px]"
+        aria-labelledby="skills-results-title"
+      >
         <h2 id="skills-results-title" className="sr-only">
           نتائج البحث
         </h2>
