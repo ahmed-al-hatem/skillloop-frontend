@@ -1,4 +1,5 @@
 import { ServiceListCard, type ServiceCard } from '@/features/services';
+import { Reveal } from '@/shared/components/Reveal';
 
 export type PublicServicesProps = {
   services: readonly ServiceCard[];
@@ -32,14 +33,14 @@ export function PublicServices({ services, serviceHref }: PublicServicesProps) {
         </p>
       ) : (
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => (
-            <li key={service.id}>
+          {services.map((service, i) => (
+            <Reveal as="li" key={service.id} index={i % 3}>
               <ServiceListCard
                 service={service}
                 href={serviceHref(service.id)}
                 showProvider={false}
               />
-            </li>
+            </Reveal>
           ))}
         </ul>
       )}
