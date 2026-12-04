@@ -26,7 +26,7 @@ function ServiceStatusBadge({ service }: { service: Service }) {
   // 🟡 `isHidden`: an active service of a suspended provider is not shown in the market.
   const hidden = service.isHidden && service.status === 'ACTIVE';
   const badge = hidden ? hiddenServiceBadge : serviceStatusBadge[service.status];
-  return <StatusBadge variant={badge.variant}>{badge.label}</StatusBadge>;
+  return <StatusBadge icon={badge.icon}>{badge.label}</StatusBadge>;
 }
 
 function buildColumns(

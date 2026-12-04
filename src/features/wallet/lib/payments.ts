@@ -1,21 +1,24 @@
-import type { StatusBadgeVariant } from '@/shared/components/ui/StatusBadge';
+import { LABEL_ICONS, type LabelIconName } from '@/shared/lib/labelIcons';
 import type { Payment, PaymentMethod, PaymentStatus } from '../schemas/payment.schema';
 
-/** Arabic label + badge colour per payment status. PENDING is «قيد المعالجة» (plan §2.1 #9). */
-export const PAYMENT_STATUS: Record<PaymentStatus, { label: string; variant: StatusBadgeVariant }> =
-  {
-    PENDING: { label: 'قيد المعالجة', variant: 'info' },
-    PENDING_VERIFICATION: { label: 'قيد المراجعة', variant: 'warning' },
-    PAID: { label: 'مدفوعة', variant: 'success' },
-    FAILED: { label: 'فشلت', variant: 'danger' },
-    EXPIRED: { label: 'انتهت صلاحيتها', variant: 'neutral' },
-    REJECTED: { label: 'مرفوضة', variant: 'danger' },
-  };
+/** Arabic label + label icon per payment status. PENDING is «قيد المعالجة» (plan §2.1 #9). */
+export const PAYMENT_STATUS: Record<PaymentStatus, { label: string; icon: LabelIconName }> = {
+  PENDING: { label: 'قيد المعالجة', icon: 'processing' },
+  PENDING_VERIFICATION: { label: 'قيد المراجعة', icon: 'review' },
+  PAID: { label: 'مدفوعة', icon: 'completed' },
+  FAILED: { label: 'فشلت', icon: 'failed' },
+  EXPIRED: { label: 'انتهت صلاحيتها', icon: 'expired' },
+  REJECTED: { label: 'مرفوضة', icon: 'declined' },
+};
 
-/** Filter chips, in the design's order. */
-const PAYMENT_FILTERS: { value: PaymentStatus; label: string }[] = (
+/** Filter chips, in the design's order, with the same icons as the status labels. */
+const PAYMENT_FILTERS = (
   ['PENDING', 'PENDING_VERIFICATION', 'PAID', 'FAILED', 'EXPIRED', 'REJECTED'] as const
-).map((value) => ({ value, label: PAYMENT_STATUS[value].label }));
+).map((value) => ({
+  value,
+  label: PAYMENT_STATUS[value].label,
+  icon: LABEL_ICONS[PAYMENT_STATUS[value].icon],
+}));
 
 export function paymentFilters(includeManualStatuses: boolean) {
   return includeManualStatuses

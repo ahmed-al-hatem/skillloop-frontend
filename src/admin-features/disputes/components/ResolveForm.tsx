@@ -9,7 +9,6 @@ import { Ltr } from '@/shared/components/ui/Ltr';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { RadioCardGroup } from '@/shared/components/ui/RadioCardGroup';
 import { Slider } from '@/shared/components/ui/Slider';
-import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { Textarea } from '@/shared/components/ui/Textarea';
 import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 import { useToast } from '@/shared/hooks/useToast';
@@ -106,7 +105,9 @@ export function ResolveForm({ dispute, locked }: ResolveFormProps) {
         <h2 id="resolve-title" className="text-lg font-bold">
           قرار الحل
         </h2>
-        <StatusBadge variant="danger">القرار نهائي ولا يمكن التراجع عنه</StatusBadge>
+        <span className="inline-flex items-center rounded-full bg-danger-muted px-3 py-1 text-xs font-bold text-danger">
+          القرار نهائي ولا يمكن التراجع عنه
+        </span>
       </div>
 
       <form

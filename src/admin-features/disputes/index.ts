@@ -14,9 +14,9 @@ export {
   DISPUTE_DECISION_LABELS,
   DISPUTE_REASON_LABELS,
   DISPUTE_STATUS_LABELS,
-  DISPUTE_STATUS_VARIANTS,
+  DISPUTE_STATUS_ICONS,
   RESPONSE_STATE_LABELS,
-  RESPONSE_STATE_VARIANTS,
+  RESPONSE_STATE_BADGES,
 } from './constants';
 export { formatCountdown, useCountdown } from './hooks/useCountdown';
 export { getResponseState, isPastResponseWindow, type ResponseState } from './lib/responseState';

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { formatDateTime } from '@/shared/lib/format';
-import { BOOKING_STATUS_LABELS, BOOKING_STATUS_VARIANTS } from '../constants';
+import { BOOKING_STATUS_LABELS, BOOKING_STATUS_ICONS } from '../constants';
 import type { AdminDispute } from '../schemas/dispute.schema';
 
 export type BookingSummaryCardProps = { dispute: AdminDispute };
@@ -19,7 +19,7 @@ export function BookingSummaryCard({ dispute }: BookingSummaryCardProps) {
     ['السعر', <PointsAmount value={booking.pricePoints} className="font-semibold" />],
     [
       'الحالة',
-      <StatusBadge variant={BOOKING_STATUS_VARIANTS[booking.status]}>
+      <StatusBadge icon={BOOKING_STATUS_ICONS[booking.status]}>
         {BOOKING_STATUS_LABELS[booking.status]}
       </StatusBadge>,
     ],

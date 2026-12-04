@@ -37,7 +37,10 @@ export function BookingCard({
   const awaitingMyConfirm = booking.status === 'DELIVERED' && !provider;
   const name = booking.otherParty.fullName;
 
-  const who = (
+  // Featured cards («تحتاج لمستك») show only the other side's name, to keep them light.
+  const who = featured ? (
+    <b className="text-sm font-semibold text-soft-foreground">{name}</b>
+  ) : (
     <span className="text-sm text-muted-foreground">
       {SERVICE_TYPE_LABEL[booking.serviceType]} · {provider ? 'العميل' : 'مقدّم الخدمة'}:{' '}
       <b className="font-semibold text-foreground">{name}</b>

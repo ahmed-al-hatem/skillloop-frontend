@@ -48,7 +48,7 @@ export function MemberHeader({ member, actions }: MemberHeaderProps) {
           <div className="flex min-w-0 flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-[22px] font-bold">{member.fullName}</h1>
-              <StatusBadge variant={status.variant}>{status.label}</StatusBadge>
+              <StatusBadge icon={status.icon}>{status.label}</StatusBadge>
             </div>
             <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
               <Ltr>{member.email}</Ltr>

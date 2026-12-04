@@ -18,8 +18,12 @@ const LANDING_SCALE = 24 / COIN_SIZE;
 const STAGGER = 0.06;
 /** Seconds one coin takes from the gift to the balance. */
 const FLIGHT = 1.1;
-/** Same easing for every coin, so each one follows the one before it along the path. */
-const PATH_EASE = [0.45, 0, 0.2, 1] as const;
+/**
+ * Same easing for every coin, so each one follows the one before it along the path. A soft start
+ * out of the gift, then steady and a little faster into the balance: no slowing down at the end,
+ * so the coins keep their spacing instead of piling up on the balance.
+ */
+const PATH_EASE = [0.32, 0, 0.67, 0.95] as const;
 
 type Point = { x: number; y: number };
 
@@ -194,7 +198,7 @@ function FlyingCoin({ path, delay, onLand }: FlyingCoinProps) {
 
   return (
     <motion.div
-      className="absolute start-0 top-0 perspective-[400px]"
+      className="absolute start-0 top-0 will-change-transform perspective-[400px]"
       style={{ x, y, scale, opacity }}
     >
       <Spin rotateY={rotateY} />
@@ -205,7 +209,7 @@ function FlyingCoin({ path, delay, onLand }: FlyingCoinProps) {
 function Spin({ rotateY }: { rotateY: MotionValue<number> }) {
   return (
     <motion.div className="transform-3d" style={{ rotateY, rotateX: 18 }}>
-      <Coin3D className="[--coin-depth:5px] [--coin-size:36px]" />
+      <Coin3D detail="light" className="[--coin-depth:5px] [--coin-size:36px]" />
     </motion.div>
   );
 }

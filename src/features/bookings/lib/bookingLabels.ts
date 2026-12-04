@@ -1,19 +1,18 @@
-import type { StatusBadgeVariant } from '@/shared/components/ui/StatusBadge';
+import type { LabelIconName } from '@/shared/lib/labelIcons';
 import { formatDateTime, formatNumber } from '@/shared/lib/format';
 import type { BookingListItem, BookingServiceType, BookingStatus } from '../schemas/booking.schema';
 
-/** Arabic label + badge colour per status. DECLINED is «مرفوض» (plan §2 #8). */
-export const BOOKING_STATUS: Record<BookingStatus, { label: string; variant: StatusBadgeVariant }> =
-  {
-    PENDING: { label: 'بانتظار الرد', variant: 'info' },
-    ACCEPTED: { label: 'مقبول', variant: 'info' },
-    DELIVERED: { label: 'تم التسليم', variant: 'warning' },
-    COMPLETED: { label: 'مكتمل', variant: 'success' },
-    DISPUTED: { label: 'قيد النزاع', variant: 'danger' },
-    RESOLVED: { label: 'تم حل النزاع', variant: 'success' },
-    DECLINED: { label: 'مرفوض', variant: 'neutral' },
-    CANCELLED: { label: 'ملغى', variant: 'neutral' },
-  };
+/** Arabic label + label icon per status. DECLINED is «مرفوض» (plan §2 #8). */
+export const BOOKING_STATUS: Record<BookingStatus, { label: string; icon: LabelIconName }> = {
+  PENDING: { label: 'بانتظار الرد', icon: 'pending' },
+  ACCEPTED: { label: 'مقبول', icon: 'accepted' },
+  DELIVERED: { label: 'تم التسليم', icon: 'delivered' },
+  COMPLETED: { label: 'مكتمل', icon: 'completed' },
+  DISPUTED: { label: 'قيد النزاع', icon: 'dispute' },
+  RESOLVED: { label: 'تم حل النزاع', icon: 'resolved' },
+  DECLINED: { label: 'مرفوض', icon: 'declined' },
+  CANCELLED: { label: 'ملغى', icon: 'cancelled' },
+};
 
 /** Filter chips, in the design's order. */
 export const STATUS_FILTERS: BookingStatus[] = [
