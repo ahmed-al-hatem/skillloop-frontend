@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toApiError } from '@/shared/api/client';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
@@ -12,14 +12,18 @@ import { Textarea } from '@/shared/components/ui/Textarea';
 import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useToast } from '@/shared/hooks/useToast';
 import { useRespondToDispute } from '../api/bookings.queries';
+import { DISPUTE_RETRY_MESSAGE, finalDisputeError } from '../lib/disputeErrors';
 import {
   DisputeResponseFormSchema,
+  type Dispute,
   type DisputeResponseForm,
 } from '../schemas/review-dispute.schema';
+import { BookingIcon } from './BookingIcon';
 import { DisputeImagesInput } from './DisputeImagesInput';
+import { DisputeReasonTag } from './DisputeReasonTag';
 
 export type DisputeResponseDialogProps = {
-  disputeId: string;
+  dispute: Dispute;
   /** The receiver who opened the dispute, for the copy. */
   receiverName: string;
   onClose: () => void;
@@ -30,13 +34,15 @@ export type DisputeResponseDialogProps = {
  * edited, so sending asks for a confirmation first.
  */
 export function DisputeResponseDialog({
-  disputeId,
+  dispute,
   receiverName,
   onClose,
 }: DisputeResponseDialogProps) {
   const mutation = useRespondToDispute();
   const toast = useToast();
   const [confirming, setConfirming] = useState(false);
+  // A fast double click shares the request in flight instead of sending a second one.
+  const inFlight = useRef<Promise<void> | null>(null);
   const form = useForm<DisputeResponseForm>({
     resolver: zodResolver(DisputeResponseFormSchema),
     defaultValues: { response: '', images: [] },
@@ -45,9 +51,16 @@ export function DisputeResponseDialog({
   const { errors, isDirty } = form.formState;
   const guard = useDiscardGuard({ isDirty, isBusy: mutation.isPending, onClose });
 
-  async function send() {
+  function send() {
+    inFlight.current ??= submitReply().finally(() => {
+      inFlight.current = null;
+    });
+    return inFlight.current;
+  }
+
+  async function submitReply() {
     try {
-      await mutation.mutateAsync({ id: disputeId, body: form.getValues() });
+      await mutation.mutateAsync({ id: dispute.id, body: form.getValues() });
       toast.success('أُرسل ردك', { description: 'يراجع فريق المنصة الطرفين ثم يصدر القرار.' });
       onClose();
     } catch (e) {
@@ -58,9 +71,15 @@ export function DisputeResponseDialog({
         form.setError(field, { message: error.fieldErrors[field] });
         return;
       }
-      // Already answered or resolved: the page refreshes behind the dialog.
-      toast.error(error.message);
-      onClose();
+      const final = finalDisputeError(error);
+      if (final) {
+        // Already answered, resolved or not mine: the page refreshes behind the dialog.
+        toast.error(final);
+        onClose();
+        return;
+      }
+      // Worth a retry: keep the dialog and what was written.
+      toast.error('تعذّر إرسال الرد', { description: DISPUTE_RETRY_MESSAGE });
     }
   }
 
@@ -71,6 +90,8 @@ export function DisputeResponseDialog({
         onOpenChange={(open) => !open && guard.requestClose()}
         title="الرد على النزاع"
         description={`اشرح ما حدث من جهتك وأرفق ما يدعم كلامك. يرى ${receiverName} وفريق المنصة ردك.`}
+        icon={<BookingIcon name="reply" />}
+        iconTone="primary"
         size="lg"
         footer={
           <>
@@ -78,7 +99,8 @@ export function DisputeResponseDialog({
               إلغاء
             </Button>
             <Button type="submit" form="dispute-response">
-              مراجعة وإرسال
+              <BookingIcon name="reply" className="size-4" />
+              إرسال الرد
             </Button>
           </>
         }
@@ -88,9 +110,20 @@ export function DisputeResponseDialog({
           onSubmit={(e) => void form.handleSubmit(() => setConfirming(true))(e)}
           className="flex flex-col gap-4"
         >
-          <p className="rounded-lg bg-warning-muted px-3 py-2.5 text-sm/7 text-warning">
-            يمكنك الرد <b>مرة واحدة فقط</b>، ولا يمكن تعديله بعد الإرسال.
-          </p>
+          <details open className="group rounded-xl bg-results-band">
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+              <BookingIcon name="message" className="size-4 text-muted-foreground" />
+              <span className="min-w-0 flex-1 truncate">شكوى {receiverName.split(' ')[0]}</span>
+              <DisputeReasonTag reason={dispute.reason} />
+              <BookingIcon
+                name="chevronDown"
+                className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
+              />
+            </summary>
+            <p className="line-clamp-4 border-t border-border/70 px-3 py-2.5 text-sm/7 text-foreground/80 bidi-plaintext">
+              {dispute.description}
+            </p>
+          </details>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="dispute-response-text">ردك</Label>
             <Textarea
@@ -107,11 +140,14 @@ export function DisputeResponseDialog({
               length={response.length}
               min={1}
               max={2000}
+              hint="اكتب الوقائع بالتواريخ قدر الإمكان."
               error={errors.response?.message}
             />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label id="dispute-response-images-label">لقطات شاشة (اختياري، حتى 5)</Label>
+          <div className="flex flex-col gap-2 rounded-xl bg-results-band p-3">
+            <Label id="dispute-response-images-label">
+              الأدلة <span className="font-normal text-muted-foreground">(اختياري)</span>
+            </Label>
             <Controller
               control={form.control}
               name="images"
@@ -127,11 +163,17 @@ export function DisputeResponseDialog({
             <span
               id="dispute-response-images-error"
               aria-live="polite"
-              className="min-h-4 text-xs text-danger"
+              className="text-xs text-danger empty:hidden"
             >
               {errors.images?.message}
             </span>
           </div>
+          <p className="flex items-start gap-2 rounded-lg bg-warning-muted px-3 py-2.5 text-sm/6 text-warning">
+            <BookingIcon name="lock" className="mt-0.5 size-4" />
+            <span>
+              يُرسل الرد <b>مرة واحدة فقط</b>، ولا يمكن تعديله أو إضافة صور بعده.
+            </span>
+          </p>
         </form>
       </Dialog>
       <ConfirmDialog

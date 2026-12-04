@@ -11,6 +11,7 @@ import {
   hoursText,
 } from '../lib/bookingLabels';
 import type { BookingListItem } from '../schemas/booking.schema';
+import { BookingIcon } from './BookingIcon';
 
 export type BookingCardProps = {
   booking: BookingListItem;
@@ -67,6 +68,22 @@ export function BookingCard({ booking, onOpen, onAccept, onDecline }: BookingCar
           <StatusBadge variant={status.variant}>{status.label}</StatusBadge>
         </span>
       </button>
+      {booking.status === 'DISPUTED' && (
+        <div className="flex items-center gap-2.5 border-t border-border bg-warning-muted px-4 py-2.5 text-sm text-warning">
+          <BookingIcon name="scale" className="size-4.5" />
+          <span className="flex-1 font-semibold">
+            {provider ? 'فتح العميل نزاعاً على هذا الحجز' : 'نزاعك قيد المراجعة لدى فريق المنصة'}
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => onOpen(booking.id)}
+            className="text-warning hover:bg-background/60 hover:text-warning"
+          >
+            التفاصيل
+          </Button>
+        </div>
+      )}
       {hours !== null && (
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-dashed border-primary/40 bg-accent px-4 py-2.5">
           <span

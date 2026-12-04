@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRef } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toApiError } from '@/shared/api/client';
 import { DiscardChangesDialog } from '@/shared/components/DiscardChangesDialog';
@@ -11,9 +12,12 @@ import { Textarea } from '@/shared/components/ui/Textarea';
 import { useDiscardGuard } from '@/shared/hooks/useDiscardGuard';
 import { useToast } from '@/shared/hooks/useToast';
 import { useOpenDispute } from '../api/bookings.queries';
+import { DISPUTE_RETRY_MESSAGE, finalDisputeError } from '../lib/disputeErrors';
 import type { ActionTarget } from '../lib/bookingActions';
 import { DISPUTE_REASONS } from '../lib/disputeLabels';
 import { DisputeFormSchema, type DisputeForm } from '../schemas/review-dispute.schema';
+import { BookingIcon } from './BookingIcon';
+import { DisputeHowItWorks } from './DisputeHowItWorks';
 import { DisputeImagesInput } from './DisputeImagesInput';
 
 export type BookingDisputeDialogProps = {
@@ -35,7 +39,11 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
   const description = useWatch({ control: form.control, name: 'description' });
   const { errors, isDirty } = form.formState;
 
-  const submit = form.handleSubmit(async (values) => {
+  // Blocks a second request from a fast double click, before `isPending` reaches the button.
+  const sending = useRef(false);
+  async function onValid(values: DisputeForm) {
+    if (sending.current) return;
+    sending.current = true;
     try {
       await mutation.mutateAsync({ id: booking.id, body: values });
       toast.success('فُتح النزاع', { description: 'يراجعه فريق المنصة، ويصلك بريد عند القرار.' });
@@ -44,13 +52,19 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
       const error = toApiError(e);
       const fields = ['reason', 'description', 'images'] as const;
       const field = fields.find((f) => error.fieldErrors[f]);
+      const final = finalDisputeError(error);
       if (field) form.setError(field, { message: error.fieldErrors[field] });
-      else {
-        toast.error(error.message);
+      else if (final) {
+        toast.error(final);
         onClose();
+      } else {
+        // Worth a retry: keep the dialog and what was written.
+        toast.error('تعذّر فتح النزاع', { description: DISPUTE_RETRY_MESSAGE });
       }
+    } finally {
+      sending.current = false;
     }
-  });
+  }
 
   const guard = useDiscardGuard({ isDirty: isDirty, isBusy: mutation.isPending, onClose });
 
@@ -61,6 +75,9 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
         onOpenChange={(open) => !open && guard.requestClose()}
         title="افتح نزاعاً"
         description="يراجع فريق المنصة الحجز والرسائل. تبقى النقاط محجوزة حتى صدور القرار."
+        icon={<BookingIcon name="scale" />}
+        iconTone="danger"
+        size="lg"
         footer={
           <>
             <Button variant="outline" onClick={guard.requestClose} disabled={mutation.isPending}>
@@ -77,7 +94,12 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
           </>
         }
       >
-        <form id="booking-dispute" onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
+        <form
+          id="booking-dispute"
+          onSubmit={(e) => void form.handleSubmit(onValid)(e)}
+          className="flex flex-col gap-4"
+        >
+          <DisputeHowItWorks />
           <Controller
             control={form.control}
             name="reason"
@@ -112,8 +134,10 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
               error={errors.description?.message}
             />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label id="booking-dispute-images-label">لقطات شاشة (اختياري، حتى 5)</Label>
+          <div className="flex flex-col gap-2 rounded-xl bg-results-band p-3">
+            <Label id="booking-dispute-images-label">
+              لقطات شاشة <span className="font-normal text-muted-foreground">(اختياري)</span>
+            </Label>
             <Controller
               control={form.control}
               name="images"
@@ -129,7 +153,7 @@ export function BookingDisputeDialog({ booking, onClose }: BookingDisputeDialogP
             <span
               id="booking-dispute-images-error"
               aria-live="polite"
-              className="min-h-4 text-xs text-danger"
+              className="text-xs text-danger empty:hidden"
             >
               {errors.images?.message}
             </span>

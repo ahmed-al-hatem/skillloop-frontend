@@ -18,6 +18,8 @@ import {
 } from '../lib/bookingLabels';
 import type { BookingDetails } from '../schemas/booking.schema';
 import { BookingBanner } from './BookingBanner';
+import { BookingDetailSection } from './BookingDetailSection';
+import { BookingDisputeCard } from './BookingDisputeCard';
 import { BookingDisputeLink } from './BookingDisputeLink';
 import { BookingFact } from './BookingFact';
 import { BookingOtherParty } from './BookingOtherParty';
@@ -52,8 +54,8 @@ export function BookingDetailDrawer({
     if (query.isPending)
       return (
         <div aria-busy="true" aria-label="جارٍ التحميل" className="flex flex-col gap-3">
-          <Skeleton className="h-16 w-full rounded-xl" />
-          <Skeleton className="h-32 w-full rounded-xl" />
+          <Skeleton className="h-20 w-full rounded-xl" />
+          <Skeleton className="h-36 w-full rounded-xl" />
           <Skeleton className="h-24 w-full rounded-xl" />
         </div>
       );
@@ -61,7 +63,7 @@ export function BookingDetailDrawer({
       return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
     const when = bookingWhen(b);
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {b.status === 'PENDING' && b.expiresAt && (
           <BookingBanner>
             {provider
@@ -76,54 +78,53 @@ export function BookingDetailDrawer({
               : `إن لم تؤكد الاستلام أو تطلب تعديلاً، يكتمل الحجز تلقائياً في ${formatDateTime(b.autoCompleteAt)}.`}
           </BookingBanner>
         )}
-        {b.status === 'DISPUTED' && (
-          <BookingBanner>
-            {provider
-              ? 'فتح العميل نزاعاً على هذا الحجز. اطّلع على شكواه وأرسل ردك من صفحة النزاع، والنقاط محجوزة حتى يحسم فريق المنصة الأمر.'
-              : 'نزاعك قيد المراجعة لدى فريق المنصة. النقاط محجوزة حتى صدور القرار.'}
-          </BookingBanner>
+        {b.disputeId ? (
+          <BookingDisputeCard booking={{ ...b, disputeId: b.disputeId }} />
+        ) : (
+          b.status === 'DISPUTED' && (
+            <BookingBanner>
+              {provider
+                ? 'فتح العميل نزاعاً على هذا الحجز. النقاط محجوزة حتى يحسم فريق المنصة الأمر.'
+                : 'نزاعك قيد المراجعة لدى فريق المنصة. النقاط محجوزة حتى صدور القرار.'}
+            </BookingBanner>
+          )
         )}
         <BookingOtherParty booking={b} />
-        <dl className="grid grid-cols-2 gap-2.5">
-          <BookingFact label="النوع">{SERVICE_TYPE_LABEL[b.serviceType]}</BookingFact>
-          <BookingFact label="السعر">
-            <PointsAmount value={b.pricePoints} />
-          </BookingFact>
-          <BookingFact label={when.label}>{when.value}</BookingFact>
-          {/* A pending booking's main date already is the request date. */}
-          {when.label !== 'تاريخ الطلب' && (
-            <BookingFact label="تاريخ الطلب">{formatDate(b.createdAt)}</BookingFact>
-          )}
-        </dl>
-        <section className="flex flex-col gap-1.5">
-          <h3 className="text-sm font-semibold">
-            {provider ? 'ملاحظة العميل' : 'ملاحظتك عند الحجز'}
-          </h3>
-          <p className="rounded-lg bg-muted/60 p-3 text-sm/7">{b.note}</p>
-        </section>
+        <BookingDetailSection title="تفاصيل الحجز">
+          <dl className="grid grid-cols-2 gap-2">
+            <BookingFact label="النوع">{SERVICE_TYPE_LABEL[b.serviceType]}</BookingFact>
+            <BookingFact label="السعر">
+              <PointsAmount value={b.pricePoints} />
+            </BookingFact>
+            <BookingFact label={when.label}>{when.value}</BookingFact>
+            {/* A pending booking's main date already is the request date. */}
+            {when.label !== 'تاريخ الطلب' && (
+              <BookingFact label="تاريخ الطلب">{formatDate(b.createdAt)}</BookingFact>
+            )}
+          </dl>
+        </BookingDetailSection>
+        <BookingDetailSection title={provider ? 'ملاحظة العميل' : 'ملاحظتك عند الحجز'}>
+          <p className="text-sm/7 text-foreground/85 bidi-plaintext">{b.note}</p>
+        </BookingDetailSection>
         {b.lastChangeRequestNote && (
-          <section className="flex flex-col gap-1.5">
-            <h3 className="text-sm font-semibold">آخر طلب تعديل</h3>
-            <p className="rounded-lg border-s-3 border-primary bg-muted/60 p-3 text-sm/7">
+          <BookingDetailSection title="آخر طلب تعديل">
+            <p className="rounded-lg border-s-3 border-primary bg-results-band p-3 text-sm/7 bidi-plaintext">
               {b.lastChangeRequestNote}
             </p>
-          </section>
+          </BookingDetailSection>
         )}
         {(b.declineReason || b.cancelReason) && (
-          <section className="flex flex-col gap-1.5">
-            <h3 className="text-sm font-semibold">
-              {b.declineReason ? 'سبب الرفض' : 'سبب الإلغاء'}
-            </h3>
-            <p className="rounded-lg bg-muted/60 p-3 text-sm/7">
+          <BookingDetailSection title={b.declineReason ? 'سبب الرفض' : 'سبب الإلغاء'}>
+            <p className="text-sm/7 text-foreground/85">
               {b.cancelReason === 'EXPIRED'
                 ? 'لم يرد مقدّم الخدمة خلال 48 ساعة.'
                 : (b.declineReason ?? b.cancelReason)}
             </p>
-          </section>
+          </BookingDetailSection>
         )}
-        <section className="flex flex-col gap-2.5">
-          <h3 className="text-sm font-semibold">الخط الزمني</h3>
+        <BookingDetailSection title="الخط الزمني">
           <Timeline
+            size="sm"
             events={b.events.map((e) => ({
               id: e.id,
               label: eventLabel(e.action, b.serviceType),
@@ -131,7 +132,7 @@ export function BookingDetailDrawer({
               tone: eventTone(e.action),
             }))}
           />
-        </section>
+        </BookingDetailSection>
       </div>
     );
   }
@@ -155,6 +156,7 @@ export function BookingDetailDrawer({
       open={Boolean(bookingId)}
       onOpenChange={(open) => !open && onClose()}
       size="lg"
+      className="bg-results-band"
       title={b?.serviceTitle ?? 'تفاصيل الحجز'}
       description={
         b && (

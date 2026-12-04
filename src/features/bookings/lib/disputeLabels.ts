@@ -13,18 +13,9 @@ export const DISPUTE_REASON_LABEL = Object.fromEntries(
   DISPUTE_REASONS.map((r) => [r.value, r.label]),
 ) as Record<DisputeReason, string>;
 
-/** The admin's decision, worded for each side. */
-export const DISPUTE_DECISION_LABEL: Record<
-  DisputeDecision,
-  { receiver: string; provider: string }
-> = {
-  REFUND_RECEIVER: {
-    receiver: 'أُعيدت النقاط كاملة إليك',
-    provider: 'أُعيدت النقاط كاملة إلى العميل',
-  },
-  PAY_PROVIDER: {
-    receiver: 'حُوّلت النقاط إلى مقدّم الخدمة',
-    provider: 'حُوّلت النقاط كاملة إليك',
-  },
-  SPLIT: { receiver: 'قُسمت النقاط بين الطرفين', provider: 'قُسمت النقاط بين الطرفين' },
+/** The admin's decision as a title on the decision card (same words for both sides). */
+export const DISPUTE_DECISION_TITLE: Record<DisputeDecision, string> = {
+  REFUND_RECEIVER: 'استرداد كامل للعميل',
+  PAY_PROVIDER: 'تحويل النقاط لمقدّم الخدمة',
+  SPLIT: 'تقسيم النقاط بين الطرفين',
 };

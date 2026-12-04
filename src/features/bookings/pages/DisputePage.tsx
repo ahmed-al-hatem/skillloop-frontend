@@ -1,24 +1,26 @@
 import { Link, useParams, useSearchParams } from 'react-router';
+import { toApiError } from '@/shared/api/client';
 import { ErrorState } from '@/shared/components/ErrorState';
-import { Button } from '@/shared/components/ui/Button';
-import { Card } from '@/shared/components/ui/Card';
-import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { ROUTES } from '@/shared/constants/routes';
-import { formatDateTime } from '@/shared/lib/format';
 import { useBooking, useDispute } from '../api/bookings.queries';
 import { BookingIcon } from '../components/BookingIcon';
 import { DisputeDecisionCard } from '../components/DisputeDecisionCard';
+import { DisputeHeader } from '../components/DisputeHeader';
+import { DisputeNextStep } from '../components/DisputeNextStep';
 import { DisputePageSkeleton } from '../components/DisputePageSkeleton';
-import { DisputeProgress } from '../components/DisputeProgress';
 import { DisputeReasonTag } from '../components/DisputeReasonTag';
+import { DisputeReplyTips } from '../components/DisputeReplyTips';
 import { DisputeResponseDialog } from '../components/DisputeResponseDialog';
 import { DisputeStatement } from '../components/DisputeStatement';
 import { DisputeSummary } from '../components/DisputeSummary';
-import { BOOKING_STATUS } from '../lib/bookingLabels';
+
+const linkClass =
+  'rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
 /**
- * `/disputes/:id` — one dispute for either side of its booking: the complaint, the provider's
- * reply and, once resolved, the platform's decision. `?respond=1` opens the provider's reply dialog.
+ * `/disputes/:id` — one dispute for either side of its booking: where it stands, the complaint,
+ * the provider's reply and, once resolved, the platform's decision. `?respond=1` opens the
+ * provider's reply dialog (the booking drawer links here with it).
  */
 export function DisputePage() {
   const { id = '' } = useParams();
@@ -29,12 +31,23 @@ export function DisputePage() {
   function content() {
     if (disputeQuery.isError || bookingQuery.isError) {
       const failed = disputeQuery.isError ? disputeQuery : bookingQuery;
+      const status = toApiError(failed.error).status;
+      if (status === 404 || status === 403)
+        return (
+          <ErrorState
+            title="لا يمكن عرض هذا النزاع"
+            message="قد يكون الرابط غير صحيح، أو أن النزاع على حجز لست طرفاً فيه."
+            error={failed.error}
+            className="rounded-xl border border-border bg-card py-12"
+          />
+        );
       return (
         <ErrorState
-          title="تعذّر عرض النزاع"
+          title="تعذّر تحميل النزاع"
           error={failed.error}
           onRetry={() => void failed.refetch()}
           isRetrying={failed.isFetching}
+          className="rounded-xl border border-border bg-card py-12"
         />
       );
     }
@@ -43,8 +56,9 @@ export function DisputePage() {
     if (!dispute || !booking) return <DisputePageSkeleton />;
 
     const provider = booking.myRole === 'PROVIDER';
-    const other = booking.otherParty.fullName;
-    const status = BOOKING_STATUS[booking.status];
+    const other = booking.otherParty;
+    const me = { name: 'أنت', photoUrl: null, isMe: true };
+    const them = { name: other.fullName, photoUrl: other.photoUrl, isMe: false };
     const canRespond =
       provider &&
       dispute.status === 'OPEN' &&
@@ -54,88 +68,77 @@ export function DisputePage() {
     const setRespond = (open: boolean) =>
       setParams(open ? { respond: '1' } : {}, { replace: true });
 
-    const respondButton = canRespond && (
-      <Button onClick={() => setRespond(true)} className="max-sm:w-full">
-        <BookingIcon name="pencil" className="size-4.5" />
-        الرد على النزاع
-      </Button>
-    );
-
     return (
       <>
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="flex flex-col gap-4">
-            <Card className="flex flex-col gap-5 p-4 sm:p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-col gap-1.5">
-                  <StatusBadge variant={status.variant} className="self-start">
-                    {status.label}
-                  </StatusBadge>
-                  <h1 className="text-xl font-bold sm:text-2xl">
-                    نزاع على «{booking.serviceTitle}»
-                  </h1>
-                  <p className="text-sm text-muted-foreground">
-                    {provider ? `فتحه ${other}` : 'فتحته أنت'} في{' '}
-                    {formatDateTime(dispute.createdAt)}
-                  </p>
-                </div>
-                {respondButton}
-              </div>
-              <DisputeProgress dispute={dispute} />
-              {dispute.status === 'OPEN' && (
-                <p className="rounded-lg bg-accent px-3 py-2.5 text-sm/7 text-accent-foreground">
-                  {canRespond
-                    ? `فتح ${other} نزاعاً على هذا الحجز. اطّلع على شكواه وأرسل ردك مع ما يدعمه، يمكنك الرد مرة واحدة.`
-                    : 'يراجع فريق المنصة أقوال الطرفين والمرفقات، ويصلكما إشعار عند صدور القرار.'}
-                </p>
-              )}
-            </Card>
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <DisputeHeader dispute={dispute} booking={booking} />
+            <DisputeNextStep
+              dispute={dispute}
+              booking={booking}
+              onRespond={canRespond ? () => setRespond(true) : undefined}
+            />
+            <DisputeDecisionCard dispute={dispute} booking={booking} />
 
-            <DisputeDecisionCard dispute={dispute} myRole={booking.myRole} />
-
+            {dispute.status === 'RESOLVED' && (
+              <h2 className="mt-2 text-base font-bold">أدلة الطرفين</h2>
+            )}
             <DisputeStatement
-              title="الشكوى"
-              author={provider ? `من ${other}` : 'منك'}
+              title={provider ? `شكوى ${other.fullName.split(' ')[0]}` : 'شكواك'}
+              author={{ ...(provider ? them : me), role: 'العميل' }}
               sentAt={dispute.createdAt}
               text={dispute.description}
               images={dispute.receiverImages}
               tag={<DisputeReasonTag reason={dispute.reason} />}
             />
-
             <DisputeStatement
-              title="رد مقدّم الخدمة"
-              author={provider ? 'منك' : `من ${other}`}
+              title={provider ? 'ردّك' : `رد ${other.fullName.split(' ')[0]}`}
+              author={{ ...(provider ? me : them), role: 'مقدّم الخدمة' }}
               sentAt={dispute.providerRespondedAt}
               text={dispute.providerResponse}
               images={dispute.providerImages}
-              empty={
-                canRespond ? (
-                  <>
-                    <span>لم ترسل ردك بعد.</span>
-                    {respondButton}
-                  </>
-                ) : dispute.status === 'OPEN' ? (
-                  provider ? (
-                    'لم يُرسل رد.'
-                  ) : (
-                    `بانتظار رد ${other}.`
-                  )
-                ) : (
-                  'لم يُرسل مقدّم الخدمة رداً قبل القرار.'
+              tag={
+                dispute.providerResponse !== null && (
+                  <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-muted px-2.5 text-xs font-semibold text-muted-foreground">
+                    <BookingIcon name="lock" className="size-3.5" />
+                    رد نهائي
+                  </span>
                 )
+              }
+              empty={
+                <>
+                  <BookingIcon name="message" className="size-6 text-muted-foreground" />
+                  <b className="text-sm">
+                    {canRespond
+                      ? 'لم ترسل ردك بعد'
+                      : dispute.status === 'RESOLVED'
+                        ? 'لم يُرسل مقدّم الخدمة رداً قبل القرار'
+                        : provider
+                          ? 'لم يُرسل رد'
+                          : 'لم يصل رد بعد'}
+                  </b>
+                  <span className="text-xs text-muted-foreground">
+                    {canRespond
+                      ? 'نص حتى 2000 حرف وحتى 5 صور، ولا يمكن تعديله بعد الإرسال.'
+                      : dispute.status === 'OPEN' && !provider
+                        ? 'يظهر رد مقدّم الخدمة هنا فور إرساله.'
+                        : null}
+                  </span>
+                </>
               }
             />
           </div>
 
-          <aside className="lg:sticky lg:top-20">
+          <aside aria-label="ملخص" className="flex flex-col gap-4 lg:sticky lg:top-24">
             <DisputeSummary booking={booking} />
+            {canRespond && <DisputeReplyTips />}
           </aside>
         </div>
 
         {respondOpen && (
           <DisputeResponseDialog
-            disputeId={dispute.id}
-            receiverName={other}
+            dispute={dispute}
+            receiverName={other.fullName}
             onClose={() => setRespond(false)}
           />
         )}
@@ -144,17 +147,33 @@ export function DisputePage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-4 px-4 pt-6 pb-14 sm:px-8">
-      <nav aria-label="مسار التنقل">
-        <Link
-          to={ROUTES.profileTab('bookings')}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
-        >
-          <BookingIcon name="arrowBack" className="size-4" />
-          حجوزاتي
-        </Link>
-      </nav>
-      {content()}
+    <div className="min-h-svh bg-results-band">
+      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 pt-5 pb-14 sm:px-8 sm:pt-7">
+        <nav aria-label="مسار الصفحة">
+          <ol className="flex flex-wrap items-center gap-1.5 text-sm">
+            <li>
+              <Link to={ROUTES.profile} className={linkClass}>
+                ملفي الشخصي
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <BookingIcon name="arrowNext" className="size-3.5 text-muted-foreground" />
+            </li>
+            <li>
+              <Link to={ROUTES.profileTab('bookings')} className={linkClass}>
+                حجوزاتي
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <BookingIcon name="arrowNext" className="size-3.5 text-muted-foreground" />
+            </li>
+            <li aria-current="page" className="font-semibold">
+              النزاع
+            </li>
+          </ol>
+        </nav>
+        {content()}
+      </div>
     </div>
   );
 }
