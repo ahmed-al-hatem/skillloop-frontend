@@ -1,28 +1,27 @@
 import type { ReactNode } from 'react';
 import { ErrorState } from '@/shared/components/ErrorState';
-import { Timeline } from '@/shared/components/Timeline';
-import { Drawer } from '@/shared/components/ui/Drawer';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
-import { StatusBadge } from '@/shared/components/ui/StatusBadge';
-import { formatDate, formatDateTime } from '@/shared/lib/format';
+import { formatDate } from '@/shared/lib/format';
 import { useBooking } from '../api/bookings.queries';
 import { isStatusAction } from '../lib/bookingActions';
-import { eventLabel, eventTone } from '../lib/bookingEvents';
-import {
-  BOOKING_STATUS,
-  SERVICE_TYPE_LABEL,
-  bookingWhen,
-  hoursLeft,
-  hoursText,
-} from '../lib/bookingLabels';
+import { bookingCallout } from '../lib/bookingCallout';
+import { SERVICE_TYPE_LABEL, bookingWhen } from '../lib/bookingLabels';
 import type { BookingDetails } from '../schemas/booking.schema';
-import { BookingBanner } from './BookingBanner';
+import { BookingCallout } from './BookingCallout';
+import { BookingCategoryTile } from './BookingCategoryTile';
 import { BookingDetailSection } from './BookingDetailSection';
 import { BookingDisputeCard } from './BookingDisputeCard';
 import { BookingDisputeLink } from './BookingDisputeLink';
-import { BookingFact } from './BookingFact';
+import { BookingDrawerFact } from './BookingDrawerFact';
+import { BookingDrawerShell } from './BookingDrawerShell';
+import { BookingHistory } from './BookingHistory';
 import { BookingOtherParty } from './BookingOtherParty';
+import { BookingProgress } from './BookingProgress';
+import { BookingStatusChip } from './BookingStatusChip';
+
+/** Statuses on the happy path, where the 4 steps say where the booking stands. */
+const STEPPED: BookingDetails['status'][] = ['PENDING', 'ACCEPTED', 'DELIVERED', 'COMPLETED'];
 
 const NO_ACTIONS: Partial<Record<BookingDetails['status'], string>> = {
   COMPLETED: 'اكتمل هذا الحجز.',
@@ -40,7 +39,10 @@ export type BookingDetailDrawerProps = {
   renderActions?: (booking: BookingDetails) => ReactNode;
 };
 
-/** Booking details in a side drawer: status, other side, facts, notes and history. */
+/**
+ * Booking details (design «نوافذ تفاصيل الحجز»): the service with its status and steps, what
+ * happens next, the other side, the facts, the notes and the history; actions in the footer.
+ */
 export function BookingDetailDrawer({
   bookingId,
   onClose,
@@ -54,86 +56,66 @@ export function BookingDetailDrawer({
     if (query.isPending)
       return (
         <div aria-busy="true" aria-label="جارٍ التحميل" className="flex flex-col gap-3">
-          <Skeleton className="h-20 w-full rounded-xl" />
-          <Skeleton className="h-36 w-full rounded-xl" />
-          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-20 w-full rounded-[20px]" />
+          <Skeleton className="h-36 w-full rounded-[20px]" />
+          <Skeleton className="h-24 w-full rounded-[20px]" />
         </div>
       );
     if (query.isError || !b)
       return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
     const when = bookingWhen(b);
+    const callout = bookingCallout(b);
+    const session = b.serviceType === 'SESSION';
     return (
-      <div className="flex flex-col gap-3">
-        {b.status === 'PENDING' && b.expiresAt && (
-          <BookingBanner>
-            {provider
-              ? `يُلغى تلقائياً إن لم ترد خلال ${hoursText(hoursLeft(b.expiresAt), { afterPreposition: true })}`
-              : `ينتظر رد مقدّم الخدمة · المتبقي ${hoursText(hoursLeft(b.expiresAt))}`}
-          </BookingBanner>
-        )}
-        {b.status === 'DELIVERED' && b.autoCompleteAt && (
-          <BookingBanner>
-            {provider
-              ? `إن لم يؤكد العميل الاستلام، يكتمل الحجز تلقائياً في ${formatDateTime(b.autoCompleteAt)} وتصلك النقاط.`
-              : `إن لم تؤكد الاستلام أو تطلب تعديلاً، يكتمل الحجز تلقائياً في ${formatDateTime(b.autoCompleteAt)}.`}
-          </BookingBanner>
-        )}
-        {b.disputeId ? (
-          <BookingDisputeCard booking={{ ...b, disputeId: b.disputeId }} />
-        ) : (
-          b.status === 'DISPUTED' && (
-            <BookingBanner>
-              {provider
-                ? 'فتح العميل نزاعاً على هذا الحجز. النقاط محجوزة حتى يحسم فريق المنصة الأمر.'
-                : 'نزاعك قيد المراجعة لدى فريق المنصة. النقاط محجوزة حتى صدور القرار.'}
-            </BookingBanner>
-          )
-        )}
+      <>
+        {callout && <BookingCallout callout={callout} />}
+        {b.disputeId && <BookingDisputeCard booking={{ ...b, disputeId: b.disputeId }} />}
         <BookingOtherParty booking={b} />
         <BookingDetailSection title="تفاصيل الحجز">
           <dl className="grid grid-cols-2 gap-2">
-            <BookingFact label="النوع">{SERVICE_TYPE_LABEL[b.serviceType]}</BookingFact>
-            <BookingFact label="السعر">
+            <BookingDrawerFact label="النوع" icon={session ? 'session' : 'product'}>
+              {SERVICE_TYPE_LABEL[b.serviceType]}
+            </BookingDrawerFact>
+            <BookingDrawerFact label="السعر" icon="coin" tone="lime">
               <PointsAmount value={b.pricePoints} />
-            </BookingFact>
-            <BookingFact label={when.label}>{when.value}</BookingFact>
+            </BookingDrawerFact>
+            <BookingDrawerFact
+              label={when.label}
+              icon={when.label === 'موعد التسليم' ? 'clock' : 'calendar'}
+            >
+              {when.value}
+            </BookingDrawerFact>
             {/* A pending booking's main date already is the request date. */}
             {when.label !== 'تاريخ الطلب' && (
-              <BookingFact label="تاريخ الطلب">{formatDate(b.createdAt)}</BookingFact>
+              <BookingDrawerFact label="تاريخ الطلب" icon="calendar">
+                {formatDate(b.createdAt)}
+              </BookingDrawerFact>
             )}
           </dl>
         </BookingDetailSection>
-        <BookingDetailSection title={provider ? 'ملاحظة العميل' : 'ملاحظتك عند الحجز'}>
-          <p className="text-sm/7 text-foreground/85 bidi-plaintext">{b.note}</p>
+        <BookingDetailSection title={provider ? 'ملاحظة العميل' : 'ملاحظتك عند الحجز'} quote>
+          <p className="text-sm/7 text-soft-foreground bidi-plaintext">{b.note}</p>
         </BookingDetailSection>
         {b.lastChangeRequestNote && (
           <BookingDetailSection title="آخر طلب تعديل">
-            <p className="rounded-lg border-s-3 border-primary bg-results-band p-3 text-sm/7 bidi-plaintext">
+            <p className="rounded-2xl border-s-3 border-primary bg-accent p-3 text-sm/7 bidi-plaintext">
               {b.lastChangeRequestNote}
             </p>
           </BookingDetailSection>
         )}
         {(b.declineReason || b.cancelReason) && (
           <BookingDetailSection title={b.declineReason ? 'سبب الرفض' : 'سبب الإلغاء'}>
-            <p className="text-sm/7 text-foreground/85">
+            <p className="text-sm/7 text-soft-foreground">
               {b.cancelReason === 'EXPIRED'
                 ? 'لم يرد مقدّم الخدمة خلال 48 ساعة.'
                 : (b.declineReason ?? b.cancelReason)}
             </p>
           </BookingDetailSection>
         )}
-        <BookingDetailSection title="الخط الزمني">
-          <Timeline
-            size="sm"
-            events={b.events.map((e) => ({
-              id: e.id,
-              label: eventLabel(e.action, b.serviceType),
-              time: formatDateTime(e.createdAt),
-              tone: eventTone(e.action),
-            }))}
-          />
+        <BookingDetailSection title="ما حدث حتى الآن">
+          <BookingHistory booking={b} />
         </BookingDetailSection>
-      </div>
+      </>
     );
   }
 
@@ -146,28 +128,31 @@ export function BookingDetailDrawer({
         {actions}
       </div>
     ) : (
-      <span className="text-sm text-muted-foreground">
+      <p className="text-center text-sm text-muted-foreground">
         {NO_ACTIONS[b.status] ?? 'لا إجراءات متاحة الآن.'}
-      </span>
+      </p>
     ));
 
   return (
-    <Drawer
+    <BookingDrawerShell
       open={Boolean(bookingId)}
       onOpenChange={(open) => !open && onClose()}
-      size="lg"
-      className="bg-results-band"
       title={b?.serviceTitle ?? 'تفاصيل الحجز'}
-      description={
+      icon={b && <BookingCategoryTile serviceId={b.serviceId} size="sm" />}
+      meta={
         b && (
-          <StatusBadge variant={BOOKING_STATUS[b.status].variant}>
-            {BOOKING_STATUS[b.status].label}
-          </StatusBadge>
+          <div className="flex flex-wrap items-center gap-2">
+            <BookingStatusChip status={b.status} />
+            <span className="text-xs font-semibold text-muted-foreground">
+              {SERVICE_TYPE_LABEL[b.serviceType]}
+            </span>
+          </div>
         )
       }
+      steps={b && STEPPED.includes(b.status) && <BookingProgress status={b.status} />}
       footer={footer}
     >
       {body()}
-    </Drawer>
+    </BookingDrawerShell>
   );
 }
