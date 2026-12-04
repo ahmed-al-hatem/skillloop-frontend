@@ -6,8 +6,10 @@ import { ROUTES } from '@/shared/constants/routes';
 export const profileRoutes: RouteObject[] = [
   {
     // The footer stays below the viewport during auth, on errors, and on short tabs.
+    // The grey band runs on under the footer (its 32px top margin + 35px rounded
+    // corners), like the skills page, so no white strip shows above the footer.
     element: (
-      <div className="min-h-svh bg-results-band">
+      <div className="-mb-[67px] min-h-svh bg-results-band pb-[67px]">
         <RequireAuth />
       </div>
     ),

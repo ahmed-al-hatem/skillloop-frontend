@@ -34,7 +34,7 @@ export function PublicProfilePage() {
   const notFound = profile.error instanceof ApiRequestError && profile.error.status === 404;
 
   return (
-    <div className="bg-results-band">
+    <div className="-mb-[67px] bg-results-band pb-[67px]">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pt-6 pb-14 sm:px-8 sm:pt-7">
         {profile.data && <title>{`${profile.data.fullName} · SkillLoop`}</title>}
 
