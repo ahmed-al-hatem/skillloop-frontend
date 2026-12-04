@@ -29,8 +29,9 @@ const InteractiveCoin = lazy(() =>
   import('./InteractiveCoin').then((module) => ({ default: module.InteractiveCoin })),
 );
 
+// Smaller on phones, beside the balance (the card's text keeps to the start side).
 const coinSize =
-  '[--coin-depth:12px] [--coin-size:80px] sm:[--coin-depth:14px] sm:[--coin-size:96px]';
+  '[--coin-depth:10px] [--coin-size:64px] sm:[--coin-depth:14px] sm:[--coin-size:96px]';
 
 const lightLink =
   'inline-flex h-12 items-center justify-center gap-2 rounded-[14px] px-5 font-bold focus-visible:ring-3 focus-visible:ring-primary-foreground/60 focus-visible:outline-none';
@@ -62,7 +63,7 @@ export function WalletBalance({ buyHref }: WalletBalanceProps) {
             aria-hidden="true"
             className="absolute end-32 -top-12 size-28 rounded-full bg-brand-lime/25"
           />
-          <div className="absolute end-8 top-8 z-10 max-sm:hidden">
+          <div className="absolute end-5 top-6 z-10 sm:end-8 sm:top-8">
             <Suspense
               fallback={
                 <div className="perspective-[500px]">
@@ -145,37 +146,42 @@ export function WalletBalance({ buyHref }: WalletBalanceProps) {
         </div>
       </div>
 
-      <section
-        aria-labelledby="points-journey"
-        className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl bg-band px-5 py-4 sm:px-6.5"
-      >
-        <h3 id="points-journey" className="font-extrabold">
-          رحلة نقاطك في كل حجز
-        </h3>
-        <ol className="flex flex-1 flex-wrap items-center gap-2.5">
-          {JOURNEY.map((step, i) => (
-            <li key={step.label} className="contents">
-              {i > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="min-w-6 flex-1 border-t-2 border-dashed border-primary/40 max-md:hidden"
-                />
-              )}
-              <span className="inline-flex items-center gap-2.5 rounded-full bg-surface py-1.5 ps-1.5 pe-4">
-                <span
-                  className={cn(
-                    'flex size-7 items-center justify-center rounded-full font-latin text-[13px] font-extrabold',
-                    step.dot,
-                  )}
-                >
-                  {i + 1}
+      {/*
+        Laid out by its own width (container queries), not the screen's: narrow, a vertical list;
+        wide enough, the steps in one line under the heading and the note.
+      */}
+      <section aria-labelledby="points-journey" className="@container rounded-3xl bg-band">
+        <div className="grid gap-x-6 gap-y-3 px-5 py-4 sm:px-6.5 @4xl:grid-cols-[auto_1fr] @4xl:items-center">
+          <h3 id="points-journey" className="font-extrabold @4xl:row-start-1">
+            رحلة نقاطك في كل حجز
+          </h3>
+          <ol className="flex flex-col items-start gap-2.5 @4xl:col-span-2 @4xl:flex-row @4xl:items-center">
+            {JOURNEY.map((step, i) => (
+              <li key={step.label} className="contents">
+                {i > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="hidden min-w-6 flex-1 border-t-2 border-dashed border-primary/40 @4xl:block"
+                  />
+                )}
+                <span className="inline-flex items-center gap-2.5 rounded-full bg-surface py-1.5 ps-1.5 pe-4 whitespace-nowrap">
+                  <span
+                    className={cn(
+                      'flex size-7 shrink-0 items-center justify-center rounded-full font-latin text-[13px] font-extrabold',
+                      step.dot,
+                    )}
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="text-sm font-bold">{step.label}</span>
                 </span>
-                <span className="text-sm font-bold">{step.label}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-        <p className="text-[13px] text-soft-foreground">تعود إلى المتاح عند الرفض أو الإلغاء.</p>
+              </li>
+            ))}
+          </ol>
+          <p className="text-[13px] text-soft-foreground @4xl:row-start-1 @4xl:justify-self-end">
+            تعود إلى المتاح عند الرفض أو الإلغاء.
+          </p>
+        </div>
       </section>
     </>
   );
