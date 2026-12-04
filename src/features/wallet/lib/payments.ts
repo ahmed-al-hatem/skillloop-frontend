@@ -1,4 +1,4 @@
-import type { LabelIconName } from '@/shared/lib/labelIcons';
+import { LABEL_ICONS, type LabelIconName } from '@/shared/lib/labelIcons';
 import type { Payment, PaymentMethod, PaymentStatus } from '../schemas/payment.schema';
 
 /** Arabic label + label icon per payment status. PENDING is «قيد المعالجة» (plan §2.1 #9). */
@@ -11,10 +11,14 @@ export const PAYMENT_STATUS: Record<PaymentStatus, { label: string; icon: LabelI
   REJECTED: { label: 'مرفوضة', icon: 'declined' },
 };
 
-/** Filter chips, in the design's order. */
-const PAYMENT_FILTERS: { value: PaymentStatus; label: string }[] = (
+/** Filter chips, in the design's order, with the same icons as the status labels. */
+const PAYMENT_FILTERS = (
   ['PENDING', 'PENDING_VERIFICATION', 'PAID', 'FAILED', 'EXPIRED', 'REJECTED'] as const
-).map((value) => ({ value, label: PAYMENT_STATUS[value].label }));
+).map((value) => ({
+  value,
+  label: PAYMENT_STATUS[value].label,
+  icon: LABEL_ICONS[PAYMENT_STATUS[value].icon],
+}));
 
 export function paymentFilters(includeManualStatuses: boolean) {
   return includeManualStatuses
