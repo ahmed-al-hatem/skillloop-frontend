@@ -16,7 +16,12 @@ export function DuoIcon({ icon, className, strokeWidth = 2 }: DuoIconProps) {
       aria-hidden="true"
       className={cn('size-4 shrink-0', className)}
     >
-      <path d={icon.accent} className={icon.lime ? 'fill-brand-lime' : 'fill-current opacity-20'} />
+      {icon.accent && (
+        <path
+          d={icon.accent}
+          className={icon.lime ? 'fill-brand-lime' : 'fill-current opacity-20'}
+        />
+      )}
       <path
         d={icon.path}
         stroke="currentColor"
