@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   clearWelcomePending,
   readWelcomePending,
@@ -22,7 +22,8 @@ const SpinningCoin = lazy(() =>
  * The welcome gift on the home page, once, for a member who just got the welcome points
  * (`markWelcomePending`). The amount is the member's `WELCOME_BONUS` transaction and the balance
  * is `GET /wallet`: nothing is computed here. Until the gift is closed, the header shows the
- * balance without it; closing sends coins from the gift to the header and counts it up.
+ * balance without it; claiming sends coins from the gift to the header (the gift stays open until
+ * the last coin has left it) and counts it up.
  */
 export function WelcomePointsHost() {
   const { data: me } = useCurrentUser();
@@ -31,6 +32,9 @@ export function WelcomePointsHost() {
   const wallet = useWallet({ enabled: active });
   const bonus = useWalletTransactions('WELCOME_BONUS', 1, { enabled: active });
   const [closed, setClosed] = useState(false);
+  const [claiming, setClaiming] = useState(false);
+  const closeTimer = useRef<number>(undefined);
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   const points = bonus.data?.pages[0]?.data[0]?.availableChange;
   const balance = wallet.data?.pointsAvailable;
@@ -48,11 +52,14 @@ export function WelcomePointsHost() {
 
   if (!ready) return null;
 
+  // The gift stays open while the coins come out of it, then closes.
   const claim = (source: HTMLElement | null) => {
+    if (claiming) return;
     clearWelcomePending();
-    setClosed(true);
+    setClaiming(true);
     const rect = source?.getBoundingClientRect() ?? new DOMRect(innerWidth / 2, innerHeight / 2);
-    celebratePoints({ source: rect, from: balance - points, to: balance });
+    const leaving = celebratePoints({ source: rect, from: balance - points, to: balance });
+    closeTimer.current = window.setTimeout(() => setClosed(true), leaving);
   };
 
   return (
@@ -66,6 +73,7 @@ export function WelcomePointsHost() {
         </Suspense>
       }
       onClaim={claim}
+      claiming={claiming}
     />
   );
 }

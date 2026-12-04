@@ -3,6 +3,8 @@ import { animate, motion, useMotionValue, useTransform, type MotionValue } from 
 import { formatPoints } from '@/shared/lib/format';
 import {
   endPointsFlight,
+  FLIGHT_COINS,
+  FLIGHT_STAGGER,
   POINTS_FALLBACK_ATTR,
   POINTS_TARGET_ATTR,
   setShownPoints,
@@ -10,12 +12,12 @@ import {
 } from '../lib/pointsCelebration';
 import { Coin3D } from './Coin3D';
 
-const COINS = 12;
+const COINS = FLIGHT_COINS;
 /** Flying coin size (px), and its scale on landing to match the 24px header icon. */
 const COIN_SIZE = 36;
 const LANDING_SCALE = 24 / COIN_SIZE;
 /** Seconds between two coins: small enough that they read as one line along the path. */
-const STAGGER = 0.06;
+const STAGGER = FLIGHT_STAGGER;
 /** Seconds one coin takes from the gift to the balance. */
 const FLIGHT = 1.1;
 /**
