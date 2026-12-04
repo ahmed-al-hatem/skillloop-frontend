@@ -1,3 +1,4 @@
+import { useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '@/shared/components/ui/Button';
 import { ROUTES } from '@/shared/constants/routes';
@@ -15,25 +16,47 @@ export type WelcomePointsDialogProps = {
   onOpenChange: (open: boolean) => void;
   /** The welcome points just granted by the API. Never hard-coded. */
   points: number;
+  /** Picture above the amount (default: the gift), e.g. the 3D points coin. */
+  icon?: ReactNode;
+  /**
+   * Called once when the member closes the dialog in any way (CTA, close button, Esc), with the
+   * picture's element so coins can fly out of it. With it, the CTA stays on the page.
+   */
+  onClaim?: (source: HTMLElement | null) => void;
 };
 
 /**
  * Shown once, right after the welcome points are granted: after verifying the email, or after a
- * Google member adds a phone. The CTA leaves for the home page until the services page exists.
+ * Google member adds a phone. The CTA leaves for the home page until the services page exists;
+ * with `onClaim` (shown on the home page) it just closes the dialog.
  */
-export function WelcomePointsDialog({ open, onOpenChange, points }: WelcomePointsDialogProps) {
+export function WelcomePointsDialog({
+  open,
+  onOpenChange,
+  points,
+  icon,
+  onClaim,
+}: WelcomePointsDialogProps) {
   const navigate = useNavigate();
+  const iconRef = useRef<HTMLDivElement>(null);
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next) onClaim?.(iconRef.current);
+    onOpenChange(next);
+  };
 
   return (
     <AuthModal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       badge={{ light: logoBadgeOnLightUrl, dark: logoBadgeOnDarkUrl, width: 100, height: 93 }}
       title={strings.title}
       description={<p>{strings.body}</p>}
     >
       <div className="flex w-full flex-col items-center gap-1 rounded-2xl bg-band p-3">
-        <img src={giftUrl} alt="" width={100} height={100} />
+        <div ref={iconRef} className="flex size-[100px] items-center justify-center">
+          {icon ?? <img src={giftUrl} alt="" width={100} height={100} />}
+        </div>
         <p className="text-2xl leading-8 font-semibold text-primary">
           <bdi dir="ltr" className="font-latin tabular-nums">
             {formatPoints(points, { signed: true })}
@@ -47,7 +70,9 @@ export function WelcomePointsDialog({ open, onOpenChange, points }: WelcomePoint
         <Button
           size="lg"
           className="w-full rounded-[14px] text-lg font-bold"
-          onClick={() => void navigate(ROUTES.home, { replace: true })}
+          onClick={() =>
+            onClaim ? handleOpenChange(false) : void navigate(ROUTES.home, { replace: true })
+          }
         >
           {strings.cta}
         </Button>

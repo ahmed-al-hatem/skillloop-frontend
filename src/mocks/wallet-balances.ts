@@ -11,3 +11,9 @@ export const mockWallets: Record<string, Wallet> = {
   // suspended@skillloop.test
   '9a1d7c3e-5b2f-4e8a-8c6d-4f3e2a1b0c9d': { pointsAvailable: 10, pointsHeld: 0 },
 };
+
+/**
+ * Welcome points given by the auth mock (register, verify, add phone), per member id. The wallet
+ * mock lists them as a `WELCOME_BONUS` transaction when the member has none in its fake history.
+ */
+export const mockWelcomeBonuses: Record<string, { points: number; at: string }> = {};

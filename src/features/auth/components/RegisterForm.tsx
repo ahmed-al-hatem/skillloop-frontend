@@ -10,6 +10,7 @@ import { PhoneInput } from '@/shared/components/ui/PhoneInput';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useRegister } from '../api/auth.queries';
 import { authStrings, getAuthErrorMessage } from '../auth.strings';
+import { markWelcomePending } from '../lib/welcomePending';
 import { RegisterRequestSchema, type RegisterRequest } from '../schemas/auth.schema';
 
 /** Form fields in screen order: the first one with a server error gets the focus. */
@@ -82,6 +83,11 @@ export function RegisterForm() {
     if (registerMutation.isPending) return;
     setFormError(undefined);
     registerMutation.mutate(values, {
+      // Verified right away (the backend skips verification for now): the welcome gift waits on
+      // the home page. Unverified sign-ups get it after verifying the email.
+      onSuccess: ({ user }) => {
+        if (user.emailVerified) markWelcomePending(user.id);
+      },
       onError: showServerError,
     });
   };

@@ -5,6 +5,7 @@ import { HeroSection } from '../components/HeroSection';
 import { HowItWorksSection } from '../components/HowItWorksSection';
 import { PopularSkillsSection } from '../components/PopularSkillsSection';
 import { ReviewsSection } from '../components/ReviewsSection';
+import { WelcomePointsHost } from '../components/WelcomePointsHost';
 import { WhySection } from '../components/WhySection';
 import { Reveal } from '@/shared/components/Reveal';
 import { useScrollToHash } from '../hooks/useScrollToHash';
@@ -34,6 +35,7 @@ export function HomePage() {
           <Section />
         </Reveal>
       ))}
+      <WelcomePointsHost />
     </div>
   );
 }

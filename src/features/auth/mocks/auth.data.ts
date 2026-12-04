@@ -1,4 +1,4 @@
-import { mockWallets } from '@/mocks/wallet-balances';
+import { mockWallets, mockWelcomeBonuses } from '@/mocks/wallet-balances';
 import type { Me } from '../schemas/auth.schema';
 
 /**
@@ -14,6 +14,8 @@ export type MockAccount = {
   sessionsRevokedAt?: number;
   /** Welcome points already given (rule 3.5: once). */
   welcomeGranted?: boolean;
+  /** When the welcome points were given (accounts made in this browser). */
+  welcomeGrantedAt?: string;
   user: Me;
 };
 
@@ -136,9 +138,11 @@ function load(): MockAccount[] {
 export const mockAccounts: MockAccount[] = load();
 
 // Restore welcome balances before the wallet mock replays any purchases for this tab.
-for (const { user, welcomeGranted } of mockAccounts) {
+for (const { user, welcomeGranted, welcomeGrantedAt } of mockAccounts) {
   if (welcomeGranted) {
     mockWallets[user.id] ??= { pointsAvailable: user.pointsAvailable, pointsHeld: user.pointsHeld };
+    if (welcomeGrantedAt)
+      mockWelcomeBonuses[user.id] = { points: WELCOME_POINTS, at: welcomeGrantedAt };
   }
 }
 

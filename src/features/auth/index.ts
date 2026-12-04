@@ -51,6 +51,7 @@ export {
   LogoutConfirmDialog,
   type LogoutConfirmDialogProps,
 } from './components/LogoutConfirmDialog';
+export { clearWelcomePending, readWelcomePending } from './lib/welcomePending';
 export { useProtectedActionError } from './hooks/useProtectedActionError';
 export { useRequireAuth } from './hooks/useRequireAuth';
 export { RedirectIfAuthed } from './components/RedirectIfAuthed';
