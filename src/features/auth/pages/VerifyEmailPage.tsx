@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { ApiRequestError } from '@/shared/api/client';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Spinner } from '@/shared/components/ui/Spinner';
@@ -9,6 +9,7 @@ import { tokenStorage } from '@/shared/lib/token-storage';
 import { useCurrentUser, useVerifyEmail } from '../api/auth.queries';
 import { authStrings, getAuthErrorMessage } from '../auth.strings';
 import { WelcomePointsDialog } from '../components/WelcomePointsDialog';
+import { markWelcomePending } from '../lib/welcomePending';
 import type { VerifyEmailResponse } from '../schemas/auth.schema';
 
 const strings = authStrings.verifyEmail;
@@ -32,6 +33,7 @@ export function VerifyEmailPage() {
   const signedIn = Boolean(tokenStorage.get());
   const me = useCurrentUser();
   const { mutateAsync } = useVerifyEmail();
+  const navigate = useNavigate();
   const [result, setResult] = useState<VerifyResult>({ status: 'pending' });
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const sent = useRef(false);
@@ -43,6 +45,13 @@ export function VerifyEmailPage() {
     setResult({ status: 'pending' });
     mutateAsync(token).then(
       (data) => {
+        // Signed in to the verified account: the welcome gift opens on the home page, where the
+        // coins can fly to the header balance. Otherwise it opens here.
+        if (data.welcomePointsGranted !== null && signedIn && me.data?.id === data.user.id) {
+          markWelcomePending(data.user.id);
+          void navigate(ROUTES.home, { replace: true });
+          return;
+        }
         setResult({ status: 'success', data });
         setWelcomeOpen(data.welcomePointsGranted !== null);
       },

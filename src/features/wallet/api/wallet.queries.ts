@@ -25,12 +25,17 @@ export function useWallet({ enabled = true }: { enabled?: boolean } = {}) {
   });
 }
 
-/** My transactions, newest first, `pageSize` at a time («حمّل المزيد»). `null` = all types. */
+/**
+ * My transactions, newest first, `pageSize` at a time («حمّل المزيد»). `null` = all types.
+ * Pass `enabled: false` when nobody is logged in, so no request is sent.
+ */
 export function useWalletTransactions(
   type: TransactionType | null,
   pageSize = TRANSACTIONS_PAGE_SIZE,
+  { enabled = true }: { enabled?: boolean } = {},
 ) {
   return useInfiniteQuery({
+    enabled,
     queryKey: walletKeys.transactions(type, pageSize),
     queryFn: ({ pageParam }) =>
       listWalletTransactions({ type: type ?? undefined, page: pageParam, pageSize }),

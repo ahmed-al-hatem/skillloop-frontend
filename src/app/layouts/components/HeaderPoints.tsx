@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { useWallet } from '@/features/wallet';
+import { POINTS_TARGET_ATTR, useShownPoints, useWallet } from '@/features/wallet';
 import pointsIconUrl from '@/shared/assets/brand/points.svg';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
@@ -19,6 +19,8 @@ export type HeaderPointsProps = {
  */
 export function HeaderPoints({ onNavigate, className }: HeaderPointsProps) {
   const { data: wallet, isPending, isError } = useWallet();
+  // While gift coins fly in, the balance counts up from the old number (`celebratePoints`).
+  const shown = useShownPoints(wallet?.pointsAvailable ?? 0);
 
   if (isPending) {
     return (
@@ -54,9 +56,10 @@ export function HeaderPoints({ onNavigate, className }: HeaderPointsProps) {
       to={ROUTES.wallet}
       onClick={onNavigate}
       aria-label={`رصيدك ${wallet.pointsAvailable} نقطة`}
+      {...{ [POINTS_TARGET_ATTR]: '' }}
       className={cn('rounded-md text-lg font-bold', className)}
     >
-      <PointsAmount value={wallet.pointsAvailable} size="md" />
+      <PointsAmount value={shown} size="md" />
     </Link>
   );
 }
