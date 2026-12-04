@@ -78,7 +78,7 @@ export const authStrings = {
     pointsUnit: 'نقطة',
     giftLabel: 'هدية ترحيبية',
     giftHint: 'رصيدك الأول أصبح جاهزاً للاستخدام',
-    cta: 'ابدأ استكشاف الخدمات',
+    cta: 'ابدأ رحلتك',
     footnote: 'يمكنك استخدام نقاطك لحجز الخدمات المتاحة',
   },
   forgotPassword: {
