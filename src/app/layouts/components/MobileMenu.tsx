@@ -128,7 +128,7 @@ export function MobileMenu({
         ) : (
           user && (
             // Who is logged in, then a balance strip: the email keeps the full width and wraps
-            // instead of being cut, and the balance gets a label and a buy shortcut.
+            // instead of being cut; the balance sits at the start, a buy shortcut at the end.
             <div className="flex flex-col gap-3 rounded-2xl bg-muted p-3">
               <Link
                 to={ROUTES.profile}
@@ -144,17 +144,16 @@ export function MobileMenu({
                 </span>
               </Link>
               <div className="flex items-center gap-2 border-t border-border pt-3">
-                <span aria-hidden="true" className="text-sm text-muted-foreground">
-                  رصيدك
-                </span>
                 <HeaderPoints
                   onNavigate={onClose}
-                  className="inline-flex h-9 items-center px-1 text-base leading-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="-ms-1 inline-flex h-9 items-center px-1 text-base leading-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 />
                 <Link
                   to={buyHref}
                   onClick={onClose}
-                  className="ms-auto inline-flex h-9 items-center gap-1 rounded-full border border-primary px-3 text-sm font-bold text-primary transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  aria-label="شراء نقاط"
+                  title="شراء نقاط"
+                  className="ms-auto inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-primary text-primary transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <svg
                     aria-hidden="true"
@@ -163,11 +162,10 @@ export function MobileMenu({
                     stroke="currentColor"
                     strokeWidth={2.5}
                     strokeLinecap="round"
-                    className="size-4"
+                    className="size-5"
                   >
                     <path d="M12 5v14M5 12h14" />
                   </svg>
-                  شراء نقاط
                 </Link>
               </div>
             </div>
