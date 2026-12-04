@@ -4,6 +4,7 @@ import { BuyPointsHost, PaymentResultHost } from '@/features/wallet';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
+import { useScrollToTop } from '@/shared/hooks/useScrollToTop';
 
 /**
  * Layout of every public page: shared header + footer around the page.
@@ -11,6 +12,7 @@ import { SiteHeader } from './components/SiteHeader';
  * Pages set their own width, so full-width bands (like the home page sections) are possible.
  */
 export function MainLayout() {
+  useScrollToTop();
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-surface text-foreground">
       <SiteHeader />
