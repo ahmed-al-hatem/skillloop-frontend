@@ -5,7 +5,7 @@ export { useBooking, useBookings } from './api/bookings.queries';
 export { bookingsRoutes } from './routes';
 export {
   BOOKING_STATUS_LABELS,
-  BOOKING_STATUS_VARIANTS,
+  BOOKING_STATUS_ICONS,
   BOOKING_STATUSES,
   SERVICE_TYPE_LABELS,
 } from './constants';

@@ -47,7 +47,7 @@ export function PaymentRow({ payment, onRetry }: PaymentRowProps) {
         </span>
       </span>
       <span className="flex flex-wrap items-center justify-end gap-2.5 md:order-4">
-        <StatusBadge variant={status.variant}>{status.label}</StatusBadge>
+        <StatusBadge icon={status.icon}>{status.label}</StatusBadge>
         {payment.method === 'SHAM_CASH' && payment.status === 'PENDING' && (
           <Link
             to={ROUTES.checkoutSham(payment.id)}

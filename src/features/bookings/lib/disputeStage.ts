@@ -1,4 +1,5 @@
 import type { StatusBadgeVariant } from '@/shared/components/ui/StatusBadge';
+import type { LabelIconName } from '@/shared/lib/labelIcons';
 import type { BookingRole } from '@/features/reviews';
 import type { Dispute } from '../schemas/review-dispute.schema';
 
@@ -13,15 +14,17 @@ export function disputeStage(dispute: Dispute): DisputeStage {
   return dispute.providerResponse === null ? 'AWAITING_REPLY' : 'UNDER_REVIEW';
 }
 
-/** Badge text and colour per stage, worded for my side. */
+/** Label text and icon per stage, worded for my side. «بانتظار ردّك» is lime: it waits for me. */
 export function disputeStageBadge(
   stage: DisputeStage,
   myRole: BookingRole,
-): { label: string; variant: StatusBadgeVariant } {
-  if (stage === 'RESOLVED') return { label: 'تم الحل', variant: 'success' };
-  if (stage === 'UNDER_REVIEW') return { label: 'قيد مراجعة المنصة', variant: 'info' };
+): { label: string; icon: LabelIconName; variant: StatusBadgeVariant } {
+  if (stage === 'RESOLVED') return { label: 'تم الحل', icon: 'resolved', variant: 'status' };
+  if (stage === 'UNDER_REVIEW')
+    return { label: 'قيد مراجعة المنصة', icon: 'review', variant: 'status' };
   return {
     label: myRole === 'PROVIDER' ? 'بانتظار ردّك' : 'بانتظار رد مقدّم الخدمة',
-    variant: 'warning',
+    icon: 'pending',
+    variant: myRole === 'PROVIDER' ? 'action' : 'status',
   };
 }

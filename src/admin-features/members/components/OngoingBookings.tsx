@@ -1,6 +1,6 @@
 import {
   BOOKING_STATUS_LABELS,
-  BOOKING_STATUS_VARIANTS,
+  BOOKING_STATUS_ICONS,
   useBookings,
   type BookingStatus,
 } from '@/admin-features/bookings';
@@ -58,7 +58,7 @@ export function OngoingBookings({ memberId }: OngoingBookingsProps) {
               )}
               <bdi>{b.serviceTitle}</bdi>
             </span>
-            <StatusBadge variant={BOOKING_STATUS_VARIANTS[b.status]}>
+            <StatusBadge icon={BOOKING_STATUS_ICONS[b.status]}>
               {BOOKING_STATUS_LABELS[b.status]}
               {b.status === 'PENDING' && ' · سيُلغى'}
             </StatusBadge>

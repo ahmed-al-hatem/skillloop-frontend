@@ -9,7 +9,7 @@ import { cn } from '@/shared/lib/cn';
 import {
   DISPUTE_DECISION_LABELS,
   RESPONSE_STATE_LABELS,
-  RESPONSE_STATE_VARIANTS,
+  RESPONSE_STATE_BADGES,
 } from '../constants';
 import { formatEntityRef } from '../lib/entityRef';
 import { getResponseState, isPastResponseWindow } from '../lib/responseState';
@@ -80,7 +80,7 @@ function buildColumns(status: DisputeStatus, now: number): DataTableColumn<Admin
           cell: (d) => {
             const state = getResponseState(d, now);
             return (
-              <StatusBadge variant={RESPONSE_STATE_VARIANTS[state]}>
+              <StatusBadge {...RESPONSE_STATE_BADGES[state]}>
                 {RESPONSE_STATE_LABELS[state]}
               </StatusBadge>
             );
@@ -91,7 +91,7 @@ function buildColumns(status: DisputeStatus, now: number): DataTableColumn<Admin
           header: 'القرار',
           cell: (d) =>
             d.decision ? (
-              <StatusBadge variant="success">{DISPUTE_DECISION_LABELS[d.decision]}</StatusBadge>
+              <StatusBadge icon="resolved">{DISPUTE_DECISION_LABELS[d.decision]}</StatusBadge>
             ) : (
               <span className="text-muted-foreground">—</span>
             ),

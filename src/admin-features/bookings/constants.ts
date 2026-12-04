@@ -1,5 +1,5 @@
 import type { TimelineTone } from '@/shared/components/Timeline';
-import type { StatusBadgeVariant } from '@/shared/components/ui/StatusBadge';
+import type { LabelIconName } from '@/shared/lib/labelIcons';
 import type { BookingEvent, BookingStatus, ServiceType } from './schemas/booking.schema';
 
 /**
@@ -17,17 +17,17 @@ export const BOOKING_STATUS_LABELS = {
   DECLINED: 'مرفوض',
 } as const satisfies Record<BookingStatus, string>;
 
-/** Badge colour per status (the label always goes with it). */
-export const BOOKING_STATUS_VARIANTS = {
-  PENDING: 'warning',
-  ACCEPTED: 'info',
-  DELIVERED: 'info',
-  COMPLETED: 'success',
-  DISPUTED: 'danger',
-  RESOLVED: 'success',
-  CANCELLED: 'neutral',
-  DECLINED: 'neutral',
-} as const satisfies Record<BookingStatus, StatusBadgeVariant>;
+/** Label icon per status (the label always goes with it). */
+export const BOOKING_STATUS_ICONS = {
+  PENDING: 'pending',
+  ACCEPTED: 'accepted',
+  DELIVERED: 'delivered',
+  COMPLETED: 'completed',
+  DISPUTED: 'dispute',
+  RESOLVED: 'resolved',
+  CANCELLED: 'cancelled',
+  DECLINED: 'declined',
+} as const satisfies Record<BookingStatus, LabelIconName>;
 
 /** Statuses in display order (filters, charts). */
 export const BOOKING_STATUSES = Object.keys(BOOKING_STATUS_LABELS) as BookingStatus[];

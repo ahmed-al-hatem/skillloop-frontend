@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { Link } from 'react-router';
 import pointsIconUrl from '@/shared/assets/brand/points.svg';
 import { Avatar } from '@/shared/components/ui/Avatar';
@@ -92,15 +93,9 @@ export function BookingSuccess({ booking, titleId, decoration, onClose }: Bookin
                 <span className="font-bold sm:text-base">{booking.serviceTitle}</span>
                 <span className="text-[13px] text-muted-foreground">مع {provider.fullName}</span>
               </div>
-              <span
-                className={cn(
-                  'inline-flex h-[30px] items-center gap-1.5 rounded-full px-3 text-[13px] font-bold whitespace-nowrap',
-                  pending ? 'bg-warning-muted text-warning' : 'bg-info-muted text-info',
-                )}
-              >
-                <span aria-hidden="true" className="size-2 rounded-full bg-current" />
+              <StatusBadge icon={status.icon} className="h-[30px] text-[13px]">
                 {status.label}
-              </span>
+              </StatusBadge>
             </div>
 
             <div

@@ -160,7 +160,7 @@ export function BookingDetailDrawer({
       title={b?.serviceTitle ?? 'تفاصيل الحجز'}
       description={
         b && (
-          <StatusBadge variant={BOOKING_STATUS[b.status].variant}>
+          <StatusBadge icon={BOOKING_STATUS[b.status].icon}>
             {BOOKING_STATUS[b.status].label}
           </StatusBadge>
         )

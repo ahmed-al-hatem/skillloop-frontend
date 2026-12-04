@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import type { Me } from '@/features/auth';
@@ -145,9 +146,9 @@ export function EditProfileDrawer({ user, open, onOpenChange }: EditProfileDrawe
             <Label htmlFor="edit-email">
               البريد الإلكتروني
               {!user.emailVerified && (
-                <span className="ms-2 rounded-full bg-warning-muted px-2 py-0.5 text-xs font-normal text-warning">
+                <StatusBadge variant="action" icon="mail" className="ms-2">
                   غير مفعّل
-                </span>
+                </StatusBadge>
               )}
             </Label>
             <Input

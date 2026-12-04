@@ -75,7 +75,9 @@ export function BookingDisputeCard({ booking }: BookingDisputeCardProps) {
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <b className="text-sm">{stage === 'RESOLVED' ? 'حُسم النزاع' : 'نزاع على هذا الحجز'}</b>
-            <StatusBadge variant={badge.variant}>{badge.label}</StatusBadge>
+            <StatusBadge icon={badge.icon} variant={badge.variant}>
+              {badge.label}
+            </StatusBadge>
           </div>
           <span className="text-xs text-muted-foreground">
             {stage === 'RESOLVED' && dispute.resolvedAt

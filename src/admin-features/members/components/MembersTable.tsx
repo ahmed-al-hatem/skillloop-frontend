@@ -45,7 +45,7 @@ const columns: DataTableColumn<AdminUserListItem>[] = [
     id: 'status',
     header: 'الحالة',
     cell: (m) => (
-      <StatusBadge variant={memberStatusBadge[m.status].variant}>
+      <StatusBadge icon={memberStatusBadge[m.status].icon}>
         {memberStatusBadge[m.status].label}
       </StatusBadge>
     ),

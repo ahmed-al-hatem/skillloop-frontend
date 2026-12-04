@@ -1,10 +1,10 @@
-import type { StatusBadgeVariant } from '@/shared/components/ui/StatusBadge';
+import type { LabelIconName } from '@/shared/lib/labelIcons';
 import type { TransactionType, UserStatus } from './schemas/member.schema';
 
 export const memberStatusBadge = {
-  ACTIVE: { label: 'نشط', variant: 'success' },
-  SUSPENDED: { label: 'موقوف', variant: 'danger' },
-} as const satisfies Record<UserStatus, { label: string; variant: StatusBadgeVariant }>;
+  ACTIVE: { label: 'نشط', icon: 'active' },
+  SUSPENDED: { label: 'موقوف', icon: 'suspended' },
+} as const satisfies Record<UserStatus, { label: string; icon: LabelIconName }>;
 
 export const transactionTypeLabel = {
   WELCOME_BONUS: 'مكافأة ترحيب',
