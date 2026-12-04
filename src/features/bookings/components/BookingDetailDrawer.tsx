@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { ErrorState } from '@/shared/components/ErrorState';
-import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, formatPoints } from '@/shared/lib/format';
 import { useBooking } from '../api/bookings.queries';
 import { isStatusAction } from '../lib/bookingActions';
 import { bookingCallout } from '../lib/bookingCallout';
@@ -76,10 +75,13 @@ export function BookingDetailDrawer({
             <BookingDrawerFact label="النوع" icon={session ? 'session' : 'product'}>
               {SERVICE_TYPE_LABEL[b.serviceType]}
             </BookingDrawerFact>
-            <BookingDrawerFact label="السعر" icon="coin" tone="lime">
+            <BookingDrawerFact label="السعر" icon="points" tone="lime">
               {/* Where a payout's coins fly from (`BookingPayoutHost`). */}
               <span data-booking-points={b.id}>
-                <PointsAmount value={b.pricePoints} />
+                <bdi dir="ltr" className="font-latin tabular-nums">
+                  {formatPoints(b.pricePoints)}
+                </bdi>{' '}
+                نقطة
               </span>
             </BookingDrawerFact>
             <BookingDrawerFact
