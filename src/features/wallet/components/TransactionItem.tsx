@@ -1,9 +1,10 @@
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { cn } from '@/shared/lib/cn';
 import { formatDateTime } from '@/shared/lib/format';
-import { TRANSACTION_TYPE, transactionAmount, WALLET_ICONS } from '../lib/transactionTypes';
+import { TRANSACTION_TYPE, transactionAmount } from '../lib/transactionTypes';
+import { TRANSACTION_DUO } from '../lib/walletDuoIcons';
 import type { WalletTransaction } from '../schemas/transaction.schema';
-import { WalletIcon } from './WalletIcon';
+import { WalletDuoIconSvg } from './WalletDuoIconSvg';
 
 export type TransactionItemProps = {
   transaction: WalletTransaction;
@@ -12,45 +13,48 @@ export type TransactionItemProps = {
 /** One row of «سجل الحركات»: type, note, date and the amount as the API sends it. */
 export function TransactionItem({ transaction }: TransactionItemProps) {
   const meta = TRANSACTION_TYPE[transaction.type];
+  const icon = TRANSACTION_DUO[transaction.type];
   const { value, signed } = transactionAmount(transaction);
   const hold = transaction.type === 'BOOKING_HOLD';
+  const gain = value > 0 && signed;
+
+  // Amount pill: held = purple with «محجوزة», gain = green, the rest neutral.
+  const pill = hold
+    ? 'bg-accent text-primary'
+    : gain
+      ? 'bg-success-muted text-success'
+      : 'bg-muted text-foreground';
 
   return (
-    // Grid so the hold badge can sit under the amount on wide screens and get its own line on
-    // phones, where beside the amount it would squeeze the note to a few letters.
-    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1.5 border-b border-border-subtle px-1.5 py-3 last:border-b-0 sm:gap-y-0.5">
+    // Grid so the amount drops under the text on phones instead of squeezing the note.
+    <li className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2 rounded-2xl px-2 py-3 transition-colors duration-micro hover:bg-accent/40 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-3">
       <span
         className={cn(
-          'flex size-11 items-center justify-center self-start rounded-xl sm:row-span-2 sm:self-center',
+          'flex size-12 items-center justify-center self-start rounded-2xl sm:self-center',
           meta.tone,
         )}
       >
-        <WalletIcon d={meta.icon} className="size-5" />
+        <WalletDuoIconSvg icon={icon} className="size-6" />
       </span>
-      <span className="flex min-w-0 flex-col gap-0.5 sm:row-span-2">
-        <b className="text-sm">{meta.label}</b>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <b className="text-[15px] font-bold">{meta.label}</b>
         {transaction.note && (
-          <span className="truncate text-[12.5px] text-muted-foreground">{transaction.note}</span>
+          <span className="truncate text-[13px] text-muted-foreground">{transaction.note}</span>
         )}
         <time dateTime={transaction.createdAt} className="text-xs text-muted-foreground">
           {formatDateTime(transaction.createdAt)}
         </time>
       </span>
       <span
-        className={cn('inline-flex items-center gap-1.5 justify-self-end', hold && 'sm:self-end')}
+        className={cn(
+          'col-start-2 inline-flex items-center gap-1.5 justify-self-start rounded-full py-1.5 ps-3 pe-3.5 sm:col-start-3 sm:justify-self-end',
+          pill,
+        )}
       >
-        {hold && <WalletIcon d={WALLET_ICONS.lock} className="size-3.5 text-muted-foreground" />}
-        <PointsAmount
-          value={value}
-          signed={signed}
-          className={cn('text-base font-bold', value > 0 && signed && 'text-success')}
-        />
+        <WalletDuoIconSvg icon={icon} />
+        {hold && <span className="text-xs font-semibold">محجوزة</span>}
+        <PointsAmount value={value} signed={signed} className="text-base font-extrabold" />
       </span>
-      {hold && (
-        <span className="col-span-2 col-start-2 justify-self-start rounded-md border border-dashed border-input px-2 text-[11.5px] font-semibold text-muted-foreground sm:col-span-1 sm:col-start-3 sm:self-start sm:justify-self-end">
-          من المتاح إلى المحجوز
-        </span>
-      )}
     </li>
   );
 }

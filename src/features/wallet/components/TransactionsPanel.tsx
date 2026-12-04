@@ -3,7 +3,13 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Button } from '@/shared/components/ui/Button';
 import { useWalletTransactions } from '../api/wallet.queries';
-import { TRANSACTION_FILTERS, TRANSACTION_TYPE, WALLET_ICONS } from '../lib/transactionTypes';
+import {
+  groupTransactions,
+  TRANSACTION_FILTERS,
+  TRANSACTION_TYPE,
+  WALLET_ICONS,
+} from '../lib/transactionTypes';
+import { TRANSACTION_DUO } from '../lib/walletDuoIcons';
 import type { TransactionType } from '../schemas/transaction.schema';
 import { FilterChips } from './FilterChips';
 import { TransactionItem } from './TransactionItem';
@@ -47,11 +53,20 @@ export function TransactionsPanel() {
 
     return (
       <>
-        <ul aria-label="سجل الحركات">
-          {items.map((t) => (
-            <TransactionItem key={t.id} transaction={t} />
+        <div className="flex flex-col gap-4">
+          {groupTransactions(items).map((group) => (
+            <section key={group.label} aria-label={group.label} className="flex flex-col gap-1.5">
+              <h4 className="self-start rounded-full bg-accent px-3.5 py-1 text-[13px] font-extrabold text-primary">
+                {group.label}
+              </h4>
+              <ul className="flex flex-col gap-1">
+                {group.items.map((t) => (
+                  <TransactionItem key={t.id} transaction={t} />
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
         {list.hasNextPage && (
           <Button
             variant="outline"
@@ -70,7 +85,11 @@ export function TransactionsPanel() {
     <div className="flex flex-col gap-3.5">
       <FilterChips
         label="تصفية حسب النوع"
-        options={TRANSACTION_FILTERS.map((f) => ({ value: f.type, label: f.label }))}
+        options={TRANSACTION_FILTERS.map((f) => ({
+          value: f.type,
+          label: f.label,
+          icon: TRANSACTION_DUO[f.type],
+        }))}
         value={type}
         onChange={setType}
       />

@@ -7,7 +7,7 @@ import { Tabs } from '@/shared/components/ui/Tabs';
 import { ROUTES } from '@/shared/constants/routes';
 import { useBookingCounts, useBookings, usePendingProviderCount } from '../api/bookings.queries';
 import { BOOKING_STATUS } from '../lib/bookingLabels';
-import type { BookingListRole, BookingStatus } from '../schemas/booking.schema';
+import type { BookingListItem, BookingListRole, BookingStatus } from '../schemas/booking.schema';
 import { BookingActionButtons } from './BookingActionButtons';
 import { BookingActionDialogs, type BookingActionTarget } from './BookingActionDialogs';
 import { BookingCard } from './BookingCard';
@@ -16,6 +16,11 @@ import { BookingListSkeleton } from './BookingListSkeleton';
 import { BookingStatusFilter } from './BookingStatusFilter';
 
 const PAGE_SIZE = 20;
+
+/** Waits on someone: a request not answered yet, or work delivered to me to confirm. */
+function needsAttention(b: BookingListItem) {
+  return b.status === 'PENDING' || (b.status === 'DELIVERED' && b.myRole === 'RECEIVER');
+}
 
 const ROLE_COPY = {
   receiver: {
@@ -69,7 +74,7 @@ export function BookingsTab() {
         </span>
       )}
       {waiting > 0 && (
-        <span className="rounded-full bg-primary px-2 text-xs leading-5 font-bold text-primary-foreground">
+        <span className="rounded-full bg-brand-lime px-2 text-xs leading-5 font-bold text-brand-charcoal">
           {waiting}
           {/* Number only on phones, so the switcher fits 360–390px; screen readers get it all. */}
           <span className="max-sm:sr-only"> بانتظار ردك</span>
@@ -115,19 +120,43 @@ export function BookingsTab() {
           }
         />
       );
+    // Bookings that wait on someone come first in bigger cards; the page order is kept in each group.
+    const attention = items.filter(needsAttention);
+    const rest = items.filter((b) => !needsAttention(b));
+    const card = (booking: BookingListItem, featured = false) => (
+      <BookingCard
+        key={booking.id}
+        booking={booking}
+        featured={featured}
+        onOpen={setOpenId}
+        onAccept={(b) => setTarget({ booking: b, action: 'ACCEPT' })}
+        onDecline={(b) => setTarget({ booking: b, action: 'DECLINE' })}
+      />
+    );
     return (
       <>
-        <ul aria-label={copy.heading} className="flex flex-col gap-2.5">
-          {items.map((booking) => (
-            <BookingCard
-              key={booking.id}
-              booking={booking}
-              onOpen={setOpenId}
-              onAccept={(b) => setTarget({ booking: b, action: 'ACCEPT' })}
-              onDecline={(b) => setTarget({ booking: b, action: 'DECLINE' })}
-            />
-          ))}
-        </ul>
+        {attention.length > 0 && (
+          <div className="flex flex-col gap-3.5">
+            <h3 className="flex items-center gap-2.5 text-lg font-extrabold">
+              <span
+                aria-hidden="true"
+                className="size-2.5 rounded-full bg-brand-lime ring-4 ring-brand-lime/30"
+              />
+              تحتاج لمستك
+            </h3>
+            <ul aria-label="حجوزات تحتاج لمستك" className="grid gap-4 lg:grid-cols-2">
+              {attention.map((b) => card(b, true))}
+            </ul>
+          </div>
+        )}
+        {rest.length > 0 && (
+          <div className="flex flex-col gap-3.5">
+            {attention.length > 0 && <h3 className="text-lg font-extrabold">باقي حجوزاتك</h3>}
+            <ul aria-label={copy.heading} className="grid gap-4 lg:grid-cols-2">
+              {rest.map((b) => card(b))}
+            </ul>
+          </div>
+        )}
         {list.data.meta.total > PAGE_SIZE && (
           <Pagination meta={list.data.meta} onPageChange={setPage} />
         )}
@@ -136,14 +165,16 @@ export function BookingsTab() {
   }
 
   return (
-    <section
-      aria-labelledby="bookings-heading"
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-surface-raised p-4 sm:p-5 md:px-5.5"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="bookings-heading" className="text-lg font-bold">
-          حجوزاتي
-        </h2>
+    <section aria-labelledby="bookings-heading" className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-band px-5 py-6 sm:px-8">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <h2 id="bookings-heading" className="text-2xl font-extrabold sm:text-[28px]">
+            حجوزاتي
+          </h2>
+          <p className="text-sm text-soft-foreground sm:text-base">
+            <b className="font-bold text-foreground">{copy.heading}</b> · {copy.sub}
+          </p>
+        </div>
         <Tabs
           variant="segmented"
           label="نوع الطلبات"
@@ -155,10 +186,6 @@ export function BookingsTab() {
             { value: 'provider', label: roleLabel('provider', providerTotal, pending) },
           ]}
         />
-      </div>
-      <div className="-mt-1 flex flex-wrap items-baseline gap-2">
-        <b className="text-sm">{copy.heading}</b>
-        <span className="text-xs text-muted-foreground">{copy.sub}</span>
       </div>
       {(counts.total ?? 0) > 0 && (
         <BookingStatusFilter value={status} onChange={changeStatus} counts={counts} />

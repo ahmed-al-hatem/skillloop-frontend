@@ -23,6 +23,7 @@ import type {
 import {
   createBooking,
   getBooking,
+  getServiceCategoryIcon,
   listBookings,
   createReview,
   getDispute,
@@ -39,6 +40,8 @@ export const bookingsKeys = {
   details: () => [...bookingsKeys.all, 'detail'] as const,
   detail: (id: string) => [...bookingsKeys.details(), id] as const,
   dispute: (id: string) => [...bookingsKeys.all, 'dispute', id] as const,
+  serviceCategory: (serviceId: string) =>
+    [...bookingsKeys.all, 'service-category', serviceId] as const,
 };
 
 /** One page of `GET /bookings`. Invalidate `bookingsKeys.all` after any booking action. */
@@ -47,6 +50,17 @@ export function useBookings(params: ListBookingsParams) {
     queryKey: bookingsKeys.list(params),
     queryFn: () => listBookings(params),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Category icon key of a booked service, for the row's category tile. Unknown while loading. */
+export function useServiceCategoryIcon(serviceId: string) {
+  return useQuery({
+    queryKey: bookingsKeys.serviceCategory(serviceId),
+    queryFn: () => getServiceCategoryIcon(serviceId),
+    // A service's category almost never changes; one request per service is enough.
+    staleTime: 30 * 60_000,
+    retry: false,
   });
 }
 
