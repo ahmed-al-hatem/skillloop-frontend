@@ -23,6 +23,8 @@ export type WelcomePointsDialogProps = {
    * picture's element so coins can fly out of it. With it, the CTA stays on the page.
    */
   onClaim?: (source: HTMLElement | null) => void;
+  /** After `onClaim`, while coins leave the picture: the dialog stays open and can't be closed. */
+  claiming?: boolean;
 };
 
 /**
@@ -36,11 +38,13 @@ export function WelcomePointsDialog({
   points,
   icon,
   onClaim,
+  claiming = false,
 }: WelcomePointsDialogProps) {
   const navigate = useNavigate();
   const iconRef = useRef<HTMLDivElement>(null);
 
   const handleOpenChange = (next: boolean) => {
+    if (claiming) return;
     if (!next) onClaim?.(iconRef.current);
     onOpenChange(next);
   };
@@ -49,6 +53,7 @@ export function WelcomePointsDialog({
     <AuthModal
       open={open}
       onOpenChange={handleOpenChange}
+      dismissible={!claiming}
       badge={{ light: logoBadgeOnLightUrl, dark: logoBadgeOnDarkUrl, width: 100, height: 93 }}
       title={strings.title}
       description={<p>{strings.body}</p>}
@@ -70,6 +75,7 @@ export function WelcomePointsDialog({
         <Button
           size="lg"
           className="w-full rounded-[14px] text-lg font-bold"
+          disabled={claiming}
           onClick={() =>
             onClaim ? handleOpenChange(false) : void navigate(ROUTES.home, { replace: true })
           }

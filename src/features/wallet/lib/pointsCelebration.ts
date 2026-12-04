@@ -40,12 +40,22 @@ export function setShownPoints(value: number | null) {
   if (state.shown !== value) set({ shown: value });
 }
 
+/** Coins in one flight, and seconds between two of them (shared with `CoinFlight`). */
+export const FLIGHT_COINS = 12;
+export const FLIGHT_STAGGER = 0.06;
+/** Seconds a coin takes to get clear of its source. */
+const LEAVE_SOURCE = 0.35;
+
 /**
  * Sends coins from `source` to the header balance, counting it up from `from` to `to`.
  * Needs `PointsCelebrationHost` on the page (it is in `MainLayout`).
+ * Returns the milliseconds until the last coin has left `source` (0 with reduced motion), so the
+ * caller can keep the source on screen until then.
  */
-export function celebratePoints({ source, from, to }: Omit<PointsFlight, 'id'>) {
+export function celebratePoints({ source, from, to }: Omit<PointsFlight, 'id'>): number {
   set({ shown: from, flight: { id: nextId++, source, from, to } });
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 0;
+  return Math.round((FLIGHT_STAGGER * (FLIGHT_COINS - 1) + LEAVE_SOURCE) * 1000);
 }
 
 /** Called by the host when the last coin has landed. */
