@@ -53,13 +53,20 @@ export function endPointsFlight() {
   set({ shown: null, flight: null });
 }
 
-export function usePointsCelebration() {
-  return useSyncExternalStore(subscribe, () => state);
+/**
+ * The running flight, or `null`. Re-renders only when a flight starts or ends, never while the
+ * balance counts up: the flying coins must not re-render on every frame.
+ */
+export function usePointsFlight() {
+  return useSyncExternalStore(subscribe, () => state.flight);
 }
 
-/** The balance to display: the celebration's number while one runs, else the real one. */
+/**
+ * The balance to display: the celebration's number while one runs, else the real one.
+ * Re-renders only when that number changes.
+ */
 export function useShownPoints(actual: number) {
-  return usePointsCelebration().shown ?? actual;
+  return useSyncExternalStore(subscribe, () => state.shown) ?? actual;
 }
 
 /** Marks the element coins fly to (the header balance). */
