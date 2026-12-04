@@ -6,3 +6,6 @@ public/mockServiceWorker.js
 
 # Backend team reference docs — kept verbatim
 docs/back-docs/
+
+# Exported Lottie animations — kept minified
+src/shared/assets/brand/splash/
