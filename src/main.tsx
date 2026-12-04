@@ -1,11 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from '@/app/App';
-import { env, setMockMode } from '@/config/env';
+import { AppRoot } from '@/app/AppRoot';
 import '@/styles/index.css';
 
 /** Select a data source once at startup; feature request errors never change it. */
 async function enableMocking() {
+  // Loaded here, not imported at the top: it pulls in zod, and the entry chunk should stay small
+  // so the splash shows as early as possible.
+  const { env, setMockMode } = await import('@/config/env');
   let useMocks = env.MOCK_MODE === 'true';
   if (env.MOCK_MODE === undefined && import.meta.env.DEV) {
     useMocks = !env.HAS_API_URL;
@@ -36,10 +38,9 @@ async function enableMocking() {
   await worker.start({ onUnhandledFrame: 'bypass' });
 }
 
-void enableMocking().then(() => {
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  );
-});
+// The splash renders right away; the app mounts under it once the data source is ready.
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <AppRoot boot={enableMocking()} />
+  </StrictMode>,
+);
