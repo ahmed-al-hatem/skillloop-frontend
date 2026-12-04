@@ -4,9 +4,9 @@ import blobsUrl from '../assets/hero-blobs.svg';
 import spark1Url from '../assets/hero-spark-1.svg';
 import spark2Url from '../assets/hero-spark-2.svg';
 import spark3Url from '../assets/hero-spark-3.svg';
-import studentsUrl from '../assets/hero-students.webp';
-import students480Url from '../assets/hero-students-480.webp';
-import students800Url from '../assets/hero-students-800.webp';
+import studentsUrl from '../assets/hero-students.avif';
+import students480Url from '../assets/hero-students-480.avif';
+import students800Url from '../assets/hero-students-800.avif';
 
 // The image occupies 94% of the artwork column in HeroSection.
 const STUDENTS_SIZES =
