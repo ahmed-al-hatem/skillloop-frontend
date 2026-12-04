@@ -27,9 +27,14 @@ export type DrawerProps = {
   size?: keyof typeof sizes;
   /**
    * `center` (default): a panel in the middle of the page that fades and scales in, for forms and
-   * details. `side`: a sheet that slides in from the end edge, for navigation menus.
+   * details. `side`: a full-height sheet that slides in from one edge (see `side`).
    */
   placement?: 'center' | 'side';
+  /**
+   * Edge a `side` sheet slides in from. `end` (default — the left in RTL) for detail panels;
+   * `start` (the right in RTL) for navigation menus whose open button sits at the start edge.
+   */
+  side?: 'start' | 'end';
   /** `false` ignores Esc, backdrop clicks and hides the close button — e.g. while saving. */
   dismissible?: boolean;
   closeOnBackdropClick?: boolean;
@@ -40,8 +45,8 @@ export type DrawerProps = {
 
 /**
  * Panel with a sticky header, a scrollable body and a footer bar (profile edit, booking detail,
- * categories edit). Centered by default; `placement="side"` slides it in from the **end** side —
- * the left in RTL. Built on the same native `<dialog>` behaviour as `Dialog`: focus trap, Esc,
+ * categories edit). Centered by default; `placement="side"` slides it in from an edge (`side`:
+ * `end` by default — the left in RTL — or `start`). Built on the same native `<dialog>` behaviour as `Dialog`: focus trap, Esc,
  * restored focus, `aria-modal`. Controlled; content is unmounted while closed.
  */
 export function Drawer({
@@ -53,6 +58,7 @@ export function Drawer({
   children,
   size = 'md',
   placement = 'center',
+  side = 'end',
   dismissible = true,
   closeOnBackdropClick = true,
   initialFocusRef,
@@ -71,6 +77,7 @@ export function Drawer({
   if (!open) return null;
 
   const centered = placement === 'center';
+  const fromStart = side === 'start';
 
   return (
     <dialog
@@ -83,7 +90,7 @@ export function Drawer({
         // panel slides in from off-screen, `showModal()` focuses its close button and the browser
         // scrolls the <dialog> sideways to show it, so the panel jumps (the body scrolls itself).
         'fixed inset-0 m-0 flex size-full max-h-none max-w-none overflow-clip bg-transparent text-foreground',
-        centered ? 'items-center justify-center p-4' : 'justify-end',
+        centered ? 'items-center justify-center p-4' : fromStart ? 'justify-start' : 'justify-end',
         'backdrop:bg-background/65 light:backdrop:bg-foreground/40',
         'backdrop:transition-opacity backdrop:duration-modal backdrop:starting:opacity-0',
       )}
@@ -98,10 +105,12 @@ export function Drawer({
                 'starting:translate-y-2.5 starting:scale-96 starting:opacity-0',
               ]
             : [
-                'h-full border-s border-border',
+                'h-full border-border',
                 'transition-[translate] duration-drawer ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none',
-                // `justify-end` puts the panel on the end side; it slides in from beyond that edge.
-                'starting:translate-x-full rtl:starting:-translate-x-full',
+                // The dialog's `justify-*` puts the panel on its side; it slides in from beyond that edge.
+                fromStart
+                  ? 'border-e starting:-translate-x-full rtl:starting:translate-x-full'
+                  : 'border-s starting:translate-x-full rtl:starting:-translate-x-full',
               ],
           centered ? centeredSizes[size] : sizes[size],
           className,

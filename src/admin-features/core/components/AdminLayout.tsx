@@ -42,6 +42,7 @@ export function AdminLayout() {
         title="لوحة الإدارة"
         size="sm"
         placement="side"
+        side="start"
         className="w-75"
       >
         <AdminSidebar

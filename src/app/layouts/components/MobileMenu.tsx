@@ -11,8 +11,6 @@ import { Switch } from '@/shared/components/ui/Switch';
 import { ROUTES } from '@/shared/constants/routes';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { cn } from '@/shared/lib/cn';
-import bellUrl from '../assets/bell.svg';
-import unreadBellUrl from '../assets/bell_n.svg';
 import { HeaderPoints } from './HeaderPoints';
 import { MenuIcon } from './MenuIcon';
 import { mobileMenuItemClass } from './mobileMenuStyles';
@@ -24,7 +22,6 @@ export type MobileMenuProps = {
   user: Me | null | undefined;
   /** The stored session is still being checked. */
   sessionLoading: boolean;
-  hasUnreadNotifications: boolean;
   /** The page links, already styled with `mobileMenuItemClass`. */
   nav: ReactNode;
   /** Closes the menu (also after following a link). */
@@ -36,15 +33,15 @@ export type MobileMenuProps = {
 const accountLinkClass = cn(mobileMenuItemClass, 'hover:bg-accent');
 
 /**
- * The header's menu below `lg`: a side drawer from the menu button's side (shared `Drawer`: focus
- * trap, Esc, backdrop tap, scroll lock). Who is logged in (points, notifications), the page links,
+ * The header's menu below `lg`: a side drawer from the start edge, where the menu button sits
+ * (shared `Drawer`: focus trap, Esc, backdrop tap, scroll lock). Who is logged in with a balance strip
+ * (points and a buy shortcut; the bell stays in the bar), the page links,
  * the account links; at the bottom the theme switch and logout. Visitors get login and register.
  */
 export function MobileMenu({
   open,
   user,
   sessionLoading,
-  hasUnreadNotifications,
   nav,
   onClose,
   onLogout,
@@ -95,6 +92,7 @@ export function MobileMenu({
       open={open}
       onOpenChange={(next) => !next && onClose()}
       placement="side"
+      side="start"
       className="w-[min(85vw,320px)]"
       title={
         <>
@@ -129,6 +127,8 @@ export function MobileMenu({
           </div>
         ) : (
           user && (
+            // Who is logged in, then a balance strip: the email keeps the full width and wraps
+            // instead of being cut; the balance sits at the start, a buy shortcut at the end.
             <div className="flex flex-col gap-3 rounded-2xl bg-muted p-3">
               <Link
                 to={ROUTES.profile}
@@ -138,29 +138,34 @@ export function MobileMenu({
                 <Avatar name={user.fullName} src={user.photoUrl} size="md" decorative />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="font-bold break-words">{user.fullName}</span>
-                  <span dir="ltr" className="truncate text-end text-xs text-muted-foreground">
+                  <span dir="ltr" className="text-end text-xs break-all text-muted-foreground">
                     {user.email}
                   </span>
                 </span>
               </Link>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 border-t border-border pt-3">
                 <HeaderPoints
                   onNavigate={onClose}
-                  className="inline-flex h-10 items-center justify-center rounded-full bg-surface px-3.5 text-base leading-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="-ms-1 inline-flex h-9 items-center px-1 text-base leading-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 />
                 <Link
-                  to={ROUTES.notifications}
+                  to={buyHref}
                   onClick={onClose}
-                  aria-label={
-                    hasUnreadNotifications ? 'الإشعارات، توجد إشعارات غير مقروءة' : 'الإشعارات'
-                  }
-                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-surface hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  aria-label="شراء نقاط"
+                  title="شراء نقاط"
+                  className="ms-auto inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-primary text-primary transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                  <img
-                    src={hasUnreadNotifications ? unreadBellUrl : bellUrl}
-                    alt=""
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2.5}
+                    strokeLinecap="round"
                     className="size-5"
-                  />
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
                 </Link>
               </div>
             </div>
@@ -192,10 +197,6 @@ export function MobileMenu({
                 <MenuIcon name="bookings" />
                 حجوزاتي
                 <PendingBookingsCount />
-              </Link>
-              <Link to={buyHref} onClick={onClose} className={accountLinkClass}>
-                <MenuIcon name="buyPoints" />
-                شراء نقاط
               </Link>
             </div>
           </section>
