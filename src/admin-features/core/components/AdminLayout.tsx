@@ -6,6 +6,7 @@ import { Drawer } from '@/shared/components/ui/Drawer';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { AdminSidebar } from './AdminSidebar';
 import { AdminTopbar } from './AdminTopbar';
+import { useScrollToTop } from '@/shared/hooks/useScrollToTop';
 
 /**
  * Admin shell (rendered inside `RequireAdmin`): the sidebar on the start side (264 px), then
@@ -13,6 +14,7 @@ import { AdminTopbar } from './AdminTopbar';
  * Sidebar badges (open disputes, pending suggestions) come from the dashboard counters.
  */
 export function AdminLayout() {
+  useScrollToTop();
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const { data: counts } = useAdminCounters();
   const { pathname } = useLocation();
