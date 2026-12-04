@@ -45,7 +45,20 @@ const EDGE_STRIPS = [
   '[transform:rotateZ(350deg)_translateX(var(--coin-r))_rotateY(90deg)] brightness-[0.72]',
 ];
 
+/** Light edge: a few solid discs between the faces (no filters), for small fast coins. */
+const LIGHT_EDGE = [
+  '[transform:translateZ(calc(var(--coin-depth)*0.3))]',
+  '[transform:translateZ(calc(var(--coin-depth)*0.1))]',
+  '[transform:translateZ(calc(var(--coin-depth)*-0.1))]',
+  '[transform:translateZ(calc(var(--coin-depth)*-0.3))]',
+];
+
 export type Coin3DProps = {
+  /**
+   * `full` (default): ridged edge, raised rim and sheen, for a coin people look at.
+   * `light`: about 8 elements instead of 50, for many small coins in motion.
+   */
+  detail?: 'full' | 'light';
   /**
    * Size and thickness as CSS variables, e.g. `[--coin-size:84px] [--coin-depth:12px]`.
    * Turn it (or a parent kept in 3D with `transform-3d`) around Y to show the edge. No `filter`
@@ -58,7 +71,8 @@ export type Coin3DProps = {
  * The points coin (`points.svg`) as a solid 3D coin: two faces with a raised rim, a sunken
  * middle and a soft sheen, joined by a ridged edge. It does not move by itself.
  */
-export function Coin3D({ className }: Coin3DProps) {
+export function Coin3D({ detail = 'full', className }: Coin3DProps) {
+  const light = detail === 'light';
   return (
     <span
       aria-hidden="true"
@@ -68,23 +82,44 @@ export function Coin3D({ className }: Coin3DProps) {
         className,
       )}
     >
-      {EDGE_STRIPS.map((strip) => (
-        <span
-          key={strip}
-          className={cn(
-            'absolute inset-0 m-auto h-(--coin-strip) w-(--coin-depth) bg-brand-lime',
-            'bg-linear-to-r from-black/45 via-black/5 to-black/45',
-            strip,
-          )}
-        />
-      ))}
-      <CoinFace className="[transform:translateZ(calc(var(--coin-depth)/2))]" />
-      <CoinFace className="[transform:rotateY(180deg)_translateZ(calc(var(--coin-depth)/2))]" />
+      {light
+        ? LIGHT_EDGE.map((layer) => (
+            <span
+              key={layer}
+              className={cn(
+                'absolute inset-0 rounded-full bg-[color-mix(in_oklab,var(--color-brand-lime),var(--color-black)_40%)]',
+                layer,
+              )}
+            />
+          ))
+        : EDGE_STRIPS.map((strip) => (
+            <span
+              key={strip}
+              className={cn(
+                'absolute inset-0 m-auto h-(--coin-strip) w-(--coin-depth) bg-brand-lime',
+                'bg-linear-to-r from-black/45 via-black/5 to-black/45',
+                strip,
+              )}
+            />
+          ))}
+      <CoinFace light={light} className="[transform:translateZ(calc(var(--coin-depth)/2))]" />
+      <CoinFace
+        light={light}
+        className="[transform:rotateY(180deg)_translateZ(calc(var(--coin-depth)/2))]"
+      />
     </span>
   );
 }
 
-function CoinFace({ className }: { className: string }) {
+function CoinFace({ light, className }: { light: boolean; className: string }) {
+  if (light) {
+    return (
+      <span className={cn('absolute inset-0 rounded-full', className)}>
+        <img src={pointsIconUrl} alt="" className="size-full" />
+        <span className="absolute inset-0 rounded-full bg-linear-to-br from-white/35 via-white/0 via-50% to-black/15" />
+      </span>
+    );
+  }
   return (
     <span className={cn('absolute inset-0 rounded-full', className)}>
       <img src={pointsIconUrl} alt="" className="size-full" />

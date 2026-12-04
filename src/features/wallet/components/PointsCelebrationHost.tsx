@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { endPointsFlight, usePointsCelebration } from '../lib/pointsCelebration';
+import { endPointsFlight, usePointsFlight } from '../lib/pointsCelebration';
 
 // Own chunk: `motion` loads only when coins fly, never with the page.
 const CoinFlight = lazy(() =>
@@ -20,7 +20,7 @@ const getReducedMotion = () => window.matchMedia(reducedMotionQuery).matches;
  * With `prefers-reduced-motion` the balance just updates.
  */
 export function PointsCelebrationHost() {
-  const { flight } = usePointsCelebration();
+  const flight = usePointsFlight();
   const reduceMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion);
 
   useEffect(() => {
