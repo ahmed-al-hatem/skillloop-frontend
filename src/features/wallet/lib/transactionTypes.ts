@@ -83,9 +83,9 @@ export function transactionGroupLabel(iso: string, now = Date.now(), locale = 'a
   return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(iso));
 }
 
-/** Rows split into date groups, in the order they came. */
-export function groupTransactions(items: WalletTransaction[], now = Date.now()) {
-  const groups: { label: string; items: WalletTransaction[] }[] = [];
+/** Rows (transactions or payments) split into date groups, in the order they came. */
+export function groupByDate<T extends { createdAt: string }>(items: T[], now = Date.now()) {
+  const groups: { label: string; items: T[] }[] = [];
   for (const t of items) {
     const label = transactionGroupLabel(t.createdAt, now);
     const last = groups.at(-1);

@@ -7,6 +7,7 @@ import { usePayments } from '../api/payments.queries';
 import { PAYMENT_STATUS, paymentFilters } from '../lib/payments';
 import { WALLET_ICONS } from '../lib/transactionTypes';
 import type { Payment, PaymentStatus } from '../schemas/payment.schema';
+import { DateGroupedList } from './DateGroupedList';
 import { FilterChips } from './FilterChips';
 import { PaymentRow } from './PaymentRow';
 import { WalletIcon } from './WalletIcon';
@@ -17,7 +18,7 @@ export type PaymentsPanelProps = {
   onRetry?: (payment: Payment) => void;
 };
 
-/** «دفعاتي»: status chips and my points purchases (`GET /payments`), newest first. */
+/** «دفعاتي»: status chips and my points purchases (`GET /payments`), newest first, by date. */
 export function PaymentsPanel({ onRetry }: PaymentsPanelProps) {
   const [status, setStatus] = useState<PaymentStatus | null>(null);
   const list = usePayments(status);
@@ -54,20 +55,11 @@ export function PaymentsPanel({ onRetry }: PaymentsPanelProps) {
 
     return (
       <>
-        <div
-          aria-hidden="true"
-          className="hidden grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.3fr)] gap-x-3 border-b border-border px-1 pb-2 text-xs font-semibold text-muted-foreground md:grid"
-        >
-          <span>العملية</span>
-          <span>الباقة</span>
-          <span>المبلغ</span>
-          <span className="text-end">الحالة</span>
-        </div>
-        <ul aria-label="دفعاتي">
-          {items.map((p) => (
-            <PaymentRow key={p.id} payment={p} onRetry={onRetry} />
-          ))}
-        </ul>
+        <DateGroupedList
+          label="دفعاتي"
+          items={items}
+          renderItem={(p) => <PaymentRow key={p.id} payment={p} onRetry={onRetry} />}
+        />
         {list.hasNextPage && (
           <Button
             variant="outline"

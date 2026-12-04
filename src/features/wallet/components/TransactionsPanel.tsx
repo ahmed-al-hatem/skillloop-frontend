@@ -3,14 +3,10 @@ import { EmptyState } from '@/shared/components/EmptyState';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Button } from '@/shared/components/ui/Button';
 import { useWalletTransactions } from '../api/wallet.queries';
-import {
-  groupTransactions,
-  TRANSACTION_FILTERS,
-  TRANSACTION_TYPE,
-  WALLET_ICONS,
-} from '../lib/transactionTypes';
+import { TRANSACTION_FILTERS, TRANSACTION_TYPE, WALLET_ICONS } from '../lib/transactionTypes';
 import { TRANSACTION_DUO } from '../lib/walletDuoIcons';
 import type { TransactionType } from '../schemas/transaction.schema';
+import { DateGroupedList } from './DateGroupedList';
 import { FilterChips } from './FilterChips';
 import { TransactionItem } from './TransactionItem';
 import { WalletIcon } from './WalletIcon';
@@ -53,20 +49,11 @@ export function TransactionsPanel() {
 
     return (
       <>
-        <div className="flex flex-col gap-4">
-          {groupTransactions(items).map((group) => (
-            <section key={group.label} aria-label={group.label} className="flex flex-col gap-1.5">
-              <h4 className="self-start rounded-full bg-accent px-3.5 py-1 text-[13px] font-extrabold text-primary">
-                {group.label}
-              </h4>
-              <ul className="flex flex-col gap-1">
-                {group.items.map((t) => (
-                  <TransactionItem key={t.id} transaction={t} />
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <DateGroupedList
+          label="سجل الحركات"
+          items={items}
+          renderItem={(t) => <TransactionItem key={t.id} transaction={t} />}
+        />
         {list.hasNextPage && (
           <Button
             variant="outline"
