@@ -1,7 +1,9 @@
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { useRunBookingAction } from '../hooks/useRunBookingAction';
 import { confirmCopy, type ActionTarget, type StatusAction } from '../lib/bookingActions';
 import { BookingChangesDialog } from './BookingChangesDialog';
+import { BookingConfirmDialog } from './BookingConfirmDialog';
+import { BookingDialogSummary } from './BookingDialogSummary';
+import { BookingDialogTransfer } from './BookingDialogTransfer';
 import { BookingDisputeDialog } from './BookingDisputeDialog';
 import { BookingReviewDialog } from './BookingReviewDialog';
 import { BookingScheduleDialog } from './BookingScheduleDialog';
@@ -36,14 +38,22 @@ export function BookingActionDialogs({ target, onClose }: BookingActionDialogsPr
 
   const copy = confirmCopy(action, booking);
   return (
-    <ConfirmDialog
-      open
+    <BookingConfirmDialog
       onOpenChange={(open) => !open && onClose()}
-      risk={copy.risk}
+      icon={copy.icon}
       title={copy.title}
-      effect={copy.effect}
+      lead={copy.lead}
+      summary={
+        copy.visual === 'transfer' ? (
+          <BookingDialogTransfer booking={booking} />
+        ) : (
+          <BookingDialogSummary booking={booking} />
+        )
+      }
+      facts={copy.facts}
+      footnote={copy.footnote}
       confirmLabel={copy.confirmLabel}
-      cancelLabel="رجوع"
+      risk={copy.risk}
       isPending={isPending}
       onConfirm={async () => {
         const succeeded = await run(booking.id, { action: PATHS[action] }, copy.done);

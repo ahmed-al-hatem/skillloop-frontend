@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router';
 import { AccountStatusBanner } from '@/features/auth';
-import { BuyPointsHost, PaymentResultHost } from '@/features/wallet';
+import { BuyPointsHost, PaymentResultHost, PointsCelebrationHost } from '@/features/wallet';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
@@ -27,6 +27,7 @@ export function MainLayout() {
       <SiteFooter />
       <BuyPointsHost />
       <PaymentResultHost />
+      <PointsCelebrationHost />
     </div>
   );
 }

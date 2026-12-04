@@ -15,6 +15,15 @@ export {
   walletKeys,
 } from './api/wallet.queries';
 export { BuyPointsHost } from './components/BuyPointsHost';
+export { Coin3D, type Coin3DProps } from './components/Coin3D';
+export { PointsCelebrationHost } from './components/PointsCelebrationHost';
+export {
+  celebratePoints,
+  holdShownPoints,
+  POINTS_FALLBACK_ATTR,
+  POINTS_TARGET_ATTR,
+  useShownPoints,
+} from './lib/pointsCelebration';
 export { PaymentResultHost } from './components/PaymentResultHost';
 export { BuyPointsDialog, type BuyPointsDialogProps } from './components/BuyPointsDialog';
 export { useBuyPointsHref, type UseBuyPointsHrefOptions } from './hooks/useBuyPointsHref';
