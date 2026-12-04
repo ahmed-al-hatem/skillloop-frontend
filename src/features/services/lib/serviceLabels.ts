@@ -89,6 +89,16 @@ export const activeServicesCount = (n: number) =>
     other: '{n} خدمة نشطة',
   });
 
+/** Results count on the skills page toolbar. */
+export const servicesCount = (n: number) =>
+  pluralize(n, {
+    one: 'خدمة واحدة',
+    two: 'خدمتان',
+    few: '{n} خدمات',
+    many: '{n} خدمة',
+    other: '{n} خدمة',
+  });
+
 export const daysCount = (n: number) =>
   pluralize(n, {
     one: 'يوم واحد',

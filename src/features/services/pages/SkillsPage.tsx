@@ -1,4 +1,5 @@
 import { SearchInput } from '@/shared/components/ui/SearchInput';
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { cn } from '@/shared/lib/cn';
 import { useBrowseServices } from '../api/services.queries';
 import { CategoryFilterBar } from '../components/CategoryFilterBar';
@@ -8,7 +9,7 @@ import { ServiceResultsEmpty } from '../components/ServiceResultsEmpty';
 import { ServiceTypeFilter } from '../components/ServiceTypeFilter';
 import { SortMenu } from '../components/SortMenu';
 import { useSkillsFilters } from '../hooks/useSkillsFilters';
-import { SORT_OPTIONS } from '../lib/serviceLabels';
+import { SORT_OPTIONS, servicesCount } from '../lib/serviceLabels';
 
 /** Same centered width and side margins for the header and the (full-bleed) results band. */
 const PAGE_WIDTH = 'mx-auto w-full max-w-[1180px] px-4 sm:px-6';
@@ -25,6 +26,23 @@ export function SkillsPage() {
 
   const services = results.data?.pages.flatMap((page) => page.data) ?? [];
   const activeCategory = categories.data?.find((c) => c.id === activeCategoryId);
+  // Hidden while the first page loads; kept from the previous filters while new results load.
+  const total = results.data?.pages[0]?.meta.total;
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+
+  const sortMenu = (
+    <SortMenu options={SORT_OPTIONS} value={params.sort} onChange={filters.setSort} withLabel />
+  );
+  const categoryBar = (
+    <CategoryFilterBar
+      categories={categories.data}
+      isPending={categories.isPending}
+      isError={categories.isError}
+      onRetry={() => void categories.refetch()}
+      activeCategoryId={activeCategoryId}
+      onSelect={filters.setCategory}
+    />
+  );
 
   return (
     <div className="flex w-full flex-col pt-6 md:pt-10">
@@ -33,44 +51,53 @@ export function SkillsPage() {
           <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.4]">
             المهارات والخدمات
           </h1>
-          {/* Search, then (at its end side) the type filter and the sort menu. */}
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <form
-              role="search"
-              onSubmit={(event) => event.preventDefault()}
-              className="min-w-0 flex-1"
-            >
-              <SearchInput
-                appearance="large"
-                label="ابحث عن مهارة أو خدمة"
-                placeholder="ابحث عن مهارة أو خدمة (برمجة، تصميم، لغات…)"
-                value={params.q}
-                onChange={filters.setSearch}
-                maxLength={100}
-              />
-            </form>
-            <div className="flex items-center gap-3">
-              <ServiceTypeFilter
-                value={params.type}
-                onChange={filters.setType}
-                className="flex-1 lg:w-[340px] lg:flex-none"
-              />
-              <SortMenu
-                options={SORT_OPTIONS}
-                value={params.sort}
-                onChange={filters.setSort}
-                defaultValue="rating"
-              />
-            </div>
-          </div>
-          <CategoryFilterBar
-            categories={categories.data}
-            isPending={categories.isPending}
-            isError={categories.isError}
-            onRetry={() => void categories.refetch()}
-            activeCategoryId={activeCategoryId}
-            onSelect={filters.setCategory}
-          />
+          {/* Mobile and tablet: search · type + sort · categories (unchanged).
+              Desktop: search · categories · type with the labelled sort beside it,
+              and the results count at the end. Rendered in visual order,
+              so keyboard focus follows what the user sees. */}
+          <form role="search" onSubmit={(event) => event.preventDefault()} className="min-w-0">
+            <SearchInput
+              appearance="large"
+              label="ابحث عن مهارة أو خدمة"
+              placeholder="ابحث عن مهارة أو خدمة (برمجة، تصميم، لغات…)"
+              value={params.q}
+              onChange={filters.setSearch}
+              maxLength={100}
+              className="lg:h-11"
+            />
+          </form>
+          {isDesktop ? (
+            <>
+              {categoryBar}
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <ServiceTypeFilter
+                    value={params.type}
+                    onChange={filters.setType}
+                    className="w-[340px]"
+                  />
+                  {sortMenu}
+                </div>
+                {total !== undefined && (
+                  <p role="status" className="text-sm text-muted-foreground">
+                    {servicesCount(total)}
+                  </p>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="-mt-2 flex items-center gap-3 sm:-mt-3">
+                <ServiceTypeFilter
+                  value={params.type}
+                  onChange={filters.setType}
+                  className="flex-1"
+                />
+                {sortMenu}
+              </div>
+              {categoryBar}
+            </>
+          )}
         </header>
       </div>
 
