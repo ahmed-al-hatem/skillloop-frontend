@@ -16,14 +16,14 @@ export function BookingDisputeLink({ booking }: BookingDisputeLinkProps) {
     <Link
       to={respond ? ROUTES.disputeRespond(booking.disputeId) : ROUTES.dispute(booking.disputeId)}
       className={cn(
-        'inline-flex h-10 items-center justify-center rounded-md px-4 font-medium transition-colors',
+        'inline-flex h-12 min-w-0 flex-1 basis-full items-center justify-center rounded-[14px] px-4 text-[15px] font-extrabold transition-colors',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
         respond
-          ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-          : 'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
+          ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/35 hover:bg-primary/90'
+          : 'bg-accent text-primary hover:bg-accent/80',
       )}
     >
-      {respond ? 'الرد على النزاع' : 'عرض النزاع'}
+      {respond ? 'الرد على النزاع' : 'عرض صفحة النزاع'}
     </Link>
   );
 }
