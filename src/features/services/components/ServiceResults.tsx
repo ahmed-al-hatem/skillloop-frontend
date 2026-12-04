@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ErrorState } from '@/shared/components/ErrorState';
+import { Reveal } from '@/shared/components/Reveal';
 import { Button } from '@/shared/components/ui/Button';
 import { cn } from '@/shared/lib/cn';
 import type { ServiceCard as ServiceCardData } from '../schemas/service.schema';
@@ -77,10 +78,11 @@ export function ServiceResults({
         className={cn(GRID, 'w-full transition-opacity duration-micro', isUpdating && 'opacity-60')}
         aria-busy={isUpdating}
       >
-        {services.map((service) => (
-          <li key={service.id}>
+        {/* Each card fades in as it scrolls into view, staggered across a row of up to 3. */}
+        {services.map((service, i) => (
+          <Reveal as="li" key={service.id} index={i % 3}>
             <ServiceCard service={service} href={serviceHref(service.id)} />
-          </li>
+          </Reveal>
         ))}
       </ul>
       {hasNextPage && (

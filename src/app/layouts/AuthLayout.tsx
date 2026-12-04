@@ -3,6 +3,7 @@ import { AuthBrandPanel, AuthLogo, AuthTerms } from '@/features/auth';
 import arrowLimeUrl from './assets/auth-arrow-lime-corner.svg';
 import arrowPurpleUrl from './assets/auth-arrow-purple-page.svg';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
+import { useScrollToTop } from '@/shared/hooks/useScrollToTop';
 
 /**
  * Login, register, password and email screens (Figma). `lg+`: the form on the start side (right)
@@ -11,6 +12,7 @@ import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
  * column, no photo. The logo is on top of the form at every size, and the terms line under it.
  */
 export function AuthLayout() {
+  useScrollToTop();
   return (
     <div className="relative grid min-h-dvh overflow-hidden bg-surface bg-linear-to-b from-primary/8 to-transparent text-foreground lg:grid-cols-2">
       <img
