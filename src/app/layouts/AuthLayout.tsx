@@ -9,12 +9,12 @@ import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 /**
  * Login, register, password and email screens (Figma). `lg+`: the form on the start side (right)
  * and the photo panel on the end side (left); a route picks the photo with `handle: { authHero }`.
- * Two Figma arrows sit on the page corners. Below `lg`: one column, no photo. The logo is on top
- * of the form at every size, and the terms line under it.
+ * A soft purple wash fades down the page and two Figma arrows sit on its edges. Below `lg`: one
+ * column, no photo. The logo is on top of the form at every size, and the terms line under it.
  */
 export function AuthLayout() {
   return (
-    <div className="relative grid min-h-dvh overflow-hidden bg-surface text-foreground lg:grid-cols-2">
+    <div className="relative grid min-h-dvh overflow-hidden bg-surface bg-linear-to-b from-primary/8 to-transparent text-foreground lg:grid-cols-2">
       <img
         src={arrowLimeUrl}
         width={78}
@@ -31,22 +31,22 @@ export function AuthLayout() {
       />
 
       <div className="relative flex flex-col items-center px-4 py-8 sm:px-8 lg:py-6">
-        <div className="flex w-full max-w-[381px] flex-1 flex-col justify-center">
+        <div className="flex w-full max-w-[483px] flex-1 flex-col justify-center">
           <img
             src={logoOnDarkUrl}
-            width={178}
-            height={47}
+            width={217}
+            height={57}
             alt="SkillLoop"
-            className="mx-auto mb-4 h-10 w-auto light:hidden"
+            className="mx-auto mb-6 h-12 w-auto lg:h-[57px] light:hidden"
           />
           <img
             src={logoOnLightUrl}
-            width={178}
-            height={47}
+            width={217}
+            height={57}
             alt="SkillLoop"
-            className="mx-auto mb-4 hidden h-10 w-auto light:block"
+            className="mx-auto mb-6 hidden h-12 w-auto lg:h-[57px] light:block"
           />
-          <main>
+          <main className="mx-auto w-full max-w-[381px]">
             <ErrorBoundary>
               <Outlet />
             </ErrorBoundary>

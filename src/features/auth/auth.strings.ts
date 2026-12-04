@@ -113,6 +113,14 @@ export const authStrings = {
     register: 'إنشاء حساب جديد',
     close: 'إغلاق',
   },
+  /** Figma «تسجيل الخروج ؟» modal (`LogoutConfirmDialog`), for members and admins. */
+  logout: {
+    title: 'تسجيل الخروج؟',
+    description: 'ستحتاج إلى تسجيل الدخول مجدداً للوصول إلى حسابك ونقاطك وحجوزاتك.',
+    confirm: 'متأكد',
+    pending: 'جارٍ تسجيل الخروج…',
+    cancel: 'إلغاء',
+  },
   /** Toast buttons for the 403s of protected actions (`useProtectedActionError`). */
   protectedAction: {
     verifyEmail: 'وثّق بريدك',

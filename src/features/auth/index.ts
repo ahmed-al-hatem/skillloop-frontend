@@ -46,6 +46,10 @@ export {
   type LoginRequiredCopy,
   type LoginRequiredDialogProps,
 } from './components/LoginRequiredDialog';
+export {
+  LogoutConfirmDialog,
+  type LogoutConfirmDialogProps,
+} from './components/LogoutConfirmDialog';
 export { useProtectedActionError } from './hooks/useProtectedActionError';
 export { useRequireAuth } from './hooks/useRequireAuth';
 export { RedirectIfAuthed } from './components/RedirectIfAuthed';
