@@ -1,4 +1,4 @@
-import type { Wallet } from '@/features/wallet';
+import type { Wallet, WalletTransaction } from '@/features/wallet';
 
 /**
  * Wallet balances shared by the auth and wallet mocks. The seeded IDs match the demo accounts.
@@ -17,3 +17,9 @@ export const mockWallets: Record<string, Wallet> = {
  * mock lists them as a `WELCOME_BONUS` transaction when the member has none in its fake history.
  */
 export const mockWelcomeBonuses: Record<string, { points: number; at: string }> = {};
+
+/**
+ * Points the bookings mock paid to a provider (`BOOKING_EARNING`), newest first, per member id.
+ * The wallet mock lists them with the rest of the member's history.
+ */
+export const mockEarnings: Record<string, WalletTransaction[]> = {};

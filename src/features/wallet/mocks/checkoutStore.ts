@@ -32,18 +32,18 @@ function save() {
 }
 
 /**
- * Crediting the fake balance is OFF by default: a mock payment must not change the member's
- * points. Turn it on to demo the full "points arrive" flow: `localStorage.__mockCredit = 'on'`.
+ * A paid mock purchase adds its points to the fake balance, like the real webhook. Turn it off to
+ * keep a demo balance unchanged: `localStorage.__mockCredit = 'off'`.
  */
 function creditingEnabled() {
   try {
-    return window.localStorage.getItem('__mockCredit') === 'on';
+    return window.localStorage.getItem('__mockCredit') !== 'off';
   } catch {
-    return false;
+    return true;
   }
 }
 
-/** Adds a paid purchase to the member's balance and history, like the webhook would (opt-in, see above). */
+/** Adds a paid purchase to the member's balance and history, like the webhook would (see above). */
 export function creditPurchase(payment: Payment, userId: string) {
   if (!creditingEnabled()) return;
   const wallet = (mockWallets[userId] ??= { pointsAvailable: 0, pointsHeld: 0 });

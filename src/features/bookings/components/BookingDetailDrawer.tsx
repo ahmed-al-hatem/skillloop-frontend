@@ -77,7 +77,10 @@ export function BookingDetailDrawer({
               {SERVICE_TYPE_LABEL[b.serviceType]}
             </BookingDrawerFact>
             <BookingDrawerFact label="السعر" icon="coin" tone="lime">
-              <PointsAmount value={b.pricePoints} />
+              {/* Where a payout's coins fly from (`BookingPayoutHost`). */}
+              <span data-booking-points={b.id}>
+                <PointsAmount value={b.pricePoints} />
+              </span>
             </BookingDrawerFact>
             <BookingDrawerFact
               label={when.label}

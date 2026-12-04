@@ -27,6 +27,7 @@ export {
 export { PaymentResultHost } from './components/PaymentResultHost';
 export { BuyPointsDialog, type BuyPointsDialogProps } from './components/BuyPointsDialog';
 export { useBuyPointsHref, type UseBuyPointsHrefOptions } from './hooks/useBuyPointsHref';
+export { useCelebrateArrival } from './hooks/useCelebrateArrival';
 export { WalletTab } from './components/WalletTab';
 export { walletRoutes } from './routes';
 export {

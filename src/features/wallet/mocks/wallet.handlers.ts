@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
 import { apiError, paginate, withScenario } from '@/mocks/utils';
-import { mockWallets, mockWelcomeBonuses } from '@/mocks/wallet-balances';
+import { mockEarnings, mockWallets, mockWelcomeBonuses } from '@/mocks/wallet-balances';
 import { TransactionTypeSchema, type WalletTransaction } from '../schemas/transaction.schema';
 import { paymentsHandlers } from './payments.handlers';
 import { mockTransactions } from './transactions.data';
@@ -51,7 +51,10 @@ export const walletHandlers = [
     if (type && !type.success)
       return apiError('VALIDATION_ERROR', 400, [{ field: 'type', message: 'نوع غير صالح' }]);
 
-    const all = empty ? [] : withWelcomeBonus(userId, mockTransactions[userId] ?? []);
+    const history = [...(mockEarnings[userId] ?? []), ...(mockTransactions[userId] ?? [])].sort(
+      (a, b) => b.createdAt.localeCompare(a.createdAt),
+    );
+    const all = empty ? [] : withWelcomeBonus(userId, history);
     const items = type ? all.filter((t) => t.type === type.data) : all;
     return HttpResponse.json(paginate(items, request.url));
   }),
