@@ -1,5 +1,5 @@
+import { lazy, Suspense } from 'react';
 import { Link } from 'react-router';
-import pointsIconUrl from '@/shared/assets/brand/points.svg';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
@@ -9,6 +9,7 @@ import { formatPoints } from '@/shared/lib/format';
 import { useWallet } from '../api/wallet.queries';
 import { WALLET_ICONS } from '../lib/transactionTypes';
 import { WALLET_DUO } from '../lib/walletDuoIcons';
+import { Coin3D } from './Coin3D';
 import { WalletDuoIconSvg } from './WalletDuoIconSvg';
 import { WalletIcon } from './WalletIcon';
 
@@ -22,6 +23,14 @@ const JOURNEY = [
   { label: 'محجوزة عند الطلب', dot: 'bg-primary text-primary-foreground' },
   { label: 'مستهلكة عند الإتمام', dot: 'bg-foreground text-background' },
 ] as const;
+
+// Own chunk: `motion` loads after the page, the still coin shows meanwhile.
+const InteractiveCoin = lazy(() =>
+  import('./InteractiveCoin').then((module) => ({ default: module.InteractiveCoin })),
+);
+
+const coinSize =
+  '[--coin-depth:12px] [--coin-size:80px] sm:[--coin-depth:14px] sm:[--coin-size:96px]';
 
 const lightLink =
   'inline-flex h-12 items-center justify-center gap-2 rounded-[14px] px-5 font-bold focus-visible:ring-3 focus-visible:ring-primary-foreground/60 focus-visible:outline-none';
@@ -53,12 +62,19 @@ export function WalletBalance({ buyHref }: WalletBalanceProps) {
             aria-hidden="true"
             className="absolute end-32 -top-12 size-28 rounded-full bg-brand-lime/25"
           />
-          <img
-            src={pointsIconUrl}
-            alt=""
-            aria-hidden="true"
-            className="absolute end-8 top-8 size-20 -rotate-12 drop-shadow-lg max-sm:hidden sm:size-24"
-          />
+          <div className="absolute end-8 top-8 z-10 max-sm:hidden">
+            <Suspense
+              fallback={
+                <div className="perspective-[500px]">
+                  <div className="[transform:rotateZ(-12deg)_rotateX(12deg)] transform-3d">
+                    <Coin3D className={coinSize} />
+                  </div>
+                </div>
+              }
+            >
+              <InteractiveCoin coinClassName={coinSize} />
+            </Suspense>
+          </div>
           <div className="relative flex flex-col gap-1">
             <span className="text-sm font-semibold text-primary-foreground/85">رصيدك المتاح</span>
             {wallet.data ? (
