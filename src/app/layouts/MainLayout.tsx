@@ -4,6 +4,7 @@ import { BuyPointsHost, PaymentResultHost } from '@/features/wallet';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
+import { usePageFade } from '@/shared/hooks/usePageFade';
 import { useScrollToTop } from '@/shared/hooks/useScrollToTop';
 
 /**
@@ -13,11 +14,12 @@ import { useScrollToTop } from '@/shared/hooks/useScrollToTop';
  */
 export function MainLayout() {
   useScrollToTop();
+  const pageRef = usePageFade<HTMLElement>();
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-surface text-foreground">
       <SiteHeader />
       <AccountStatusBanner />
-      <main className="flex-1">
+      <main ref={pageRef} className="flex-1">
         <ErrorBoundary>
           <Outlet />
         </ErrorBoundary>

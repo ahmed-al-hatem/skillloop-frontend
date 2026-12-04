@@ -38,7 +38,9 @@ export function Button({
       type={type}
       disabled={disabled || isLoading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors',
+        'inline-flex items-center justify-center gap-2 rounded-md font-medium',
+        // Press feedback: a 2% shrink while held, so a click visibly lands.
+        'transition-[color,background-color,border-color,box-shadow,scale] duration-micro active:scale-[0.98]',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
         'disabled:pointer-events-none disabled:opacity-50',
         variants[variant],
