@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/shared/components/ui/Button';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
@@ -26,6 +26,8 @@ export type PaymentResultCardProps = {
   state: ResultState;
   /** Available balance after a paid purchase, from `GET /wallet` (never computed here). */
   pointsAvailable?: number;
+  /** The status icon: where the coins of a paid purchase fly from. */
+  iconRef?: Ref<HTMLSpanElement>;
   onCheckAgain: () => void;
   isChecking: boolean;
   /** Closes the modal that holds this card. */
@@ -49,6 +51,7 @@ export function PaymentResultCard({
   payment,
   state,
   pointsAvailable,
+  iconRef,
   onCheckAgain,
   isChecking,
   onClose,
@@ -102,7 +105,10 @@ export function PaymentResultCard({
         aria-live="polite"
         className="flex flex-col items-center gap-2.5 pt-3 pb-1 text-center"
       >
-        <span className={cn('flex size-16 items-center justify-center rounded-full', copy.tone)}>
+        <span
+          ref={iconRef}
+          className={cn('flex size-16 items-center justify-center rounded-full', copy.tone)}
+        >
           <WalletIcon
             d={copy.icon}
             className={cn(

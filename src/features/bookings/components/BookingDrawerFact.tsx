@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
+import pointsIconUrl from '@/shared/assets/brand/points.svg';
 import { cn } from '@/shared/lib/cn';
 import { DRAWER_ICONS, type DrawerIconName } from '../lib/drawerIcons';
 import { DuoIcon } from './DuoIcon';
 
 export type BookingDrawerFactProps = {
   label: string;
-  icon: DrawerIconName;
+  /** `points`: the points coin (for the price). */
+  icon: DrawerIconName | 'points';
   /** `lime` for the price tile. */
   tone?: 'accent' | 'lime';
   children: ReactNode;
@@ -27,7 +29,11 @@ export function BookingDrawerFact({
           tone === 'lime' ? 'bg-brand-lime/25 text-foreground' : 'bg-accent text-primary',
         )}
       >
-        <DuoIcon icon={DRAWER_ICONS[icon]} className="size-[18px]" />
+        {icon === 'points' ? (
+          <img src={pointsIconUrl} alt="" className="size-[22px]" />
+        ) : (
+          <DuoIcon icon={DRAWER_ICONS[icon]} className="size-[18px]" />
+        )}
       </span>
       <div className="flex min-w-0 flex-col">
         <dt className="text-[11.5px] text-muted-foreground">{label}</dt>

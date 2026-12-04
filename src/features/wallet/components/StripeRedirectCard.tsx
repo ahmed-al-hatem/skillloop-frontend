@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { env } from '@/config/env';
 import { Spinner } from '@/shared/components/ui/Spinner';
 import { formatPoints } from '@/shared/lib/format';
@@ -16,14 +16,31 @@ export type StripeRedirectCardProps = {
   cancelTo: string;
 };
 
-/** Step 3 while the browser is sent to the gateway: «جارٍ التحويل إلى Stripe». */
+/**
+ * The page inside this app that `url` points to, or `null` for another site. The mock gateway
+ * sends the member straight back to our own result page.
+ */
+function inAppPath(url: string) {
+  const target = new URL(url, window.location.href);
+  return target.origin === window.location.origin ? `${target.pathname}${target.search}` : null;
+}
+
+/**
+ * Step 3 while the browser is sent to the gateway: «جارٍ التحويل إلى Stripe». A return link to
+ * this app (the mock gateway) opens in the app, without reloading the whole page.
+ */
 export function StripeRedirectCard({ pkg, checkoutUrl, cancelTo }: StripeRedirectCardProps) {
   const simulated = checkoutUrl.startsWith(`${env.API_URL}/payments/simulated-checkout/`);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const timer = window.setTimeout(() => window.location.assign(checkoutUrl), REDIRECT_DELAY_MS);
+    const timer = window.setTimeout(() => {
+      const path = inAppPath(checkoutUrl);
+      if (path) void navigate(path, { replace: true });
+      else window.location.assign(checkoutUrl);
+    }, REDIRECT_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [checkoutUrl]);
+  }, [checkoutUrl, navigate]);
 
   return (
     <section

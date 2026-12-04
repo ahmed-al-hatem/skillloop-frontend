@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Navigate } from 'react-router';
 import { meQueryKey } from '@/features/auth';
 import { toApiError } from '@/shared/api/client';
@@ -10,6 +10,8 @@ import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { ROUTES } from '@/shared/constants/routes';
 import { PAYMENT_POLL_MAX, paymentsKeys, usePayment } from '../api/payments.queries';
 import { useWallet, walletKeys } from '../api/wallet.queries';
+import { useCelebrateArrival } from '../hooks/useCelebrateArrival';
+import { claimPaidCelebration } from '../lib/paidCelebration';
 import type { ResultState } from '../lib/paymentResult';
 import type { Payment } from '../schemas/payment.schema';
 import { PaymentResultCard } from './PaymentResultCard';
@@ -34,7 +36,8 @@ export type PaymentResultDialogProps = {
 /**
  * The result of one purchase as a modal (`GET /payments/{id}`). Points are added only by the
  * gateway's webhook, so a PENDING payment is asked again every 2 s for up to 60 s. Once PAID, the
- * balance (`wallet`) and `me` are refreshed. Esc, × and the backdrop close it, except while checking.
+ * balance (`wallet`) and `me` are refreshed, and coins fly from the result to the header balance
+ * (once per purchase, right after it was paid). Esc, × and the backdrop close it, except while checking.
  */
 export function PaymentResultDialog({
   paymentId,
@@ -46,6 +49,14 @@ export function PaymentResultDialog({
   const payment = usePayment(paymentId, { pollWhilePending: true });
   const status = payment.data?.status;
   const wallet = useWallet({ enabled: status === 'PAID' });
+  const iconRef = useRef<HTMLSpanElement>(null);
+  const celebrateArrival = useCelebrateArrival();
+
+  // Before the refresh below: it holds the header on the old balance until the coins land.
+  useEffect(() => {
+    if (status !== 'PAID' || !payment.data || !claimPaidCelebration(payment.data)) return;
+    void celebrateArrival(iconRef.current, payment.data.points);
+  }, [status, payment.data, celebrateArrival]);
 
   useEffect(() => {
     if (status !== 'PAID') return;
@@ -104,6 +115,7 @@ export function PaymentResultDialog({
         payment={data}
         state={state}
         pointsAvailable={wallet.data?.pointsAvailable}
+        iconRef={iconRef}
         onCheckAgain={() => void payment.refetch()}
         isChecking={payment.isFetching}
         onClose={onClose}

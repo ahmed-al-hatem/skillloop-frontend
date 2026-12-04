@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
+import { mockEarnings, mockWallets } from '@/mocks/wallet-balances';
 import { apiError, paginate, withScenario } from '@/mocks/utils';
 import type { BookingAction, BookingDetails, BookingStatus } from '../schemas/booking.schema';
 import { DisputeReasonSchema, type Dispute } from '../schemas/review-dispute.schema';
@@ -30,6 +31,44 @@ const NEXT: Record<string, BookingStatus | null> = {
 };
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+
+/** Seconds the fake requester takes to confirm a delivery (see `confirmLater`). */
+const CONFIRM_AFTER_MS = 8_000;
+
+/**
+ * The member delivered as the provider: the fake requester confirms a few seconds later, and the
+ * provider gets the points (`BOOKING_EARNING`), so the payout can be seen without a second account.
+ */
+function confirmLater(bookingId: string, providerId: string) {
+  if (import.meta.env.MODE === 'test') return;
+  window.setTimeout(() => {
+    const index = mockBookings.findIndex((b) => b.id === bookingId);
+    const booking = mockBookings[index];
+    if (!booking || booking.status !== 'DELIVERED') return;
+    const done = apply({ ...booking, myRole: 'RECEIVER' }, 'confirm', {});
+    if (done instanceof Response) return;
+    mockBookings[index] = withContact({
+      ...done,
+      myRole: booking.myRole,
+      allowedActions: allowedFor(done.status, booking.myRole, booking.serviceType),
+    });
+
+    const wallet = (mockWallets[providerId] ??= { pointsAvailable: 0, pointsHeld: 0 });
+    wallet.pointsAvailable += booking.pricePoints;
+    (mockEarnings[providerId] ??= []).unshift({
+      id: `tx-earning-${booking.id}`,
+      type: 'BOOKING_EARNING',
+      availableChange: booking.pricePoints,
+      heldChange: 0,
+      availableAfter: wallet.pointsAvailable,
+      heldAfter: wallet.pointsHeld,
+      bookingId: booking.id,
+      paymentId: null,
+      note: booking.serviceTitle,
+      createdAt: new Date().toISOString(),
+    });
+  }, CONFIRM_AFTER_MS);
+}
 
 /** Applies an action like the backend would. Returns an error response or the new booking. */
 function apply(b: BookingDetails, action: string, body: Record<string, unknown>) {
@@ -138,7 +177,8 @@ export const bookingsHandlers = [
     if (!ACTIONS[action]) return undefined; // review / dispute are handled elsewhere
     const { response } = await withScenario(request);
     if (response) return response;
-    if (!userIdFromRequest(request)) return apiError('UNAUTHENTICATED', 401);
+    const userId = userIdFromRequest(request);
+    if (!userId) return apiError('UNAUTHENTICATED', 401);
 
     const index = mockBookings.findIndex((b) => b.id === params.id);
     if (index === -1) return apiError('NOT_FOUND', 404);
@@ -159,6 +199,7 @@ export const bookingsHandlers = [
     );
     if (result instanceof Response) return result;
     mockBookings[index] = result;
+    if (action === 'deliver' && booking.myRole === 'PROVIDER') confirmLater(booking.id, userId);
     return HttpResponse.json(result);
   }),
 

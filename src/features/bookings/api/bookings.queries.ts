@@ -9,6 +9,7 @@ import { meQueryKey } from '@/features/auth';
 import { reviewsKeys } from '@/features/reviews';
 import { walletKeys } from '@/features/wallet';
 import { toApiError } from '@/shared/api/client';
+import { watchPayout } from '../lib/payoutWatch';
 import {
   BookingStatusSchema,
   type BookingListRole,
@@ -61,6 +62,22 @@ export function useServiceCategoryIcon(serviceId: string) {
     // A service's category almost never changes; one request per service is enough.
     staleTime: 30 * 60_000,
     retry: false,
+  });
+}
+
+/** Milliseconds between two checks of a booking I delivered, waiting for the requester's confirm. */
+const PAYOUT_POLL_MS = 4_000;
+
+/**
+ * `GET /bookings/{id}` of a booking I delivered as the provider, asked again every few seconds
+ * while it is still DELIVERED and until `until` (ms timestamp), to notice the requester's confirm.
+ */
+export function useDeliveredBooking(id: string, until: number) {
+  return useQuery({
+    queryKey: bookingsKeys.detail(id),
+    queryFn: () => getBooking(id),
+    refetchInterval: (query) =>
+      query.state.data?.status === 'DELIVERED' && Date.now() < until ? PAYOUT_POLL_MS : false,
   });
 }
 
@@ -140,8 +157,10 @@ export function useBookingAction() {
   return useMutation({
     mutationFn: ({ id, request }: { id: string; request: BookingActionRequest }) =>
       runBookingAction(id, request),
-    onSuccess: (booking) => {
+    onSuccess: (booking, { request }) => {
       queryClient.setQueryData(bookingsKeys.detail(booking.id), booking);
+      // Delivered as the provider: watch it, the requester's confirm pays me (`BookingPayoutHost`).
+      if (request.action === 'deliver' && booking.myRole === 'PROVIDER') watchPayout(booking.id);
       return refresh();
     },
     onError: (error) => {
