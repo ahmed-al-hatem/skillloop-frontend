@@ -9,7 +9,7 @@ import { AuthModal } from './AuthModal';
 const t = authStrings.logout;
 
 const buttonClass =
-  'inline-flex h-12 w-full items-center justify-center gap-2 rounded-[14px] px-4 text-lg font-bold transition-colors sm:flex-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50';
+  'inline-flex h-11 w-full items-center justify-center gap-2 rounded-[12px] px-4 text-base font-bold transition-colors sm:flex-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50';
 
 export type LogoutConfirmDialogProps = {
   open: boolean;
@@ -21,7 +21,8 @@ export type LogoutConfirmDialogProps = {
 };
 
 /**
- * The Figma «تسجيل الخروج ؟» modal, for members and admins. Focus starts on «إلغاء» (the filled
+ * The «تسجيل الخروج ؟» confirm (the Figma modal, at the smaller `confirm` size), for members
+ * and admins. Focus starts on «إلغاء» (the filled
  * button), so Enter never logs out by accident. While logging out it cannot be closed.
  */
 export function LogoutConfirmDialog({
@@ -51,11 +52,12 @@ export function LogoutConfirmDialog({
       onOpenChange={onOpenChange}
       dismissible={!pending}
       initialFocusRef={cancelRef}
-      badge={{ light: badgeOnLightUrl, dark: badgeOnDarkUrl, width: 90, height: 83 }}
+      variant="confirm"
+      badge={{ light: badgeOnLightUrl, dark: badgeOnDarkUrl, width: 64, height: 59 }}
       title={t.title}
       description={<p>{description}</p>}
     >
-      <div className="flex w-full flex-col gap-3 p-4 sm:flex-row sm:gap-5">
+      <div className="flex w-full flex-col gap-3 sm:flex-row">
         <button
           ref={cancelRef}
           type="button"
