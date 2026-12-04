@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
 import { apiError, withScenario } from '@/mocks/utils';
-import { mockWallets } from '@/mocks/wallet-balances';
+import { mockWallets, mockWelcomeBonuses } from '@/mocks/wallet-balances';
 import {
   PHONE_PATTERN,
   NewPasswordSchema,
@@ -104,6 +104,8 @@ function grantWelcomePoints(account: MockAccount) {
   account.welcomeGranted = true;
   const wallet = (mockWallets[user.id] ??= { pointsAvailable: 0, pointsHeld: 0 });
   wallet.pointsAvailable += WELCOME_POINTS;
+  account.welcomeGrantedAt = new Date().toISOString();
+  mockWelcomeBonuses[user.id] = { points: WELCOME_POINTS, at: account.welcomeGrantedAt };
   return WELCOME_POINTS;
 }
 

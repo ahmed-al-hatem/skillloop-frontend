@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, type To } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
+import { POINTS_FALLBACK_ATTR } from '@/features/wallet';
 import logoOnDarkUrl from '@/shared/assets/brand/logo-on-dark.svg';
 import logoOnLightUrl from '@/shared/assets/brand/logo-on-light.svg';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
@@ -195,6 +196,8 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
           aria-haspopup="dialog"
           aria-expanded={menuOpen}
           aria-label="فتح القائمة"
+          // Phones: the balance lives in the menu, so gift coins fly to this button.
+          {...{ [POINTS_FALLBACK_ATTR]: '' }}
           onClick={() => setMenuOpen(true)}
           className="-ms-2 inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent lg:hidden"
         >
