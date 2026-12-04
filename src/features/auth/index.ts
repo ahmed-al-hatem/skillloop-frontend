@@ -40,6 +40,7 @@ export {
   type AuthHero,
   type AuthRouteHandle,
 } from './components/AuthBrandPanel';
+export { AuthLogo, type AuthLogoProps } from './components/AuthLogo';
 export { AuthTerms, type AuthTermsProps } from './components/AuthTerms';
 export {
   LoginRequiredDialog,

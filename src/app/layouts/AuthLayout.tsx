@@ -1,7 +1,5 @@
 import { Outlet } from 'react-router';
-import { AuthBrandPanel, AuthTerms } from '@/features/auth';
-import logoOnDarkUrl from '@/shared/assets/brand/logo-on-dark.svg';
-import logoOnLightUrl from '@/shared/assets/brand/logo-on-light.svg';
+import { AuthBrandPanel, AuthLogo, AuthTerms } from '@/features/auth';
 import arrowLimeUrl from './assets/auth-arrow-lime-corner.svg';
 import arrowPurpleUrl from './assets/auth-arrow-purple-page.svg';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
@@ -32,20 +30,7 @@ export function AuthLayout() {
 
       <div className="relative flex flex-col items-center px-4 py-8 sm:px-8 lg:py-6">
         <div className="flex w-full max-w-[483px] flex-1 flex-col justify-center">
-          <img
-            src={logoOnDarkUrl}
-            width={217}
-            height={57}
-            alt="SkillLoop"
-            className="mx-auto mb-6 h-12 w-auto lg:h-[57px] light:hidden"
-          />
-          <img
-            src={logoOnLightUrl}
-            width={217}
-            height={57}
-            alt="SkillLoop"
-            className="mx-auto mb-6 hidden h-12 w-auto lg:h-[57px] light:block"
-          />
+          <AuthLogo className="mx-auto mb-6 h-12 w-auto lg:h-[57px]" />
           <main className="mx-auto w-full max-w-[381px]">
             <ErrorBoundary>
               <Outlet />

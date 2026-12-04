@@ -23,7 +23,8 @@ export function PasswordInput({ className, error, hint, id, ...props }: Password
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="relative">
+      {/* `data-password-field`: the auth logo shuts its eyes while this field or its button has focus. */}
+      <div className="relative" data-password-field>
         <input
           id={inputId}
           type={visible ? 'text' : 'password'}
