@@ -11,10 +11,10 @@ const SKELETON_CHIPS = 7;
 /** Fades the edge(s) that hide more chips, so a chip never looks cut off. RTL-aware. */
 const fades = {
   none: '',
-  end: 'ltr:[mask-image:linear-gradient(to_right,black_calc(100%-72px),transparent)] rtl:[mask-image:linear-gradient(to_left,black_calc(100%-72px),transparent)]',
+  end: 'ltr:[mask-image:linear-gradient(to_right,black_calc(100%-150px),transparent)] rtl:[mask-image:linear-gradient(to_left,black_calc(100%-150px),transparent)]',
   start:
-    'ltr:[mask-image:linear-gradient(to_left,black_calc(100%-72px),transparent)] rtl:[mask-image:linear-gradient(to_right,black_calc(100%-72px),transparent)]',
-  both: '[mask-image:linear-gradient(to_right,transparent,black_72px,black_calc(100%-72px),transparent)]',
+    'ltr:[mask-image:linear-gradient(to_left,black_calc(100%-150px),transparent)] rtl:[mask-image:linear-gradient(to_right,black_calc(100%-150px),transparent)]',
+  both: '[mask-image:linear-gradient(to_right,transparent,black_150px,black_calc(100%-150px),transparent)]',
 } as const;
 
 export type CategoryFilterBarProps = {

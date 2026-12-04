@@ -6,8 +6,8 @@ export type SortMenuProps<V extends string> = {
   options: readonly SelectOption<V>[];
   value: V;
   onChange: (value: V) => void;
-  /** Value that counts as "not sorted by the user": no dot on the button. */
-  defaultValue: V;
+  /** Wide screens (lg+) show the current order as text next to the icon; smaller ones keep the icon only. */
+  withLabel?: boolean;
   className?: string;
 };
 
@@ -20,7 +20,7 @@ export function SortMenu<V extends string>({
   options,
   value,
   onChange,
-  defaultValue,
+  withLabel = false,
   className,
 }: SortMenuProps<V>) {
   const menuId = useId();
@@ -103,6 +103,7 @@ export function SortMenu<V extends string>({
         onKeyDown={onButtonKeyDown}
         className={cn(
           'relative flex size-12 items-center justify-center rounded-[14px] border border-input bg-band text-foreground',
+          withLabel && 'lg:w-auto lg:gap-2 lg:ps-3 lg:pe-4',
           'transition-colors duration-micro hover:border-primary/40 hover:text-primary',
           'focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/25 focus-visible:outline-none',
           open && 'border-primary text-primary ring-3 ring-primary/25',
@@ -120,11 +121,21 @@ export function SortMenu<V extends string>({
         >
           <path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5" />
         </svg>
-        {value !== defaultValue && (
-          <span
-            aria-hidden="true"
-            className="absolute end-2 top-2 size-2 rounded-full bg-primary ring-2 ring-band"
-          />
+        {withLabel && (
+          <span aria-hidden="true" className="hidden items-center gap-1.5 text-sm lg:flex">
+            {current?.label}
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={cn('size-4 transition-transform duration-micro', open && 'rotate-180')}
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
         )}
       </button>
 
