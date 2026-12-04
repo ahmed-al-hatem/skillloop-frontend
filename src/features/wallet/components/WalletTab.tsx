@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { Tabs } from '@/shared/components/ui/Tabs';
 import { ROUTES } from '@/shared/constants/routes';
 import { useBuyPointsHref } from '../hooks/useBuyPointsHref';
 import { paymentDestination } from '../lib/buyErrors';
-import { WALLET_ICONS } from '../lib/transactionTypes';
 import { PaymentsPanel } from './PaymentsPanel';
 import { TransactionsPanel } from './TransactionsPanel';
 import { WalletBalance } from './WalletBalance';
-import { WalletIcon } from './WalletIcon';
 
 type WalletSection = 'transactions' | 'payments';
 
@@ -19,24 +17,12 @@ export function WalletTab() {
   const navigate = useNavigate();
 
   return (
-    <section
-      aria-labelledby="wallet-heading"
-      className="flex flex-col gap-4.5 rounded-2xl border border-border bg-surface-raised p-5 md:px-5.5"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="wallet-heading" className="text-lg font-bold">
-          محفظتي
-        </h2>
-        <Link
-          to={buyHref}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 font-bold text-primary-foreground hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none"
-        >
-          <WalletIcon d={WALLET_ICONS.plus} />
-          اشترِ نقاط
-        </Link>
-      </div>
-      <WalletBalance />
-      <div className="border-t border-border pt-4">
+    <section aria-labelledby="wallet-heading" className="flex flex-col gap-5">
+      <h2 id="wallet-heading" className="sr-only">
+        محفظتي
+      </h2>
+      <WalletBalance buyHref={buyHref} />
+      <div className="rounded-[28px] border border-primary/10 bg-surface p-4 sm:p-6.5">
         <Tabs
           variant="segmented"
           label="أقسام المحفظة"

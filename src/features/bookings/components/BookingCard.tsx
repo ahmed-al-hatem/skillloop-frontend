@@ -1,17 +1,12 @@
-import { Avatar } from '@/shared/components/ui/Avatar';
 import { Button } from '@/shared/components/ui/Button';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
-import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { cn } from '@/shared/lib/cn';
-import {
-  BOOKING_STATUS,
-  SERVICE_TYPE_LABEL,
-  bookingWhen,
-  hoursLeft,
-  hoursText,
-} from '../lib/bookingLabels';
+import { SERVICE_TYPE_LABEL, bookingWhen, hoursLeft, hoursText } from '../lib/bookingLabels';
 import type { BookingListItem } from '../schemas/booking.schema';
+import { BookingCategoryTile } from './BookingCategoryTile';
 import { BookingIcon } from './BookingIcon';
+import { BookingProgress } from './BookingProgress';
+import { BookingStatusChip } from './BookingStatusChip';
 
 export type BookingCardProps = {
   booking: BookingListItem;
@@ -19,22 +14,49 @@ export type BookingCardProps = {
   /** Quick answer on a provider's PENDING request. Buttons show only when both are given. */
   onAccept?: (booking: BookingListItem) => void;
   onDecline?: (booking: BookingListItem) => void;
+  /** Bigger card with the progress line, for bookings that wait on someone («تحتاج لمستك»). */
+  featured?: boolean;
 };
 
-/** One booking row: other side, title, key date, price and status. Opens the details. */
-export function BookingCard({ booking, onOpen, onAccept, onDecline }: BookingCardProps) {
+const focusRing =
+  'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring';
+
+/** One booking: category, title, other side, key date, price and status. Opens the details. */
+export function BookingCard({
+  booking,
+  onOpen,
+  onAccept,
+  onDecline,
+  featured = false,
+}: BookingCardProps) {
   const provider = booking.myRole === 'PROVIDER';
   const pending = booking.status === 'PENDING';
   const highlight = provider && pending;
-  const status = BOOKING_STATUS[booking.status];
   const when = bookingWhen(booking);
   const hours = pending && booking.expiresAt ? hoursLeft(booking.expiresAt) : null;
+  const awaitingMyConfirm = booking.status === 'DELIVERED' && !provider;
+  const name = booking.otherParty.fullName;
+
+  const who = (
+    <span className="text-sm text-muted-foreground">
+      {SERVICE_TYPE_LABEL[booking.serviceType]} · {provider ? 'العميل' : 'مقدّم الخدمة'}:{' '}
+      <b className="font-semibold text-foreground">{name}</b>
+    </span>
+  );
+
+  const pendingText =
+    hours === null
+      ? null
+      : provider
+        ? `يُلغى تلقائياً إن لم ترد خلال ${hoursText(hours, { afterPreposition: true })}`
+        : `ينتظر رد ${name} · المتبقي ${hoursText(hours)}`;
 
   return (
     <li
       className={cn(
-        'flex flex-col overflow-hidden rounded-2xl border-[1.5px] bg-surface',
-        highlight ? 'border-primary/60' : 'border-border',
+        'flex flex-col overflow-hidden border bg-surface transition-[box-shadow,transform] duration-micro hover:-translate-y-0.5 hover:shadow-service-hover',
+        featured ? 'rounded-3xl shadow-service' : 'rounded-[22px]',
+        highlight ? 'border-primary/50' : 'border-primary/12',
       )}
     >
       <button
@@ -42,32 +64,46 @@ export function BookingCard({ booking, onOpen, onAccept, onDecline }: BookingCar
         onClick={() => onOpen(booking.id)}
         aria-haspopup="dialog"
         className={cn(
-          'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 px-4 py-3.5 text-start',
-          'md:grid-cols-[44px_minmax(0,1.7fr)_minmax(0,1fr)_96px_160px] md:gap-4',
-          'hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+          'flex flex-col text-start',
+          featured ? 'gap-4.5 p-4 sm:p-5.5' : 'gap-3.5 p-4 sm:px-5',
+          focusRing,
         )}
       >
-        <Avatar name={booking.otherParty.fullName} src={booking.otherParty.photoUrl} decorative />
-        <span className="col-span-2 flex min-w-0 flex-col gap-1 md:col-span-1">
-          <b className="font-bold md:truncate">{booking.serviceTitle}</b>
-          <span className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-            <span>{SERVICE_TYPE_LABEL[booking.serviceType]}</span>
-            <span aria-hidden="true">·</span>
-            <span>
-              {provider ? 'العميل' : 'مقدّم الخدمة'}:{' '}
-              <b className="font-semibold text-foreground">{booking.otherParty.fullName}</b>
-            </span>
+        <span className="flex items-start gap-3.5 sm:gap-4">
+          <BookingCategoryTile serviceId={booking.serviceId} size={featured ? 'lg' : 'md'} />
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            {featured && <BookingStatusChip status={booking.status} className="self-start" />}
+            <b className={cn('font-bold', featured ? 'text-lg' : 'text-base')}>
+              {booking.serviceTitle}
+            </b>
+            {who}
           </span>
+          {featured ? (
+            <PointsAmount
+              value={booking.pricePoints}
+              size="md"
+              className="text-xl font-extrabold"
+            />
+          ) : (
+            <BookingStatusChip status={booking.status} />
+          )}
         </span>
-        <span className="col-span-3 flex items-baseline gap-1.5 md:col-span-1 md:flex-col md:gap-0.5">
-          <span className="text-xs text-muted-foreground">{when.label}</span>
-          <span className="text-sm font-semibold">{when.value}</span>
-        </span>
-        <PointsAmount value={booking.pricePoints} className="col-span-2 font-bold md:col-span-1" />
-        <span className="flex items-center justify-end">
-          <StatusBadge variant={status.variant}>{status.label}</StatusBadge>
-        </span>
+        {featured ? (
+          <BookingProgress status={booking.status} />
+        ) : (
+          <span className="flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-dashed border-border pt-3">
+            <span className="flex items-center gap-2 text-sm text-muted-foreground">
+              <BookingIcon name="calendar" className="size-4 text-primary" />
+              {when.label}:<b className="font-semibold text-foreground">{when.value}</b>
+            </span>
+            <PointsAmount
+              value={booking.pricePoints}
+              className="rounded-full bg-brand-lime/20 px-3 py-1 text-[15px] font-extrabold"
+            />
+          </span>
+        )}
       </button>
+
       {booking.status === 'DISPUTED' && (
         <div className="flex items-center gap-2.5 border-t border-border bg-warning-muted px-4 py-2.5 text-sm text-warning">
           <BookingIcon name="scale" className="size-4.5" />
@@ -84,19 +120,25 @@ export function BookingCard({ booking, onOpen, onAccept, onDecline }: BookingCar
           </Button>
         </div>
       )}
-      {hours !== null && (
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-dashed border-primary/40 bg-accent px-4 py-2.5">
+
+      {(pendingText || (featured && awaitingMyConfirm)) && (
+        <div
+          className={cn(
+            'flex flex-wrap items-center gap-3 rounded-2xl px-3.5 py-3',
+            featured ? 'mx-4 mb-4 sm:mx-5.5 sm:mb-5.5' : 'mx-3 mb-3',
+            pendingText ? 'bg-accent' : 'bg-brand-lime/20',
+          )}
+        >
+          <BookingIcon name="clock" className="size-5 text-primary" />
           <span
             className={cn(
-              'text-sm text-accent-foreground',
-              hours <= 6 ? 'font-extrabold' : 'font-semibold',
+              'min-w-0 flex-1 text-sm',
+              hours !== null && hours <= 6 ? 'font-extrabold' : 'font-semibold',
             )}
           >
-            {provider
-              ? `يُلغى تلقائياً إن لم ترد خلال ${hoursText(hours, { afterPreposition: true })}`
-              : `ينتظر رد مقدّم الخدمة · المتبقي ${hoursText(hours)}`}
+            {pendingText ?? `سلّم ${name} العمل. راجعه وأكّد الاستلام من التفاصيل.`}
           </span>
-          {provider && onAccept && onDecline && (
+          {provider && pendingText && onAccept && onDecline ? (
             <span className="flex gap-2">
               <Button variant="outline" size="sm" onClick={() => onDecline(booking)}>
                 ارفض
@@ -105,6 +147,16 @@ export function BookingCard({ booking, onOpen, onAccept, onDecline }: BookingCar
                 اقبل
               </Button>
             </span>
+          ) : (
+            featured && (
+              <Button
+                size="sm"
+                variant={awaitingMyConfirm ? 'primary' : 'outline'}
+                onClick={() => onOpen(booking.id)}
+              >
+                {awaitingMyConfirm ? 'مراجعة وتأكيد' : 'التفاصيل'}
+              </Button>
+            )
           )}
         </div>
       )}

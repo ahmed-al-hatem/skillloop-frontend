@@ -1,16 +1,33 @@
-import { cn } from '@/shared/lib/cn';
+import { Link } from 'react-router';
+import pointsIconUrl from '@/shared/assets/brand/points.svg';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
+import { ROUTES } from '@/shared/constants/routes';
+import { cn } from '@/shared/lib/cn';
+import { formatPoints } from '@/shared/lib/format';
 import { useWallet } from '../api/wallet.queries';
 import { WALLET_ICONS } from '../lib/transactionTypes';
+import { WALLET_DUO } from '../lib/walletDuoIcons';
+import { WalletDuoIconSvg } from './WalletDuoIconSvg';
 import { WalletIcon } from './WalletIcon';
 
-const card = 'flex flex-col gap-2 rounded-2xl p-4.5';
-const step = 'inline-flex h-6.5 items-center rounded-full bg-muted px-2.5 text-xs font-semibold';
+export type WalletBalanceProps = {
+  /** Where «شراء نقاط» goes (`useBuyPointsHref`). */
+  buyHref: string;
+};
 
-/** Available / held cards (`GET /wallet`, backend numbers only) and how points move on a booking. */
-export function WalletBalance() {
+const JOURNEY = [
+  { label: 'متاحة في رصيدك', dot: 'bg-brand-lime text-brand-charcoal' },
+  { label: 'محجوزة عند الطلب', dot: 'bg-primary text-primary-foreground' },
+  { label: 'مستهلكة عند الإتمام', dot: 'bg-foreground text-background' },
+] as const;
+
+const lightLink =
+  'inline-flex h-12 items-center justify-center gap-2 rounded-[14px] px-5 font-bold focus-visible:ring-3 focus-visible:ring-primary-foreground/60 focus-visible:outline-none';
+
+/** Available / held (`GET /wallet`, backend numbers only), buying points, and how points move. */
+export function WalletBalance({ buyHref }: WalletBalanceProps) {
   const wallet = useWallet();
 
   if (wallet.isError)
@@ -26,26 +43,74 @@ export function WalletBalance() {
 
   return (
     <>
-      <div aria-busy={wallet.isPending} className="grid gap-3.5 sm:grid-cols-2">
-        <div className={cn(card, 'border-[1.5px] border-primary bg-accent')}>
-          <span className="text-sm font-semibold text-primary">متاحة للاستخدام الآن</span>
-          {wallet.data ? (
-            <PointsAmount
-              value={wallet.data.pointsAvailable}
-              size="md"
-              className="text-[34px] leading-tight font-extrabold"
-            />
-          ) : (
-            <div className="flex h-[42.5px] items-center">
-              <Skeleton className="h-7 w-24" />
-            </div>
-          )}
-          <span className="text-xs text-muted-foreground">تجمع النقاط المكتسبة والمشتراة.</span>
+      <div aria-busy={wallet.isPending} className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+        <div className="relative flex flex-col gap-5 overflow-hidden rounded-[28px] bg-primary p-6 text-primary-foreground shadow-service-hover sm:p-8">
+          <span
+            aria-hidden="true"
+            className="absolute -end-20 -bottom-28 size-64 rounded-full bg-primary-foreground/8"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute end-32 -top-12 size-28 rounded-full bg-brand-lime/25"
+          />
+          <img
+            src={pointsIconUrl}
+            alt=""
+            aria-hidden="true"
+            className="absolute end-8 top-8 size-20 -rotate-12 drop-shadow-lg max-sm:hidden sm:size-24"
+          />
+          <div className="relative flex flex-col gap-1">
+            <span className="text-sm font-semibold text-primary-foreground/85">رصيدك المتاح</span>
+            {wallet.data ? (
+              <span className="flex items-baseline gap-2.5">
+                <bdi
+                  dir="ltr"
+                  className="font-latin text-5xl leading-tight font-extrabold tabular-nums"
+                >
+                  {formatPoints(wallet.data.pointsAvailable)}
+                </bdi>
+                <span className="text-lg text-primary-foreground/85">نقطة</span>
+              </span>
+            ) : (
+              <div className="flex h-[60px] items-center">
+                <Skeleton className="h-10 w-36 bg-primary-foreground/25" />
+              </div>
+            )}
+            <span className="text-sm text-primary-foreground/85">
+              تجمع النقاط المكتسبة والمشتراة.
+            </span>
+          </div>
+          <div className="relative flex flex-wrap gap-2.5">
+            <Link
+              to={buyHref}
+              className={cn(
+                lightLink,
+                'bg-brand-lime text-brand-charcoal shadow-lift hover:bg-brand-lime/90',
+              )}
+            >
+              <WalletIcon d={WALLET_ICONS.plus} className="size-4.5" />
+              شراء نقاط
+            </Link>
+            <Link
+              to={ROUTES.skills}
+              className={cn(
+                lightLink,
+                'border-[1.5px] border-primary-foreground/40 hover:bg-primary-foreground/10',
+              )}
+            >
+              استكشف المهارات
+            </Link>
+          </div>
         </div>
-        <div className={cn(card, 'border-[1.5px] border-dashed border-input')}>
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-            <WalletIcon d={WALLET_ICONS.lock} className="size-3.5" />
-            محجوزة لحجوزات قيد المتابعة
+
+        <div className="flex flex-col justify-center gap-3 rounded-[28px] border border-primary/12 bg-surface p-6 shadow-service">
+          <span className="flex items-center gap-3.5">
+            <span className="flex size-14 items-center justify-center rounded-[18px] bg-accent text-primary">
+              <WalletDuoIconSvg icon={WALLET_DUO.hold} className="size-7" />
+            </span>
+            <span className="text-sm font-semibold text-soft-foreground">
+              محجوزة لحجوزات قيد المتابعة
+            </span>
           </span>
           {wallet.data ? (
             <PointsAmount
@@ -58,28 +123,44 @@ export function WalletBalance() {
               <Skeleton className="h-7 w-24" />
             </div>
           )}
-          <span className="text-xs text-muted-foreground">
+          <span className="text-[13px] text-muted-foreground">
             تُخصم عند الإتمام، وتعود إلى المتاح عند الرفض أو الإلغاء.
           </span>
         </div>
       </div>
-      {/* The chain wraps as one piece, and on phones the last sentence takes its own line. */}
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted-foreground">
-        <span>عند إنشاء حجز:</span>
-        <span className="inline-flex items-center gap-2 whitespace-nowrap">
-          <span className={cn(step, 'text-primary')}>المتاح</span>
-          <WalletIcon d={WALLET_ICONS.arrow} className="size-3.5" />
-          <span className="sr-only">ثم</span>
-          <span className={cn(step, 'text-foreground')}>المحجوز</span>
-          <WalletIcon d={WALLET_ICONS.arrow} className="size-3.5" />
-          <span className="sr-only">ثم</span>
-          <span className={cn(step, 'text-foreground/85')}>مستهلكة عند الإتمام</span>
-        </span>
-        <span aria-hidden="true" className="max-sm:hidden">
-          ·
-        </span>
-        <span className="max-sm:basis-full">أو تعود إلى المتاح عند الرفض أو الإلغاء</span>
-      </p>
+
+      <section
+        aria-labelledby="points-journey"
+        className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl bg-band px-5 py-4 sm:px-6.5"
+      >
+        <h3 id="points-journey" className="font-extrabold">
+          رحلة نقاطك في كل حجز
+        </h3>
+        <ol className="flex flex-1 flex-wrap items-center gap-2.5">
+          {JOURNEY.map((step, i) => (
+            <li key={step.label} className="contents">
+              {i > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="min-w-6 flex-1 border-t-2 border-dashed border-primary/40 max-md:hidden"
+                />
+              )}
+              <span className="inline-flex items-center gap-2.5 rounded-full bg-surface py-1.5 ps-1.5 pe-4">
+                <span
+                  className={cn(
+                    'flex size-7 items-center justify-center rounded-full font-latin text-[13px] font-extrabold',
+                    step.dot,
+                  )}
+                >
+                  {i + 1}
+                </span>
+                <span className="text-sm font-bold">{step.label}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="text-[13px] text-soft-foreground">تعود إلى المتاح عند الرفض أو الإلغاء.</p>
+      </section>
     </>
   );
 }

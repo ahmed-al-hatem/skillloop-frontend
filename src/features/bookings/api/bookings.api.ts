@@ -1,6 +1,7 @@
 import { ReviewSchema, type Review } from '@/features/reviews';
 import { api, ApiRequestError } from '@/shared/api/client';
 import { paginatedSchema, type Paginated } from '@/shared/api/types';
+import { z } from 'zod';
 import {
   BookingDetailsSchema,
   BookingListItemSchema,
@@ -30,6 +31,20 @@ export async function listBookings(
 ): Promise<Paginated<BookingListItem>> {
   const res = await api.get('/bookings', { params });
   return paginatedSchema(BookingListItemSchema).parse(res.data);
+}
+
+/** Only the part of `GET /services/{id}` a booking row needs: the category icon key. */
+const ServiceCategoryIconSchema = z.object({
+  category: z.object({ icon: z.string().nullable() }),
+});
+
+/**
+ * `GET /services/{id}` — the booked service's category icon. `BookingListItem` has no category,
+ * so each row asks for its service (cached per service id).
+ */
+export async function getServiceCategoryIcon(serviceId: string): Promise<string | null> {
+  const res = await api.get(`/services/${serviceId}`);
+  return ServiceCategoryIconSchema.parse(res.data).category.icon;
 }
 
 /** `GET /bookings/{id}` — details, history, the other side and `allowedActions`. */

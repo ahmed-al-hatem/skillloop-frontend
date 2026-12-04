@@ -159,6 +159,33 @@ export function withContact(booking: BookingDetails): BookingDetails {
   };
 }
 
+/**
+ * Seed `n` → a service in `features/services/mocks/services.data.ts` whose category fits the title
+ * (features can't import each other's mocks), so the list shows the right category icon.
+ */
+const SERVICE_OF: Record<number, number> = {
+  1: 4, // languages
+  2: 5, // music
+  3: 6, // design
+  4: 18, // business
+  5: 20, // voice-over
+  6: 14, // languages
+  7: 24, // other
+  8: 17, // business
+  11: 7, // programming
+  12: 11,
+  13: 7,
+  14: 12,
+  15: 12,
+  16: 11,
+  17: 7,
+  18: 12,
+  19: 12,
+  20: 11,
+};
+const serviceIdOf = (n: number) =>
+  `c41d8a2f-7e3b-4b9c-a015-${String(SERVICE_OF[n] ?? 24).padStart(12, '0')}`;
+
 function build(seed: Seed): BookingDetails {
   const id = uuid('b7e2c9a4-3d1f-4e6b-8a5c', seed.n);
   const createdMs = -seed.ageMs;
@@ -204,7 +231,7 @@ function build(seed: Seed): BookingDetails {
   return withContact({
     id,
     status: seed.status,
-    serviceId: uuid('a3f1b2c4-5d6e-4f70-8192', seed.n),
+    serviceId: serviceIdOf(seed.n),
     serviceTitle: seed.title,
     serviceType: seed.type,
     categoryId: uuid('6b1f0c2e-1a4d-4c8e-9f10', isSession ? 3 : 1),

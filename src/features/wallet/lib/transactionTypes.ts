@@ -69,3 +69,28 @@ export function transactionAmount(t: WalletTransaction): { value: number; signed
   if (t.type === 'BOOKING_HOLD') return { value: t.heldChange, signed: false };
   return { value: t.availableChange !== 0 ? t.availableChange : t.heldChange, signed: true };
 }
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Heading of the date group a row falls in: «هذا الأسبوع» (last 7 days), «الأسبوع الماضي»
+ * (the 7 before), then the month («نوفمبر 2026»). Rows arrive newest first, so groups stay in order.
+ */
+export function transactionGroupLabel(iso: string, now = Date.now(), locale = 'ar-u-nu-latn') {
+  const days = (now - Date.parse(iso)) / DAY_MS;
+  if (days < 7) return 'هذا الأسبوع';
+  if (days < 14) return 'الأسبوع الماضي';
+  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(iso));
+}
+
+/** Rows split into date groups, in the order they came. */
+export function groupTransactions(items: WalletTransaction[], now = Date.now()) {
+  const groups: { label: string; items: WalletTransaction[] }[] = [];
+  for (const t of items) {
+    const label = transactionGroupLabel(t.createdAt, now);
+    const last = groups.at(-1);
+    if (last?.label === label) last.items.push(t);
+    else groups.push({ label, items: [t] });
+  }
+  return groups;
+}
