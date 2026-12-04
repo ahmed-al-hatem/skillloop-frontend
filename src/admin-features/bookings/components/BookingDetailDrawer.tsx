@@ -7,7 +7,7 @@ import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { ROUTES } from '@/shared/constants/routes';
 import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 import { useBooking } from '../api/bookings.queries';
-import { BOOKING_STATUS_LABELS, BOOKING_STATUS_VARIANTS } from '../constants';
+import { BOOKING_STATUS_LABELS, BOOKING_STATUS_ICONS } from '../constants';
 import { bookingLabel } from '../lib/bookingLabel';
 import { BookingDetailBody } from './BookingDetailBody';
 import { BookingDetailSkeleton } from './BookingDetailSkeleton';
@@ -51,7 +51,7 @@ export function BookingDetailDrawer() {
       }
       description={
         data && (
-          <StatusBadge variant={BOOKING_STATUS_VARIANTS[data.status]}>
+          <StatusBadge icon={BOOKING_STATUS_ICONS[data.status]}>
             {BOOKING_STATUS_LABELS[data.status]}
           </StatusBadge>
         )

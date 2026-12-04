@@ -84,7 +84,9 @@ export function BookingDisputeCard({ booking }: BookingDisputeCardProps) {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <DisputeReasonTag reason={dispute.reason} />
-        <StatusBadge variant={badge.variant}>{badge.label}</StatusBadge>
+        <StatusBadge icon={badge.icon} variant={badge.variant}>
+          {badge.label}
+        </StatusBadge>
       </div>
       <ol aria-label="مراحل النزاع" className="flex flex-col gap-2 rounded-2xl bg-placeholder p-3">
         {STEPS.map((label, i) => {

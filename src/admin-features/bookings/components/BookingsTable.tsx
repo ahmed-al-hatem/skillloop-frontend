@@ -5,7 +5,7 @@ import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { RelativeTime } from '@/shared/components/ui/RelativeTime';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { ROUTES } from '@/shared/constants/routes';
-import { BOOKING_STATUS_LABELS, BOOKING_STATUS_VARIANTS } from '../constants';
+import { BOOKING_STATUS_LABELS, BOOKING_STATUS_ICONS } from '../constants';
 import { bookingLabel } from '../lib/bookingLabel';
 import type { AdminBookingListItem } from '../schemas/booking.schema';
 
@@ -60,7 +60,7 @@ const columns = (search: string): DataTableColumn<AdminBookingListItem>[] => [
     id: 'status',
     header: 'الحالة',
     cell: (b) => (
-      <StatusBadge variant={BOOKING_STATUS_VARIANTS[b.status]}>
+      <StatusBadge icon={BOOKING_STATUS_ICONS[b.status]}>
         {BOOKING_STATUS_LABELS[b.status]}
       </StatusBadge>
     ),

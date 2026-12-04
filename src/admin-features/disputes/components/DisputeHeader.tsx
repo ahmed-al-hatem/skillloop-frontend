@@ -4,11 +4,7 @@ import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { RelativeTime } from '@/shared/components/ui/RelativeTime';
 import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { ROUTES } from '@/shared/constants/routes';
-import {
-  DISPUTE_REASON_LABELS,
-  DISPUTE_STATUS_LABELS,
-  DISPUTE_STATUS_VARIANTS,
-} from '../constants';
+import { DISPUTE_REASON_LABELS, DISPUTE_STATUS_LABELS, DISPUTE_STATUS_ICONS } from '../constants';
 import { formatEntityRef } from '../lib/entityRef';
 import type { AdminDispute } from '../schemas/dispute.schema';
 
@@ -40,7 +36,7 @@ export function DisputeHeader({ dispute }: DisputeHeaderProps) {
         </Link>
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-2xl font-bold">{dispute.booking.serviceTitle}</h1>
-          <StatusBadge variant={DISPUTE_STATUS_VARIANTS[dispute.status]}>
+          <StatusBadge icon={DISPUTE_STATUS_ICONS[dispute.status]}>
             {DISPUTE_STATUS_LABELS[dispute.status]}
           </StatusBadge>
         </div>

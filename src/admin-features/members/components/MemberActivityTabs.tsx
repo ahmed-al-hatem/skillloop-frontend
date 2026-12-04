@@ -1,6 +1,6 @@
 import {
   BOOKING_STATUS_LABELS,
-  BOOKING_STATUS_VARIANTS,
+  BOOKING_STATUS_ICONS,
   useBookings,
 } from '@/admin-features/bookings';
 import { serviceStatusBadge, useServices } from '@/admin-features/services';
@@ -39,7 +39,7 @@ export function MemberActivityTabs({ memberId }: MemberActivityTabsProps) {
         key={b.id}
         to={ROUTES.admin.booking(b.id)}
         badge={
-          <StatusBadge variant={BOOKING_STATUS_VARIANTS[b.status]}>
+          <StatusBadge icon={BOOKING_STATUS_ICONS[b.status]}>
             {BOOKING_STATUS_LABELS[b.status]}
           </StatusBadge>
         }
@@ -61,7 +61,7 @@ export function MemberActivityTabs({ memberId }: MemberActivityTabsProps) {
       <ActivityRow
         key={s.id}
         to={`${ROUTES.admin.services}?q=${encodeURIComponent(s.title)}`}
-        badge={<StatusBadge variant={status.variant}>{status.label}</StatusBadge>}
+        badge={<StatusBadge icon={status.icon}>{status.label}</StatusBadge>}
       >
         <bdi>{s.title}</bdi> · <PointsAmount value={s.pricePoints} />
       </ActivityRow>

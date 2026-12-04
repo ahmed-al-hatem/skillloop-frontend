@@ -1,5 +1,6 @@
 import type { TimelineTone } from '@/shared/components/Timeline';
 import type { StatusBadgeVariant } from '@/shared/components/ui/StatusBadge';
+import type { LabelIconName } from '@/shared/lib/labelIcons';
 import type { ResponseState } from './lib/responseState';
 import type {
   BookingEvent,
@@ -25,16 +26,16 @@ export const BOOKING_STATUS_LABELS = {
   DECLINED: 'مرفوض',
 } as const satisfies Record<BookingStatus, string>;
 
-export const BOOKING_STATUS_VARIANTS = {
-  PENDING: 'neutral',
-  ACCEPTED: 'info',
-  DELIVERED: 'info',
-  COMPLETED: 'success',
-  DISPUTED: 'danger',
-  RESOLVED: 'success',
-  CANCELLED: 'neutral',
-  DECLINED: 'neutral',
-} as const satisfies Record<BookingStatus, StatusBadgeVariant>;
+export const BOOKING_STATUS_ICONS = {
+  PENDING: 'pending',
+  ACCEPTED: 'accepted',
+  DELIVERED: 'delivered',
+  COMPLETED: 'completed',
+  DISPUTED: 'dispute',
+  RESOLVED: 'resolved',
+  CANCELLED: 'cancelled',
+  DECLINED: 'declined',
+} as const satisfies Record<BookingStatus, LabelIconName>;
 
 /**
  * Timeline rows for `BookingEvent.action` (BOOK-15). The contract types `action` as a free string,
@@ -71,10 +72,10 @@ export const DISPUTE_STATUS_LABELS = {
   RESOLVED: 'تمّ الحل',
 } as const satisfies Record<DisputeStatus, string>;
 
-export const DISPUTE_STATUS_VARIANTS = {
-  OPEN: 'warning',
-  RESOLVED: 'success',
-} as const satisfies Record<DisputeStatus, StatusBadgeVariant>;
+export const DISPUTE_STATUS_ICONS = {
+  OPEN: 'dispute',
+  RESOLVED: 'resolved',
+} as const satisfies Record<DisputeStatus, LabelIconName>;
 
 export const DISPUTE_REASON_LABELS = {
   PROVIDER_NO_SHOW: 'لم يحضر مقدّم الخدمة',
@@ -97,11 +98,12 @@ export const RESPONSE_STATE_LABELS = {
   waiting: 'بانتظار الرد',
 } as const satisfies Record<ResponseState, string>;
 
-export const RESPONSE_STATE_VARIANTS = {
-  responded: 'success',
-  overdue: 'danger',
-  waiting: 'warning',
-} as const satisfies Record<ResponseState, StatusBadgeVariant>;
+/** Overdue is lime: it waits for the admin's own step. */
+export const RESPONSE_STATE_BADGES = {
+  responded: { icon: 'resolved', variant: 'status' },
+  overdue: { icon: 'expired', variant: 'action' },
+  waiting: { icon: 'pending', variant: 'status' },
+} as const satisfies Record<ResponseState, { icon: LabelIconName; variant: StatusBadgeVariant }>;
 
 /** Decision cards of the resolve form (the list keeps `DISPUTE_DECISION_LABELS`). */
 export const RESOLVE_DECISION_OPTIONS = {

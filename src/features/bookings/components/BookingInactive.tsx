@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { ROUTES } from '@/shared/constants/routes';
 import { cn } from '@/shared/lib/cn';
 import type { MissingActivation } from '../lib/bookingEligibility';
@@ -123,9 +124,9 @@ export function BookingInactive({ missing, onLater }: BookingInactiveProps) {
                   </span>
                 </div>
                 {!step.done && (
-                  <span className="inline-flex h-[26px] items-center rounded-full bg-surface px-2.5 text-xs font-bold text-warning">
+                  <StatusBadge variant="action" icon="required">
                     مطلوب
-                  </span>
+                  </StatusBadge>
                 )}
               </li>
             ))}

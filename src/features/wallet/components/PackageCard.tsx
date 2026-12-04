@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { cn } from '@/shared/lib/cn';
@@ -93,16 +94,13 @@ export function PackageCard({
       )}
     >
       {badge && (
-        <span
-          className={cn(
-            'absolute inset-x-0 -top-[13px] mx-auto inline-flex h-[26px] w-fit items-center rounded-full px-3.5 text-xs font-bold',
-            badge.tone === 'popular'
-              ? 'bg-secondary text-secondary-foreground'
-              : 'bg-primary text-primary-foreground',
-          )}
+        <StatusBadge
+          variant="action"
+          icon={badge.tone === 'popular' ? 'popular' : 'accepted'}
+          className="absolute inset-x-0 -top-[13px] mx-auto h-[26px] w-fit"
         >
           {badge.label}
-        </span>
+        </StatusBadge>
       )}
       <b dir="ltr" className="text-center font-latin text-xl">
         {pkg.nameEn}

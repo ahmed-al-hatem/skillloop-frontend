@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { StatusBadge } from '@/shared/components/ui/StatusBadge';
 import type { Me } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
 import { ChangePasswordDialog } from './ChangePasswordDialog';
@@ -55,9 +56,9 @@ export function AccountCard({ user }: AccountCardProps) {
               {user.email}
             </span>
             {!user.emailVerified && (
-              <span className="rounded-full bg-warning-muted px-2 py-0.5 text-xs text-warning">
+              <StatusBadge variant="action" icon="mail">
                 غير مفعّل
-              </span>
+              </StatusBadge>
             )}
           </>,
         )}

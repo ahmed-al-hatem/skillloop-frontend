@@ -40,7 +40,9 @@ export function DisputeHeader({ dispute, booking }: DisputeHeaderProps) {
               نزاع على «{booking.serviceTitle}»
             </h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">
-              <StatusBadge variant={badge.variant}>{badge.label}</StatusBadge>
+              <StatusBadge icon={badge.icon} variant={badge.variant}>
+                {badge.label}
+              </StatusBadge>
               <span className="inline-flex items-center gap-1">
                 <BookingIcon name="clock" className="size-4" />
                 {stage === 'RESOLVED' && dispute.resolvedAt
