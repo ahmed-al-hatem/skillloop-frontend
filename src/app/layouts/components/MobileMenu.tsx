@@ -34,8 +34,8 @@ const accountLinkClass = cn(mobileMenuItemClass, 'hover:bg-accent');
 
 /**
  * The header's menu below `lg`: a side drawer from the start edge, where the menu button sits
- * (shared `Drawer`: focus trap, Esc, backdrop tap, scroll lock). Who is logged in (points; the
- * notifications bell stays in the bar), the page links,
+ * (shared `Drawer`: focus trap, Esc, backdrop tap, scroll lock). Who is logged in with a balance strip
+ * (points and a buy shortcut; the bell stays in the bar), the page links,
  * the account links; at the bottom the theme switch and logout. Visitors get login and register.
  */
 export function MobileMenu({
@@ -127,25 +127,49 @@ export function MobileMenu({
           </div>
         ) : (
           user && (
-            // Who is logged in and their balance on one row: identity at the start, points at the end.
-            <div className="flex items-center gap-2 rounded-2xl bg-muted p-3">
+            // Who is logged in, then a balance strip: the email keeps the full width and wraps
+            // instead of being cut, and the balance gets a label and a buy shortcut.
+            <div className="flex flex-col gap-3 rounded-2xl bg-muted p-3">
               <Link
                 to={ROUTES.profile}
                 onClick={onClose}
-                className="flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="flex items-center gap-3 rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <Avatar name={user.fullName} src={user.photoUrl} size="md" decorative />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="font-bold break-words">{user.fullName}</span>
-                  <span dir="ltr" className="truncate text-end text-xs text-muted-foreground">
+                  <span dir="ltr" className="text-end text-xs break-all text-muted-foreground">
                     {user.email}
                   </span>
                 </span>
               </Link>
-              <HeaderPoints
-                onNavigate={onClose}
-                className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-surface px-3 text-base leading-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              />
+              <div className="flex items-center gap-2 border-t border-border pt-3">
+                <span aria-hidden="true" className="text-sm text-muted-foreground">
+                  رصيدك
+                </span>
+                <HeaderPoints
+                  onNavigate={onClose}
+                  className="inline-flex h-9 items-center px-1 text-base leading-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                />
+                <Link
+                  to={buyHref}
+                  onClick={onClose}
+                  className="ms-auto inline-flex h-9 items-center gap-1 rounded-full border border-primary px-3 text-sm font-bold text-primary transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2.5}
+                    strokeLinecap="round"
+                    className="size-4"
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  شراء نقاط
+                </Link>
+              </div>
             </div>
           )
         )}
@@ -175,10 +199,6 @@ export function MobileMenu({
                 <MenuIcon name="bookings" />
                 حجوزاتي
                 <PendingBookingsCount />
-              </Link>
-              <Link to={buyHref} onClick={onClose} className={accountLinkClass}>
-                <MenuIcon name="buyPoints" />
-                شراء نقاط
               </Link>
             </div>
           </section>
