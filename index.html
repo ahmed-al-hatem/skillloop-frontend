@@ -13,6 +13,16 @@
         }
       } catch (e) {}
     </script>
+    <!-- Page background before the CSS loads (no white flash in dark theme). Same values as
+         --background in src/styles/index.css. -->
+    <style>
+      html {
+        background: #16151b;
+      }
+      html[data-theme='light'] {
+        background: #f6f5f9;
+      }
+    </style>
     <meta name="description" content="SkillLoop — مهارة بمهارة." />
     <meta name="theme-color" content="#2D2B35" />
 
