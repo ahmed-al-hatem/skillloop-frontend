@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type ReactNode, type RefObject } from 'react';
 import { useModalDialog } from '@/shared/hooks/useModalDialog';
 import { cn } from '@/shared/lib/cn';
 import { authStrings } from '../auth.strings';
@@ -13,6 +13,10 @@ export type AuthModalProps = {
   children?: ReactNode;
   /** `compact`: the 20px-radius, 16px-padding card (Figma «لم يصلك الرمز؟»). */
   variant?: 'default' | 'compact';
+  /** `false` blocks Esc, backdrop clicks and the close button (e.g. while logging out). */
+  dismissible?: boolean;
+  /** Element to focus on open, e.g. the safe choice of a confirmation. */
+  initialFocusRef?: RefObject<HTMLElement | null>;
 };
 
 /**
@@ -28,8 +32,10 @@ export function AuthModal({
   description,
   children,
   variant = 'default',
+  dismissible = true,
+  initialFocusRef,
 }: AuthModalProps) {
-  const dialogProps = useModalDialog({ open, onOpenChange });
+  const dialogProps = useModalDialog({ open, onOpenChange, dismissible, initialFocusRef });
   const titleId = useId();
   const descriptionId = useId();
   const compact = variant === 'compact';
@@ -61,8 +67,9 @@ export function AuthModal({
           type="button"
           aria-label={authStrings.loginRequired.close}
           onClick={() => onOpenChange(false)}
+          disabled={!dismissible}
           className={cn(
-            'absolute flex size-9 items-center justify-center rounded-[9px] text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+            'absolute flex size-9 items-center justify-center rounded-[9px] text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50',
             compact ? 'start-2.5 top-2.5' : 'start-3.5 top-3.5',
           )}
         >

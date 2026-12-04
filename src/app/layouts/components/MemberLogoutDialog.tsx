@@ -1,5 +1,4 @@
-import { useLogout } from '@/features/auth';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { LogoutConfirmDialog, useLogout } from '@/features/auth';
 import { ROUTES } from '@/shared/constants/routes';
 import { useToast } from '@/shared/hooks/useToast';
 import { useLogoutToHome } from '../hooks/useLogoutToHome';
@@ -16,7 +15,7 @@ export type MemberLogoutDialogProps = {
   fullReload?: boolean;
 };
 
-/** Medium-friction confirm before a member logs out (header menu, mobile menu and footer). */
+/** The Figma logout confirm for a member (header menu, mobile menu and footer). */
 export function MemberLogoutDialog({
   open,
   onOpenChange,
@@ -28,15 +27,9 @@ export function MemberLogoutDialog({
   const toast = useToast();
 
   return (
-    <ConfirmDialog
+    <LogoutConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
-      risk="medium"
-      title="تسجيل الخروج؟"
-      description="ستحتاج إلى تسجيل الدخول مجدداً للوصول إلى حسابك ونقاطك وحجوزاتك."
-      confirmLabel="تسجيل الخروج"
-      pendingLabel="جارٍ تسجيل الخروج…"
-      cancelLabel="البقاء في الحساب"
       onConfirm={async () => {
         try {
           if (fullReload) {
