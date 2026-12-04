@@ -125,6 +125,17 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
       },
     );
 
+  const bellLink = (
+    <Link
+      to={ROUTES.notifications}
+      onClick={close}
+      aria-label={hasUnreadNotifications ? 'الإشعارات، توجد إشعارات غير مقروءة' : 'الإشعارات'}
+      className={headerIconButtonClass}
+    >
+      <img src={hasUnreadNotifications ? unreadBellUrl : bellUrl} alt="" className="size-6" />
+    </Link>
+  );
+
   const actions = sessionLoading ? (
     // Neutral placeholder while the session is checked, instead of flashing «تسجيل دخول».
     <span role="status" aria-label="جارٍ التحقق من تسجيل الدخول" className="flex items-center gap-2">
@@ -138,14 +149,7 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
       <HeaderPoints onNavigate={close} className={headerPointsClass} />
       <span aria-hidden="true" className="mx-2 h-6 w-px bg-border" />
       <ThemeToggle className={headerIconButtonClass} />
-      <Link
-        to={ROUTES.notifications}
-        onClick={close}
-        aria-label={hasUnreadNotifications ? 'الإشعارات، توجد إشعارات غير مقروءة' : 'الإشعارات'}
-        className={headerIconButtonClass}
-      >
-        <img src={hasUnreadNotifications ? unreadBellUrl : bellUrl} alt="" className="size-6" />
-      </Link>
+      {bellLink}
       <UserMenu user={user} onLogout={askLogout} />
     </>
   ) : (
@@ -164,12 +168,54 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
     </>
   );
 
+  // Below `lg` the bar keeps one quick action at the end: the bell for members (its unread dot
+  // stays visible without opening the menu), login for visitors. The rest lives in the menu.
+  const mobileAction = sessionLoading ? (
+    <Skeleton className="size-11 rounded-full" />
+  ) : user ? (
+    bellLink
+  ) : (
+    <Link
+      to={ROUTES.login}
+      onClick={close}
+      className="inline-flex h-11 items-center justify-center rounded-xl border border-foreground px-4 text-base font-bold text-foreground transition-colors hover:bg-accent light:border-primary light:text-primary"
+    >
+      تسجيل دخول
+    </Link>
+  );
+
   return (
     <header className="sticky top-0 z-40 rounded-b-[30px] bg-surface shadow-header">
       {/* Desktop: 3 columns (1fr · auto · 1fr), so the nav stays centered whatever the side widths
-          are (login buttons vs. points balance, loading vs. loaded). */}
-      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:grid lg:h-[90px] lg:grid-cols-[1fr_auto_1fr] lg:px-10 xl:px-[121px]">
-        <Link to={ROUTES.home} onClick={close} className="shrink-0 justify-self-start rounded-md">
+          are (login buttons vs. points balance, loading vs. loaded). Below `lg`: menu button and
+          logo at the start (the drawer opens from that edge), one quick action at the end. */}
+      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center gap-2 px-4 sm:px-6 lg:grid lg:h-[90px] lg:grid-cols-[1fr_auto_1fr] lg:px-10 xl:px-[121px]">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+          aria-label="فتح القائمة"
+          onClick={() => setMenuOpen(true)}
+          className="-ms-2 inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent lg:hidden"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            className="size-6"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+
+        <Link
+          to={ROUTES.home}
+          onClick={close}
+          className="me-auto shrink-0 justify-self-start rounded-md lg:me-0"
+        >
           <img
             src={logoOnDarkUrl}
             width={178}
@@ -192,33 +238,13 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
 
         <div className="hidden items-center gap-1 justify-self-end lg:flex">{actions}</div>
 
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={menuOpen}
-          aria-label="فتح القائمة"
-          onClick={() => setMenuOpen(true)}
-          className="inline-flex size-11 items-center justify-center rounded-xl text-foreground hover:bg-accent lg:hidden"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            className="size-6"
-          >
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
-        </button>
+        <div className="flex items-center lg:hidden">{mobileAction}</div>
       </div>
 
       <MobileMenu
         open={menuOpen}
         user={user}
         sessionLoading={sessionLoading}
-        hasUnreadNotifications={hasUnreadNotifications}
         nav={navLinks(true)}
         onClose={close}
         onLogout={askLogoutFromMenu}
