@@ -21,22 +21,38 @@ export type DisputeReason = z.infer<typeof DisputeReasonSchema>;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
+/** Up to 5 JPG/PNG/WEBP screenshots, 5 MB each (both sides of a dispute). */
+const DisputeImagesSchema = z
+  .array(z.instanceof(File))
+  .max(5, 'الحد 5 صور')
+  .refine(
+    (files) => files.every((f) => IMAGE_TYPES.includes(f.type)),
+    'الصور بصيغة JPG أو PNG أو WEBP فقط',
+  )
+  .refine((files) => files.every((f) => f.size <= MAX_IMAGE_BYTES), 'حجم الصورة حتى 5 ميغابايت');
+
 /** Receiver opens a dispute: reason + description (20–2000) + up to 5 screenshots. */
 export const DisputeFormSchema = z.object({
   reason: DisputeReasonSchema,
   description: z.string().trim().min(20, 'اكتب 20 حرفاً على الأقل').max(2000, 'الحد 2000 حرف'),
-  images: z
-    .array(z.instanceof(File))
-    .max(5, 'الحد 5 صور')
-    .refine(
-      (files) => files.every((f) => IMAGE_TYPES.includes(f.type)),
-      'الصور بصيغة JPG أو PNG أو WEBP فقط',
-    )
-    .refine((files) => files.every((f) => f.size <= MAX_IMAGE_BYTES), 'حجم الصورة حتى 5 ميغابايت'),
+  images: DisputeImagesSchema,
 });
 export type DisputeForm = z.infer<typeof DisputeFormSchema>;
 
-/** `Dispute` as returned by `POST /bookings/{id}/dispute` (201). */
+/** Provider's one reply (`POST /disputes/{id}/response`): text 1–2000 + up to 5 screenshots. */
+export const DisputeResponseFormSchema = z.object({
+  response: z.string().trim().min(1, 'اكتب ردك').max(2000, 'الحد 2000 حرف'),
+  images: DisputeImagesSchema,
+});
+export type DisputeResponseForm = z.infer<typeof DisputeResponseFormSchema>;
+
+export const DisputeDecisionSchema = z.enum(['REFUND_RECEIVER', 'PAY_PROVIDER', 'SPLIT']);
+export type DisputeDecision = z.infer<typeof DisputeDecisionSchema>;
+
+/**
+ * `Dispute`, the same for both sides: `GET /disputes/{id}`, `POST /bookings/{id}/dispute` (201)
+ * and `POST /disputes/{id}/response` (200). Image URLs are signed and expire after 15 minutes.
+ */
 export const DisputeSchema = z.object({
   id: z.string(),
   bookingId: z.string(),
@@ -47,7 +63,7 @@ export const DisputeSchema = z.object({
   providerResponse: z.string().nullable(),
   providerImages: z.array(z.url()).max(5),
   providerRespondedAt: z.iso.datetime().nullable(),
-  decision: z.enum(['REFUND_RECEIVER', 'PAY_PROVIDER', 'SPLIT']).nullable(),
+  decision: DisputeDecisionSchema.nullable(),
   receiverPercent: z.number().int().min(0).max(100).nullable(),
   adminNote: z.string().nullable(),
   resolvedAt: z.iso.datetime().nullable(),

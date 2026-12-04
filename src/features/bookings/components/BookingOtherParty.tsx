@@ -1,6 +1,7 @@
 import { Avatar } from '@/shared/components/ui/Avatar';
 import { VerifiedBadge } from '@/shared/components/ui/VerifiedBadge';
 import type { BookingDetails } from '../schemas/booking.schema';
+import { BookingIcon } from './BookingIcon';
 
 export type BookingOtherPartyProps = {
   booking: BookingDetails;
@@ -15,7 +16,7 @@ export function BookingOtherParty({ booking }: BookingOtherPartyProps) {
   const firstName = otherParty.fullName.split(' ')[0];
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl bg-muted/60 p-3">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3.5">
       <Avatar name={otherParty.fullName} src={otherParty.photoUrl} decorative />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-xs text-muted-foreground">
@@ -36,8 +37,9 @@ export function BookingOtherParty({ booking }: BookingOtherPartyProps) {
           href={otherParty.whatsappUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex h-10 items-center rounded-lg border border-input bg-background px-3 text-sm font-semibold hover:bg-accent"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-input bg-background px-3 text-sm font-semibold transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
+          <BookingIcon name="whatsapp" className="size-4 text-success" />
           واتساب {firstName}
         </a>
       )}

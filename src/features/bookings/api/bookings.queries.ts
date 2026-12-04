@@ -15,13 +15,19 @@ import {
   type BookingStatus,
   type ListBookingsParams,
 } from '../schemas/booking.schema';
-import type { DisputeForm, ReviewForm } from '../schemas/review-dispute.schema';
+import type {
+  DisputeForm,
+  DisputeResponseForm,
+  ReviewForm,
+} from '../schemas/review-dispute.schema';
 import {
   createBooking,
   getBooking,
   listBookings,
   createReview,
+  getDispute,
   openDispute,
+  respondToDispute,
   runBookingAction,
   type BookingActionRequest,
 } from './bookings.api';
@@ -32,6 +38,7 @@ export const bookingsKeys = {
   list: (params: ListBookingsParams) => [...bookingsKeys.lists(), params] as const,
   details: () => [...bookingsKeys.all, 'detail'] as const,
   detail: (id: string) => [...bookingsKeys.details(), id] as const,
+  dispute: (id: string) => [...bookingsKeys.all, 'dispute', id] as const,
 };
 
 /** One page of `GET /bookings`. Invalidate `bookingsKeys.all` after any booking action. */
@@ -156,5 +163,47 @@ export function useOpenDispute() {
         queryClient.invalidateQueries({ queryKey: bookingsKeys.all }),
         queryClient.invalidateQueries({ queryKey: walletKeys.all }),
       ]),
+  });
+}
+
+/** Image links in a `Dispute` are signed for 15 minutes: refetch before they expire. */
+const DISPUTE_REFRESH_MS = 10 * 60_000;
+
+/**
+ * `GET /disputes/{id}`. Pass `null` to send nothing. A 403/404 is final (not my dispute, or no such
+ * dispute), so it isn't retried.
+ */
+export function useDispute(id: string | null) {
+  return useQuery({
+    queryKey: bookingsKeys.dispute(id ?? ''),
+    queryFn: () => getDispute(id ?? ''),
+    enabled: Boolean(id),
+    refetchInterval: DISPUTE_REFRESH_MS,
+    retry: (failures, error) => {
+      const { status } = toApiError(error);
+      return failures < 1 && status !== 403 && status !== 404;
+    },
+  });
+}
+
+/**
+ * The provider's reply. Seeds the dispute cache with the answer and refreshes the bookings
+ * (`RESPOND_TO_DISPUTE` disappears). On a 409 (already answered or resolved) the data is stale,
+ * so it refreshes too and lets the caller show the server message.
+ */
+export function useRespondToDispute() {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: bookingsKeys.all });
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: DisputeResponseForm }) =>
+      respondToDispute(id, body),
+    onSuccess: (dispute) => {
+      queryClient.setQueryData(bookingsKeys.dispute(dispute.id), dispute);
+      return refresh();
+    },
+    onError: (error) => {
+      const { code } = toApiError(error);
+      if (code === 'ALREADY_EXISTS' || code === 'INVALID_STATE_TRANSITION') void refresh();
+    },
   });
 }

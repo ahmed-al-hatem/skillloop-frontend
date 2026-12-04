@@ -14,6 +14,7 @@ import {
   DisputeSchema,
   type Dispute,
   type DisputeForm,
+  type DisputeResponseForm,
   type ReviewForm,
 } from '../schemas/review-dispute.schema';
 
@@ -82,15 +83,34 @@ export async function createReview(id: string, body: ReviewForm): Promise<Review
   return ReviewSchema.parse(res.data);
 }
 
-/** `POST /bookings/{id}/dispute` (multipart) — receiver opens a dispute; points stay frozen. */
-export async function openDispute(id: string, body: DisputeForm): Promise<Dispute> {
+/** Text fields + `images` (repeated) as multipart. The client defaults to JSON. */
+async function postMultipart(url: string, fields: Record<string, string>, images: File[]) {
   const form = new FormData();
-  form.append('reason', body.reason);
-  form.append('description', body.description);
-  body.images.forEach((file) => form.append('images', file));
-  // The client defaults to JSON; multipart lets the browser add the boundary.
-  const res = await api.post(`/bookings/${id}/dispute`, form, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
+  Object.entries(fields).forEach(([key, value]) => form.append(key, value));
+  images.forEach((file) => form.append('images', file));
+  const res = await api.post(url, form, { headers: { 'Content-Type': 'multipart/form-data' } });
   return DisputeSchema.parse(res.data);
+}
+
+/** `POST /bookings/{id}/dispute` (multipart) — receiver opens a dispute; points stay frozen. */
+export function openDispute(id: string, body: DisputeForm): Promise<Dispute> {
+  return postMultipart(
+    `/bookings/${id}/dispute`,
+    { reason: body.reason, description: body.description },
+    body.images,
+  );
+}
+
+/** `GET /disputes/{id}` — the dispute, for either side of its booking. */
+export async function getDispute(id: string): Promise<Dispute> {
+  const res = await api.get(`/disputes/${id}`);
+  return DisputeSchema.parse(res.data);
+}
+
+/**
+ * `POST /disputes/{id}/response` (multipart) — the provider's one reply while the dispute is open.
+ * `409 ALREADY_EXISTS` when already answered, `409 INVALID_STATE_TRANSITION` when resolved.
+ */
+export function respondToDispute(id: string, body: DisputeResponseForm): Promise<Dispute> {
+  return postMultipart(`/disputes/${id}/response`, { response: body.response }, body.images);
 }

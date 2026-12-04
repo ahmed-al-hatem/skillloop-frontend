@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { adminRoutes } from '@/admin-features/core';
 import { authRoutes } from '@/features/auth';
+import { bookingsRoutes } from '@/features/bookings';
 import { homeRoutes } from '@/features/home';
 import { profileRoutes } from '@/features/profile';
 import { servicesRoutes } from '@/features/services';
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
       {
         hydrateFallbackElement: routeFallback,
         children: [
+          ...bookingsRoutes,
           ...homeRoutes,
           ...profileRoutes,
           ...servicesRoutes,

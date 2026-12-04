@@ -2,8 +2,12 @@ import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
 import { apiError, paginate, withScenario } from '@/mocks/utils';
 import type { BookingAction, BookingDetails, BookingStatus } from '../schemas/booking.schema';
+import { DisputeReasonSchema, type Dispute } from '../schemas/review-dispute.schema';
 import { allowedFor, mockBookings, toListItem, withContact } from './bookings.data';
 import { createBookingHandler } from './create-booking.handler';
+import { mockDisputes, mockImageUrl } from './disputes.data';
+import { disputesHandlers } from './disputes.handlers';
+import { userIdFromRequest } from './userId';
 
 const ACTIONS: Record<string, { needs: BookingAction; event: string }> = {
   accept: { needs: 'ACCEPT', event: 'ACCEPTED' },
@@ -99,16 +103,9 @@ function apply(b: BookingDetails, action: string, body: Record<string, unknown>)
   return next;
 }
 
-/** Member id from a valid fake access token `mock-access.<userId>.<expiresAtMs>` (see auth mocks). */
-export function userIdFromRequest(request: Request) {
-  const token = request.headers.get('Authorization')?.replace(/^Bearer /, '') ?? '';
-  const [kind, userId, expiresAt] = token.split('.');
-  if (kind !== 'mock-access' || Number(expiresAt) < Date.now()) return undefined;
-  return userId;
-}
-
 export const bookingsHandlers = [
   createBookingHandler,
+  ...disputesHandlers,
 
   http.get(`${env.API_URL}/bookings`, async ({ request }) => {
     const { response, empty } = await withScenario(request);
@@ -252,26 +249,26 @@ export const bookingsHandlers = [
         },
       ],
     });
-    return HttpResponse.json(
-      {
-        id: disputeId,
-        bookingId: b.id,
-        status: 'OPEN',
-        reason,
-        description,
-        receiverImages: form
-          .getAll('images')
-          .map((_, i) => `https://cdn.example.com/d/${i + 1}.webp`),
-        providerResponse: null,
-        providerImages: [],
-        providerRespondedAt: null,
-        decision: null,
-        receiverPercent: null,
-        adminNote: null,
-        resolvedAt: null,
-        createdAt: now,
-      },
-      { status: 201 },
-    );
+    const dispute: Dispute = {
+      id: disputeId,
+      bookingId: b.id,
+      status: 'OPEN',
+      reason: DisputeReasonSchema.catch('OTHER').parse(reason),
+      description,
+      receiverImages: form
+        .getAll('images')
+        .slice(0, 5)
+        .map((_, i) => mockImageUrl(`${disputeId.slice(-4)}-r${i + 1}`)),
+      providerResponse: null,
+      providerImages: [],
+      providerRespondedAt: null,
+      decision: null,
+      receiverPercent: null,
+      adminNote: null,
+      resolvedAt: null,
+      createdAt: now,
+    };
+    mockDisputes.push(dispute);
+    return HttpResponse.json(dispute, { status: 201 });
   }),
 ];

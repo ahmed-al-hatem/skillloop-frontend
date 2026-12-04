@@ -48,6 +48,10 @@ export const ROUTES = {
    * gives the gateway (plan §2.1).
    */
   paymentResult: (id: Id) => `/me/payments/${id}`,
+  /** A booking's dispute, for either side (`GET /disputes/{id}`). */
+  dispute: (id: Id) => `/disputes/${id}`,
+  /** The same page with the provider's reply dialog open. */
+  disputeRespond: (id: Id) => `/disputes/${id}?respond=1`,
   /** Checkout, step 2 (choose how to pay). Route definition; link with `checkoutPackage()`. */
   checkout: '/checkout',
   checkoutPackage: (packageId: Id, returnTo?: string) =>
