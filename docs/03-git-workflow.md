@@ -68,7 +68,7 @@ Vercel builds the app on **mock data** (`VITE_USE_MOCKS=true`, no backend) for e
 - **`dev`** always has the same link: `https://skillloop-frontend-git-dev-ahmed-al-hatems-projects.vercel.app`
 - **Each PR** gets its own link, posted by the Vercel bot in the PR. Try the change there before you review it.
 
-Settings live in `vercel.json` (routes load `index.html`, same security headers as `docker/nginx.conf`) and in the Vercel project (`VITE_USE_MOCKS`). The links are protected by Vercel: open them while signed in to a Vercel account with access to the project. Production still comes only from `main`'s Docker image.
+Settings live in `vercel.json` (app routes load `index.html`, same security headers as `docker/nginx.conf`) and in the Vercel project (`VITE_USE_MOCKS`). The links are protected by Vercel: open them while signed in to a Vercel account with access to the project. Production still comes only from `main`'s Docker image.
 
 ## Releasing to production
 
