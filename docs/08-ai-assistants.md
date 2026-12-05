@@ -18,13 +18,13 @@ To change a skill, edit `.agents/skills/<name>/SKILL.md`, then run `npm run skil
 
 ## The skills
 
-| Command          | What it does                                                                                        |
-| ---------------- | --------------------------------------------------------------------------------------------------- |
-| `/start-task 12` | Reads issue #12, updates `main`, opens a correctly named branch (`feat/12-…`)                       |
-| `/new-feature`   | Creates a feature folder following the structure and registers its route (one line)                 |
-| `/add-endpoint`  | Schema + api function + query hook + MSW mock in one go — **refuses endpoints not in the contract** |
-| `/finish-task`   | Runs `check`, commits, merges latest `main`, pushes, opens the PR. **Never merges or force-pushes** |
-| `/review-pr 15`  | Checks out PR #15, runs it, guides you through Run · Try · Check, drafts comments                   |
+| Command          | What it does                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| `/start-task 12` | Reads issue #12, updates `dev`, opens a correctly named branch (`feat/12-…`)                                |
+| `/new-feature`   | Creates a feature folder following the structure and registers its route (one line)                         |
+| `/add-endpoint`  | Schema + api function + query hook + MSW mock in one go — **refuses endpoints not in the contract**         |
+| `/finish-task`   | Runs `check`, commits, merges latest `dev`, pushes, opens the PR to `dev`. **Never merges or force-pushes** |
+| `/review-pr 15`  | Checks out PR #15, runs it, guides you through Run · Try · Check, drafts comments                           |
 
 In Codex, ask in words ("start task 12", "finish the task") or use `$start-task`; the skill is picked from its description.
 
@@ -42,7 +42,7 @@ Reviewing your teammate's work: `/review-pr 15`.
 
 ## Safety rules the agents follow
 
-- No commits or pushes to `main`, no `--force`, no merging PRs.
+- No commits or pushes to `dev` or `main`, no `--force`, no merging PRs.
 - Destructive git commands (`reset --hard`, `clean`, deleting branches) only after explaining and asking.
 - No invented endpoints — the contract in [05](05-api-contract.md) comes first.
 - Never commit `.env`.

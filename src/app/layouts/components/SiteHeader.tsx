@@ -7,6 +7,7 @@ import logoOnLightUrl from '@/shared/assets/brand/logo-on-light.svg';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { ROUTES } from '@/shared/constants/routes';
+import { useHideOnScroll } from '@/shared/hooks/useHideOnScroll';
 import { cn } from '@/shared/lib/cn';
 import bellUrl from '../assets/bell.svg';
 import unreadBellUrl from '../assets/bell_n.svg';
@@ -78,6 +79,7 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
   // `isLoading`: a stored token is being checked (`GET /me`). No token → idle, not loading.
   const { data: user, isLoading: sessionLoading } = useCurrentUser();
   const [menuOpen, setMenuOpen] = useState(false);
+  const hidden = useHideOnScroll();
   // The logout dialog lives here, not in the menus: they unmount as soon as `me` is cleared.
   const [logoutOpen, setLogoutOpen] = useState(false);
   const close = () => setMenuOpen(false);
@@ -186,7 +188,15 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
   );
 
   return (
-    <header className="sticky top-0 z-40 rounded-b-[30px] bg-surface shadow-header">
+    // Slides away while scrolling down, back on the first scroll up. Never hidden with the menu
+    // open or while a keyboard user is inside it. Translated only when hidden: any `translate`
+    // makes the header the containing block of fixed children. The extra 24px clears the shadow.
+    <header
+      className={cn(
+        'sticky top-0 z-40 rounded-b-[30px] bg-surface shadow-header transition-[translate] duration-drawer ease-out motion-reduce:transition-none',
+        hidden && !menuOpen && '-translate-y-[calc(100%+24px)] has-focus-visible:translate-none',
+      )}
+    >
       {/* Desktop: 3 columns (1fr · auto · 1fr), so the nav stays centered whatever the side widths
           are (login buttons vs. points balance, loading vs. loaded). Below `lg`: menu button and
           logo at the start (the drawer opens from that edge), one quick action at the end. */}

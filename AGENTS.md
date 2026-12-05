@@ -12,7 +12,7 @@ Screens are built from the **Figma designs**. Until a design arrives for a featu
 
 This repo is the **web frontend only**. The API is built by a separate backend team.
 
-- Repo: https://github.com/ahmed-al-hatem/skillloop-frontend — default branch `main`
+- Repo: https://github.com/ahmed-al-hatem/skillloop-frontend — default branch `dev` (work); `main` is production
 - Frontend developers: `ahmed-al-hatem` and `<teammate-username>`. Each one reviews the other's PRs (GitHub doesn't let you approve your own).
 
 ## Stack
@@ -58,12 +58,14 @@ Package manager: **npm only**. Never use yarn/pnpm, never delete `package-lock.j
 
 ## Git rules (strict)
 
-- Never commit or push to `main`. Never `git push --force` / `--force-with-lease`. Never rewrite pushed history. Never merge a PR.
-- One task = one GitHub issue = one short branch from an up-to-date `main`.
+- Two long-lived branches, both protected: `dev` is where work merges; `main` is production (its pushes build the Docker image) and only takes release PRs from `dev`.
+- Never commit or push to `dev` or `main`. Never `git push --force` / `--force-with-lease`. Never rewrite pushed history. Never merge a PR.
+- One task = one GitHub issue = one short branch from an up-to-date `dev`.
 - Branch names: `feat/<issue>-<short-name>`, `fix/<issue>-<short-name>`, `chore/<issue>-<short-name>`, `docs/<issue>-<short-name>`, `refactor/<issue>-<short-name>`.
 - Commits: Conventional Commits with the feature as scope — `feat(matching): add partner card`, `fix(auth): show server error on login`, `chore: add msw handlers for exchanges`.
-- Update a branch with `git fetch origin && git merge origin/main` (not rebase).
-- PRs: `gh pr create`, body from `.github/pull_request_template.md`, include `Closes #<issue>`. Keep PRs under ~400 lines.
+- Update a branch with `git fetch origin && git merge origin/dev` (not rebase).
+- PRs: `gh pr create --base dev`, body from `.github/pull_request_template.md`, include `Closes #<issue>`. Keep PRs under ~400 lines.
+- Releases: a PR from `dev` to `main`, opened only when the user asks, and merged with a **merge commit** (never squash, or the two branches drift apart). A hotfix merged into `main` is merged back into `dev` right after.
 - Never commit `.env` or any secret — only `.env.example`.
 - Before any destructive git command (`reset --hard`, `clean`, `branch -D`, `checkout -- .`, `stash drop`), explain what will be lost and ask the user.
 - The teammate may not know git well: explain conflicts and git errors in plain words, and propose the fix instead of only running commands.
@@ -79,12 +81,12 @@ In `.agents/skills/` (source of truth, read by Codex), copied to `.claude/skills
 
 | Skill          | Use it to                                                               |
 | -------------- | ----------------------------------------------------------------------- |
-| `start-task`   | sync `main` and create a correctly named branch for an issue            |
+| `start-task`   | sync `dev` and create a correctly named branch for an issue             |
 | `new-feature`  | scaffold a feature folder and register it                               |
 | `add-endpoint` | schema + api + query hook + MSW mock for one endpoint from the contract |
-| `finish-task`  | check, commit, merge `main`, push, open the PR (never merges)           |
+| `finish-task`  | check, commit, merge `dev`, push, open the PR to `dev` (never merges)   |
 | `review-pr`    | check out a teammate's PR, run it, and walk through the review list     |
 
 ## When unsure
 
-Ask the user instead of guessing — especially about the API contract, shared components, or anything touching `main`.
+Ask the user instead of guessing — especially about the API contract, shared components, or anything touching `dev` or `main`.

@@ -6,16 +6,16 @@
 
 **Your PRs are reviewed by your teammate, theirs by you** (GitHub doesn't let you approve your own PR).
 
-`main` uses **light protection** — GitHub enforces only:
+`dev` and `main` use **light protection** — GitHub enforces only:
 
-1. Changes reach `main` **through a PR** (no direct push), and
+1. Changes reach `dev` and `main` **through a PR** (no direct push), and
 2. **CI is green** (the `check` job: lint + typecheck + format + build).
 
 An approval is **not** enforced by GitHub, to keep things fast. It's still our habit: **merge after your teammate approves**. If they're unavailable and the change is small and urgent, you may merge with a green CI — then tell them so they look at it later.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every PR and every push to `main`. It runs the same as `npm run check` locally — if it passes on your machine, it passes on CI.
+`.github/workflows/ci.yml` runs on every PR and every push to `dev` or `main`. It runs the same as `npm run check` locally — if it passes on your machine, it passes on CI.
 Red CI? Open the PR → **Checks** → `check` → read the first red step.
 
 ## Review in 3 steps: Run · Try · Check
@@ -69,7 +69,7 @@ When done, go back to your own branch: `git switch <your-branch>`.
 
 1. Click **Squash and merge** (title = Conventional Commit, e.g. `feat(matching): add partner card (#15)`).
 2. **Delete branch**.
-3. Locally: `git switch main && git pull`.
+3. Locally: `git switch dev && git pull`.
 
 ## Good review manners
 

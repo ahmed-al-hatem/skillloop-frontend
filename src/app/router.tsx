@@ -9,7 +9,7 @@ import { walletRoutes } from '@/features/wallet';
 import { Spinner } from '@/shared/components/ui/Spinner';
 import { AuthLayout } from './layouts/AuthLayout';
 import { MainLayout } from './layouts/MainLayout';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 import { placeholderRoutes } from './placeholderRoutes';
 
@@ -31,6 +31,8 @@ export const router = createBrowserRouter([
     children: [...authRoutes],
   },
   { errorElement: <RouteErrorPage />, children: [...adminRoutes] },
+  // Any URL no route matches: full screen, without the site header and footer.
+  { path: '*', element: <NotFoundPage />, errorElement: <RouteErrorPage /> },
   {
     element: <MainLayout />,
     errorElement: <RouteErrorPage />,
@@ -45,7 +47,6 @@ export const router = createBrowserRouter([
           ...walletRoutes,
           // Linked pages that aren't built yet (see placeholderRoutes.tsx).
           ...placeholderRoutes,
-          { path: '*', element: <PlaceholderPage title="الصفحة غير موجودة" description="404" /> },
         ],
       },
     ],

@@ -11,11 +11,13 @@
 - [ ] **Settings → Collaborators → Add people** واكتب اسم المستخدم تبعه على GitHub (صلاحية Write).
 - [ ] بدّل `<teammate-username>` بـ `AGENTS.md` باسم المستخدم تبعه (بـ PR صغير).
 
-## 2. حماية `main`
+## 2. حماية `dev` و`main`
 
-**Settings → Branches → Add branch ruleset** (أو _branch protection rule_ القديمة) على `main`:
+اعمل `dev` من `main` وارفعه، وخلّيه الفرع الافتراضي (**Settings → General → Default branch**)، انعملت ✅ 2026-12-05.
 
-منستخدم **حماية خفيفة** (انعملت ✅ 2026-11-26): بتمنع الأغلاط بدون ما تبطّئ الشغل اليومي.
+**Settings → Branches → Add branch ruleset** (أو _branch protection rule_ القديمة)، ونفس القواعد على `dev` وعلى `main`:
+
+منستخدم **حماية خفيفة** (`main` انعملت ✅ 2026-11-26، و`dev` ✅ 2026-12-05): بتمنع الأغلاط بدون ما تبطّئ الشغل اليومي.
 
 - [x] Require a pull request before merging، وعدد الموافقات المطلوبة: **0**
 - [x] Require status checks to pass، مع **`check`**، والفرع _مو_ لازم يكون محدّث
@@ -28,8 +30,9 @@
 
 **Settings → General → Pull Requests:**
 
-- [ ] اسمح بـ **squash merging** بس (شيل merge commits وrebase merging)، والرسالة الافتراضية: _Pull request title_
-- [ ] **Automatically delete head branches**
+- [x] اسمح بـ **squash merging** (لـ PRs المهام على `dev`)، والرسالة الافتراضية: _Pull request title_
+- [x] اسمح بـ **merge commits** (بس لـ PRs الإصدار من `dev` لـ `main`)، وشيل rebase merging
+- [x] **Automatically delete head branches**، والفروع المحمية متل `dev` ما بتنحذف
 
 ## 4. الـ Labels
 
