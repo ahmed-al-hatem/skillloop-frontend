@@ -8,16 +8,16 @@
 
 **الـ PRs تبعك بيراجعها زميلك، وتبعه بتراجعها إنت** (GitHub ما بيسمح لصاحب الـ PR يوافق على PR تبعه).
 
-على `main` في **حماية خفيفة**، وGitHub بيفرض بس:
+على `dev` و`main` في **حماية خفيفة**، وGitHub بيفرض بس:
 
-1. التغييرات بتوصل لـ `main` **عن طريق PR** (ما في push مباشر)، و
+1. التغييرات بتوصل لـ `dev` و`main` **عن طريق PR** (ما في push مباشر)، و
 2. **الـ CI أخضر** (job اسمه `check`: lint + typecheck + format + build).
 
 الموافقة **مو** مفروضة من GitHub، لنضل سريعين. بس هي عادتنا: **اعمل merge بعد ما يوافق زميلك**. إذا مو موجود والتعديل صغير ومستعجل، فيك تعمل merge والـ CI أخضر، وخبّره ليشوفه بعدين.
 
 ## الـ CI
 
-ملف `.github/workflows/ci.yml` بيشتغل على كل PR وعلى كل push على `main`. بيعمل نفس اللي بيعمله `npm run check` عندك، يعني إذا نجح عندك بينجح بالـ CI.
+ملف `.github/workflows/ci.yml` بيشتغل على كل PR وعلى كل push على `dev` أو `main`. بيعمل نفس اللي بيعمله `npm run check` عندك، يعني إذا نجح عندك بينجح بالـ CI.
 الـ CI أحمر؟ افتح الـ PR، ثم **Checks**، ثم `check`، واقرأ أول خطوة حمرا.
 
 ## المراجعة بـ 3 خطوات: شغّل · جرّب · شيّك
@@ -71,7 +71,7 @@ npm run dev
 
 1. اكبس **Squash and merge** (العنوان بصيغة Conventional Commit، مثلاً `feat(matching): add partner card (#15)`).
 2. **Delete branch**.
-3. عندك: `git switch main && git pull`.
+3. عندك: `git switch dev && git pull`.
 
 ## آداب المراجعة
 

@@ -88,4 +88,4 @@ The admin dashboard lives in `src/admin-features/<feature>/` and is built **exac
 
 ## Shared components without duplicates
 
-Need a new shared component? Make it in a **small separate PR** to `shared/components/ui/`, get it merged fast, and your teammate pulls `main`. This way the same component is never built twice.
+Need a new shared component? Make it in a **small separate PR** to `shared/components/ui/`, get it merged fast, and your teammate pulls `dev`. This way the same component is never built twice.

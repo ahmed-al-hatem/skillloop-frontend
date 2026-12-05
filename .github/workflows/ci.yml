@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, dev]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   check:
-    # This job name is the required status check in the main branch protection.
+    # This job name is the required status check in the dev and main branch protection.
     name: check
     runs-on: ubuntu-latest
     steps:
