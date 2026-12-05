@@ -34,6 +34,8 @@ export function PasswordInput({ className, error, hint, id, ...props }: Password
             'h-10 w-full rounded-md border border-input bg-background ps-3 pe-11 text-start',
             'placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
             'disabled:cursor-not-allowed disabled:opacity-50',
+            // Edge/IE draw their own reveal eye inside password fields; hide it so only our button shows.
+            '[&::-ms-clear]:hidden [&::-ms-reveal]:hidden',
             error && 'border-danger',
             className,
           )}
