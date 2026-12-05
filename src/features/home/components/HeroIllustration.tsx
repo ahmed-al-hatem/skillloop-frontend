@@ -1,6 +1,7 @@
 import arrowBottomUrl from '../assets/hero-arrow-bottom.svg';
 import arrowTopUrl from '../assets/hero-arrow-top.svg';
-import blobsUrl from '../assets/hero-blobs.svg';
+import blobLimeUrl from '../assets/hero-blob-lime.svg';
+import blobPurpleUrl from '../assets/hero-blob-purple.svg';
 import spark1Url from '../assets/hero-spark-1.svg';
 import spark2Url from '../assets/hero-spark-2.svg';
 import spark3Url from '../assets/hero-spark-3.svg';
@@ -20,10 +21,16 @@ const STUDENTS_SIZES =
 export function HeroIllustration() {
   return (
     <div dir="ltr" aria-hidden="true" className="relative aspect-[696/585] w-full select-none">
+      {/* The two blobs float slowly behind the students, each on its own rhythm. */}
       <img
-        src={blobsUrl}
+        src={blobLimeUrl}
         alt=""
-        className="absolute start-[7.04%] top-[7.35%] h-[78.84%] w-[82%] max-w-none"
+        className="absolute start-[19.4%] top-[20.71%] h-[65.48%] w-[69.64%] max-w-none animate-hero-blob-a motion-reduce:animate-none"
+      />
+      <img
+        src={blobPurpleUrl}
+        alt=""
+        className="absolute start-[7.04%] top-[7.35%] h-[73.5%] w-[47.74%] max-w-none animate-hero-blob-b motion-reduce:animate-none"
       />
       <div className="absolute start-[0.43%] top-[73.5%] flex h-[26.53%] w-[31.87%] items-center justify-center">
         <img
