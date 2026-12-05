@@ -248,6 +248,9 @@
   /* Decorative circles on the purple cards (balance, «أكمل ملفك»): a slow drift, two rhythms. */
   --animate-bubble-a: bubble-a 14s ease-in-out infinite alternate;
   --animate-bubble-b: bubble-b 18s ease-in-out infinite alternate;
+  /* The two blobs behind the home hero picture: a small float in % of their own size. */
+  --animate-hero-blob-a: hero-blob-a 12s ease-in-out infinite;
+  --animate-hero-blob-b: hero-blob-b 15s ease-in-out infinite;
 
   /* Brand fonts first; system fonts only as a fallback while they load. */
   --font-sans:
@@ -278,6 +281,22 @@
   @keyframes bubble-b {
     to {
       transform: translate(22px, -16px) scale(0.95);
+    }
+  }
+  @keyframes hero-blob-a {
+    33% {
+      transform: translate(-2.5%, 2%) rotate(-3deg) scale(1.02);
+    }
+    66% {
+      transform: translate(1.5%, -2%) rotate(2deg) scale(0.99);
+    }
+  }
+  @keyframes hero-blob-b {
+    33% {
+      transform: translate(2%, -2%) rotate(3deg) scale(0.98);
+    }
+    66% {
+      transform: translate(-2%, 1.5%) rotate(-2deg) scale(1.02);
     }
   }
   @keyframes toast-progress {
