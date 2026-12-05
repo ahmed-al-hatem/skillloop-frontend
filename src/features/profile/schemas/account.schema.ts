@@ -32,7 +32,7 @@ export const UpdateMeRequestSchema = z
     city: z
       .string()
       .trim()
-      .max(CITY_MAX, `المدينة ${CITY_MAX} حرفاً كحد أقصى`)
+      .max(CITY_MAX, `المحافظة ${CITY_MAX} حرفاً كحد أقصى`)
       .transform((v) => v || null)
       .nullable(),
     language: LanguageSchema,

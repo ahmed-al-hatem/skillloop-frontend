@@ -67,11 +67,29 @@ const legacyNames: Record<string, string> = {
   [people.google.id]: 'Omar Khatib',
 };
 
+/** Seed cities before they became Syrian governorates; browsers may still have them saved. */
+const OLD_CITIES = [
+  'Amman',
+  'عمّان',
+  'بيروت',
+  'الرياض',
+  'بغداد',
+  'دبي',
+  'القاهرة',
+  'برلين',
+  'إسطنبول',
+  'رام الله',
+];
+
 /** Refresh seeded profile fields on old browsers while retaining edits and account state. */
 function refreshLegacyProfile(account: MockAccount): MockAccount {
   const { user } = account;
   const seed = seedAccounts.find(({ user: candidate }) => candidate.id === user.id)?.user;
-  if (!seed || user.memberSince !== LEGACY_JOINED_AT) return account;
+  if (!seed) return account;
+  if (user.memberSince !== LEGACY_JOINED_AT) {
+    if (!OLD_CITIES.includes(user.city ?? '')) return account;
+    return { ...account, user: { ...user, city: seed.city } };
+  }
   return {
     ...account,
     user: {
@@ -84,7 +102,7 @@ function refreshLegacyProfile(account: MockAccount): MockAccount {
           user.bio === 'مصمّم جرافيك، 5 سنوات من العمل على الشعارات والهويات البصرية.')
           ? seed.bio
           : user.bio,
-      city: user.city === 'Amman' ? seed.city : user.city,
+      city: OLD_CITIES.includes(user.city ?? '') ? seed.city : user.city,
       ratingAvg: seed.ratingAvg,
       ratingCount: seed.ratingCount,
       completedBookingsCount: seed.completedBookingsCount,
