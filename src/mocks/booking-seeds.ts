@@ -1,0 +1,188 @@
+import type { BookingStatus } from '@/features/bookings';
+import type { BookingRole } from '@/features/reviews';
+import { MOCK_HOUR, people, type MockPerson } from './people';
+import { getMockService } from './services';
+
+export const bookingId = (n: number) => `b7e2c9a4-3d1f-4e6b-8a5c-${String(n).padStart(12, '0')}`;
+
+function booking(
+  n: number,
+  role: BookingRole,
+  status: BookingStatus,
+  serviceNumber: number,
+  other: MockPerson,
+  ageHours: number,
+  note: string,
+) {
+  return {
+    n,
+    role,
+    status,
+    service: getMockService(serviceNumber),
+    other,
+    ageMs: ageHours * MOCK_HOUR,
+    expiresInHours: status === 'PENDING' ? 48 - ageHours : undefined,
+    note,
+  };
+}
+
+const R = 'RECEIVER';
+const P = 'PROVIDER';
+
+/** The demo member's recent bookings, with both sides of every status represented. */
+export const memberBookingSeeds = [
+  booking(
+    1,
+    R,
+    'PENDING',
+    4,
+    people.reem,
+    4,
+    'بدي أتدرّب قبل رحلة الشغل الشهر الجاي، خصوصاً على مواقف المطار.',
+  ),
+  booking(
+    2,
+    R,
+    'ACCEPTED',
+    5,
+    people.samer,
+    42,
+    'عندي عود قديم وبدي أتأكد من الدوزان قبل ما أبدأ التمارين.',
+  ),
+  booking(
+    3,
+    R,
+    'DELIVERED',
+    6,
+    people.mariam,
+    112,
+    'الشعار لنادي قراءة صغير. اتفقنا على نسخة واضحة بالأبيض والأسود.',
+  ),
+  booking(
+    4,
+    R,
+    'COMPLETED',
+    32,
+    people.aya,
+    36 * 24,
+    'عندي مقابلة لوظيفة مصمم مبتدئ، فينا نجرّب أسئلة عن ملف الأعمال؟',
+  ),
+  booking(
+    5,
+    R,
+    'DISPUTED',
+    20,
+    people.yousef,
+    12 * 24,
+    'الفيديو مدته دقيقة تقريباً وأحتاج القراءة بالفصحى بسرعة هادئة.',
+  ),
+  booking(
+    6,
+    R,
+    'RESOLVED',
+    14,
+    people.noura,
+    27 * 24,
+    'الملف دليل استخدام قصير. أرفقت قائمة المصطلحات اللي نستعملها داخلياً.',
+  ),
+  booking(
+    7,
+    R,
+    'DECLINED',
+    30,
+    people.basel,
+    54 * 24,
+    'سأزور السويداء نهاية الأسبوع ومعي عينتان من الصابون للتصوير.',
+  ),
+  booking(
+    8,
+    R,
+    'CANCELLED',
+    38,
+    people.kareem,
+    82 * 24,
+    'أفضل موعد بعد السادسة مساءً، وما سبق لي العزف.',
+  ),
+  booking(11, P, 'PENDING', 102, people.dana, 1, 'بدي رأيك بترتيب رسوماتي قبل ما أرسلها للمعهد.'),
+  booking(
+    12,
+    P,
+    'PENDING',
+    101,
+    people.khaled,
+    43,
+    'افتتحنا مكتب محاسبة في حماة ونحتاج شعاراً بسيطاً للفاتورة.',
+  ),
+  booking(
+    13,
+    P,
+    'ACCEPTED',
+    102,
+    people.ziad,
+    53,
+    'جهّزت رابط ملف الأعمال، خلينا نركز على طريقة شرح دور كل مصمم.',
+  ),
+  booking(
+    14,
+    P,
+    'ACCEPTED',
+    101,
+    people.noura,
+    53,
+    'الشعار لنشرة عن تعلّم اللغات. أفضّل أن تكون الكتابة واضحة في حجم صغير.',
+  ),
+  booking(
+    15,
+    P,
+    'DELIVERED',
+    102,
+    people.sara,
+    75,
+    'عندي دراستان عن واجهات عربية وأحتاج رأياً في ترتيب الصور والنصوص.',
+  ),
+  booking(
+    16,
+    P,
+    'COMPLETED',
+    101,
+    people.reem,
+    24 * 24,
+    'هذه هوية نادي محادثة أسبوعي، وأحتاج نسخة مناسبة للطباعة المنزلية.',
+  ),
+  booking(
+    17,
+    P,
+    'DISPUTED',
+    102,
+    people.samer,
+    8 * 24,
+    'أريد مراجعة صفحة تعرض نماذج الأغلفة التي صممتها لتسجيلاتي.',
+  ),
+  booking(
+    18,
+    P,
+    'RESOLVED',
+    101,
+    people.yousef,
+    17 * 24,
+    'مطلوب شعار للبودكاست بالألوان نفسها المستخدمة في الغلاف الحالي.',
+  ),
+  booking(
+    19,
+    P,
+    'DECLINED',
+    102,
+    people.reem,
+    45 * 24,
+    'أقدر أحضر صباح الخميس فقط، هل يناسبك هذا الوقت؟',
+  ),
+  booking(
+    20,
+    P,
+    'CANCELLED',
+    101,
+    people.ziad,
+    60 * 24,
+    'كنا نجهّز هوية لمقهى جديد، لكن الافتتاح تأجّل.',
+  ),
+];

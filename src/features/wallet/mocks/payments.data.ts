@@ -1,16 +1,18 @@
+import { paidPurchases } from '@/mocks/transactions';
+import { daysAgo, people } from '@/mocks/people';
 import type { Payment, PaymentStatus, PointPackage } from '../schemas/payment.schema';
 
 /** What a fake gateway / admin decides: the final status of a payment. */
 export type MockOutcome = Exclude<PaymentStatus, 'PENDING' | 'PENDING_VERIFICATION'>;
 
-const MEMBER_ID = '3f6c2a9e-8b1d-4c7a-9e2f-1a2b3c4d5e6f';
+const MEMBER_ID = people.member.id;
 
 /** Mock accounts that can't buy yet (see `features/auth/mocks/auth.data.ts`). */
 export const mockBuyBlocks: Record<string, 'EMAIL_NOT_VERIFIED' | 'PHONE_REQUIRED'> = {
   // unverified@skillloop.test
-  '5c2e8f1a-7d4b-4a9e-b3c6-8e1f2a3b4c5d': 'EMAIL_NOT_VERIFIED',
+  [people.unverified.id]: 'EMAIL_NOT_VERIFIED',
   // google@skillloop.test (no phone)
-  '7e4a1b9c-2d6f-4c8e-a5b7-1c9d3e5f7a2b': 'PHONE_REQUIRED',
+  [people.google.id]: 'PHONE_REQUIRED',
 };
 
 /** Initial packages: Starter 150 = $15, Growth 300 = $25, Scale 600 = $45. */
@@ -79,11 +81,12 @@ const [starter, growth, scale] = mockPackages;
 /** Fake payments per member id, newest first (accounts in `features/auth/mocks/auth.data.ts`). */
 export const mockPayments: Record<string, Payment[]> = {
   [MEMBER_ID]: [
-    mockPayment('e5f6a7b8-3402-4c1d-8e2f-3a4b5c6d7e8f', scale, 'PENDING', '2026-12-02T06:55:00Z'),
-    mockPayment('c9d0e1f2-3391-4c1d-8e2f-3a4b5c6d7e8f', growth, 'PAID', '2026-11-27T10:04:00Z'),
-    mockPayment('a1b2c3d4-3388-4c1d-8e2f-3a4b5c6d7e8f', growth, 'FAILED', '2026-11-27T09:58:00Z'),
-    mockPayment('f3e4d5c6-3370-4c1d-8e2f-3a4b5c6d7e8f', starter, 'EXPIRED', '2026-11-10T16:30:00Z'),
-    mockPayment('b1a2c3d4-0001-4a5b-8c6d-7e8f9a0b1c2d', starter, 'PAID', '2026-10-28T13:04:00Z'),
+    mockPayment('e5f6a7b8-3402-4c1d-8e2f-3a4b5c6d7e8f', scale, 'PENDING', daysAgo(1 / 48)),
+    mockPayment('a1b2c3d4-3388-4c1d-8e2f-3a4b5c6d7e8f', growth, 'FAILED', daysAgo(86)),
+    mockPayment('f3e4d5c6-3370-4c1d-8e2f-3a4b5c6d7e8f', starter, 'EXPIRED', daysAgo(112)),
+    ...paidPurchases.map(({ id, date, packageCode }) =>
+      mockPayment(id, packageCode === 'GROWTH' ? growth : starter, 'PAID', date),
+    ),
   ],
 };
 

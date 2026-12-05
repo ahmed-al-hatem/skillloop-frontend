@@ -1,3 +1,9 @@
+import { adminBookings } from '@/mocks/admin-bookings';
+import { adminDisputes } from '@/mocks/admin-disputes';
+import { categorySuggestions } from '@/mocks/category-suggestions';
+import { MOCK_DAY, roster } from '@/mocks/people';
+import { isMockServiceVisible, mockServices } from '@/mocks/services';
+import { seededTransactions } from '@/mocks/transactions';
 import { AdminDashboardSchema, type AdminDashboard } from '../schemas/dashboard.schema';
 
 const HOUR = 60 * 60 * 1000;
@@ -31,45 +37,78 @@ function buildTrend(
   };
 }
 
-/**
- * A busy day: numbers match the design (82% completion, 7 open disputes, 3 over 48h, oldest 61h).
- * Parsed with the schema so the fixture can never drift from it.
- */
+/** Today's overview, derived from the same fixtures as the admin tables. */
 export function buildDashboardFixture(now = Date.now()): AdminDashboard {
+  const bookingsByStatus: AdminDashboard['bookingsByStatus'] = {};
+  const activeMembers = new Set<string>();
+  let newBookings7d = 0;
+  for (const { status, createdAt, receiver, provider } of adminBookings) {
+    bookingsByStatus[status] = (bookingsByStatus[status] ?? 0) + 1;
+    const age = now - Date.parse(createdAt);
+    if (age <= 7 * MOCK_DAY) newBookings7d++;
+    if (age <= 30 * MOCK_DAY) {
+      activeMembers.add(receiver.id);
+      activeMembers.add(provider.id);
+    }
+  }
+
+  const holdings = Object.values(seededTransactions).map((history) => history[0]);
+  const pointsHeldTotal = holdings.reduce(
+    (sum, transaction) => sum + (transaction?.heldAfter ?? 0),
+    0,
+  );
+  const pointsInCirculation = holdings.reduce(
+    (sum, transaction) => sum + (transaction?.availableAfter ?? 0) + (transaction?.heldAfter ?? 0),
+    0,
+  );
+  const activeMembers30d = activeMembers.size;
+  const pointsPerActiveMember = activeMembers30d ? pointsInCirculation / activeMembers30d : 0;
+  const pointsHeldRatio = pointsInCirculation ? (pointsHeldTotal / pointsInCirculation) * 100 : 0;
+
+  const open = adminDisputes.filter(({ status }) => status === 'OPEN');
+  const openDisputes = open.length;
+  const oldestOpenDisputeAt = open.map(({ createdAt }) => createdAt).sort()[0] ?? null;
+  const openDisputesOver48h = open.filter(
+    ({ createdAt }) => now - Date.parse(createdAt) >= 48 * HOUR,
+  ).length;
+  const completed = bookingsByStatus.COMPLETED ?? 0;
+  const finished = completed + (bookingsByStatus.CANCELLED ?? 0) + (bookingsByStatus.RESOLVED ?? 0);
+  const completionRate = finished ? Math.round((completed / finished) * 100) : 0;
+
   return AdminDashboardSchema.parse({
-    members: { total: 2140, verified: 1010, suspended: 3 },
-    activeServices: 860,
-    bookingsByStatus: {
-      PENDING: 42,
-      ACCEPTED: 31,
-      RESOLVED: 58,
-      DELIVERED: 19,
-      COMPLETED: 412,
-      DISPUTED: 7,
-      CANCELLED: 36,
-      DECLINED: 14,
+    members: {
+      total: roster.length,
+      verified: roster.filter(({ emailVerified }) => emailVerified).length,
+      suspended: roster.filter(({ suspended }) => suspended).length,
     },
-    openDisputes: 7,
-    pendingSuggestions: 12,
-    pointsInCirculation: 46920,
-    activeMembers30d: 1284,
-    pointsPerActiveMember: 36.5,
-    completionRate: 82,
-    newBookings7d: 96,
-    pointsHeldTotal: 9380,
-    pointsHeldRatio: 20,
-    inflationNote: 'حد التنبيه سيتغيّر: المجاني للعضو الجديد 330 بدل 60',
+    activeServices: mockServices.filter(isMockServiceVisible).length,
+    bookingsByStatus,
+    openDisputes,
+    pendingSuggestions: categorySuggestions.filter(({ status }) => status === 'PENDING').length,
+    pointsInCirculation,
+    activeMembers30d,
+    pointsPerActiveMember,
+    completionRate,
+    newBookings7d,
+    pointsHeldTotal,
+    pointsHeldRatio,
+    inflationNote: 'زاد متوسط النقاط بعد شراء باقتين وترحيل أرصدة من برنامج التبادل المحلي.',
     trends: {
-      activeMembers30d: buildTrend(now, 1284, 8, 'good', [11, 0.6, 14]),
-      completionRate: buildTrend(now, 82, 3, 'good', [37, 0.25, 12]),
-      newBookings7d: buildTrend(now, 96, 12, 'good', [53, 0.5, 22]),
-      pointsInCirculation: buildTrend(now, 46920, 5, 'neutral', [71, 0.35, 10]),
-      pointsPerActiveMember: buildTrend(now, 36.5, 21, 'bad', [89, 0.9, 12]),
-      openDisputes: buildTrend(now, 7, -22, 'good', [97, -0.4, 26]),
+      activeMembers30d: buildTrend(now, activeMembers30d, 8, 'good', [11, 0.6, 14]),
+      completionRate: buildTrend(now, completionRate, 3, 'good', [37, 0.25, 12]),
+      newBookings7d: buildTrend(now, newBookings7d, 12, 'good', [53, 0.5, 22]),
+      pointsInCirculation: buildTrend(now, pointsInCirculation, 5, 'neutral', [71, 0.35, 10]),
+      pointsPerActiveMember: buildTrend(now, pointsPerActiveMember, 21, 'bad', [89, 0.9, 12]),
+      openDisputes: buildTrend(now, openDisputes, -22, 'good', [97, -0.4, 26]),
     },
-    openDisputesOver48h: 3,
-    oldestOpenDisputeAt: new Date(now - 61 * HOUR).toISOString(),
-    alerts: { lowCompletion: false, inflation: true, highHeldRatio: false, disputes: true },
+    openDisputesOver48h,
+    oldestOpenDisputeAt,
+    alerts: {
+      lowCompletion: completionRate < 70,
+      inflation: true,
+      highHeldRatio: pointsHeldRatio >= 30,
+      disputes: openDisputes > 0,
+    },
     generatedAt: new Date(now).toISOString(),
   });
 }

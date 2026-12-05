@@ -1,0 +1,243 @@
+import type { Review } from '@/features/reviews';
+import { daysAgo, people, toUserSummary, type MockPerson } from './people';
+import { serviceId } from './services';
+
+const uuid = (prefix: string, n: number) => `${prefix}-${String(n).padStart(12, '0')}`;
+
+function review(
+  n: number,
+  service: number,
+  who: MockPerson,
+  rating: number,
+  comment: string | null,
+  createdAt: string,
+): Review {
+  return {
+    id: uuid('e7a3c9d0-2b5f-4a1e-9c84', n),
+    bookingId: uuid('b1f4d6a8-3e2c-4b7d-a905', n),
+    serviceId: serviceId(service),
+    reviewerRole: 'RECEIVER',
+    reviewer: toUserSummary(who),
+    rating,
+    comment,
+    createdAt,
+  };
+}
+
+function memberReview(
+  n: number,
+  reviewerRole: Review['reviewerRole'],
+  who: MockPerson,
+  rating: number,
+  comment: string | null,
+  createdAt: string,
+  service = 101,
+): Review {
+  return {
+    id: uuid('f2b8d4c6-9a1e-4c3b-8d57', n),
+    bookingId: uuid('a6e2c8f4-1d3b-4e9a-b2c7', n),
+    serviceId: serviceId(service),
+    reviewerRole,
+    reviewer: toUserSummary(who),
+    rating,
+    comment,
+    createdAt,
+  };
+}
+
+const marketReviews = [
+  review(
+    1,
+    1,
+    people.rana,
+    5,
+    'جلسة مرتبة وواضحة جداً. فهمت كيف أستخدم أدوات الذكاء الاصطناعي بشغلي اليومي، وليث كان صبور وجاوب على كل أسئلتي.',
+    daysAgo(31),
+  ),
+  review(
+    2,
+    1,
+    people.kareem,
+    3,
+    'الجزء الأول مفيد، بس تمنّيت نطبّق الأمر على ملف من شغلي.',
+    daysAgo(47),
+  ),
+  review(
+    3,
+    2,
+    people.salma,
+    5,
+    'خطة محتوى عملية لصفحة مشروعي، مع أمثلة جاهزة للتطبيق. حسّيت إن النقاط اللي دفعتها كانت بمكانها تماماً.',
+    daysAgo(39),
+  ),
+  review(
+    4,
+    3,
+    people.yazan,
+    5,
+    'استلمت الرسومات بالموعد المتفق عليه وبجودة عالية، والتعديل الوحيد اللي طلبته انعمل بسرعة.',
+    daysAgo(55),
+  ),
+  review(
+    5,
+    3,
+    people.aya,
+    2,
+    'وصل المخطط متأخراً يوم، والقياسات في النسخة الأولى لم تطابق اللي أرسلتها. اضطررت أطلب تصحيح قبل ما أقدر أطبعه.',
+    daysAgo(87),
+  ),
+  review(
+    6,
+    2,
+    people.tala,
+    5,
+    'شرح عملي ومباشر، وطبّقت الخطة على صفحتي من نفس الأسبوع.',
+    daysAgo(79),
+  ),
+  review(7, 4, people.basel, 5, 'ريم صبورة جداً، صرت أتكلم بثقة أكبر من أول جلسة.', daysAgo(43)),
+  review(
+    8,
+    4,
+    people.aya,
+    3,
+    'المحادثة كويسة، بس الوقت المخصص لتصحيح اللفظ كان قصير.',
+    daysAgo(67),
+  ),
+  review(9, 5, people.fadi, 4, 'بداية حلوة مع العود، بس كنت حابب وقت أطول للتمرين.', daysAgo(12)),
+  review(
+    10,
+    6,
+    people.mona,
+    5,
+    'الشعار طلع أحلى مما تخيلت، والملفات وصلت كاملة ومرتبة.',
+    daysAgo(27),
+  ),
+  review(11, 6, people.fadi, 5, 'تعامل راقٍ وسرعة بالتعديلات.', daysAgo(12)),
+  review(12, 6, people.rana, 4, null, daysAgo(95)),
+  review(
+    13,
+    7,
+    people.khaled,
+    5,
+    'أفضل مقدمة لتحليل البيانات حضرتها، والمشروع العملي فرق كثير.',
+    daysAgo(35),
+  ),
+  review(14, 7, people.noura, 5, 'شرح واضح مع أمثلة من بيانات حقيقية.', daysAgo(59)),
+  review(
+    15,
+    8,
+    people.samer,
+    5,
+    'راجعت معي كل شاشة بالتفصيل، وطلعت بقائمة تحسينات واضحة جداً.',
+    daysAgo(19),
+  ),
+  review(
+    16,
+    8,
+    people.reem,
+    4,
+    'استفدت كثيراً من الملاحظات على تجربة المستخدم في مشروعي.',
+    daysAgo(47),
+  ),
+  review(17, 8, people.dana, 5, null, daysAgo(12)),
+  review(
+    18,
+    9,
+    people.yousef,
+    5,
+    'منشورات متناسقة وجاهزة للنشر، وملفات المصدر سهلة التعديل.',
+    daysAgo(23),
+  ),
+  review(
+    19,
+    9,
+    people.salma,
+    3,
+    'المنشورات مرتبة، لكن نسخة القصص كان فيها نص صغير على الجوال.',
+    daysAgo(51),
+  ),
+  review(
+    20,
+    10,
+    people.mariam,
+    5,
+    'العرض صار أوضح بكثير، والرسوم البيانية مبسطة وجميلة.',
+    daysAgo(31),
+  ),
+  review(21, 11, people.basel, 5, 'الصفحة سريعة ومتجاوبة، وشرح النشر كان مفيداً.', daysAgo(27)),
+  review(22, 12, people.tala, 5, 'ملاحظات دقيقة على الكود ساعدتني أحسّن الأداء فعلاً.', daysAgo(39)),
+  review(
+    23,
+    13,
+    people.aya,
+    5,
+    'المحاكاة كانت قريبة جداً من الاختبار الحقيقي، وحصلت على الدرجة اللي بدي ياها.',
+    daysAgo(23),
+  ),
+  review(24, 13, people.yazan, 5, null, daysAgo(55)),
+  review(25, 14, people.suspended, 5, 'ترجمة دقيقة وبلغة سليمة، ووصلت قبل الموعد.', daysAgo(35)),
+  review(26, 15, people.nader, 5, 'وجبات سهلة وصحية فعلاً، صرت أحضّرها كل أسبوع.', daysAgo(31)),
+  review(27, 16, people.samer, 4, 'العجينة طلعت ممتازة من أول مرة.', daysAgo(27)),
+  review(28, 17, people.ahmad, 4, 'خطة واضحة ومنظمة ساعدتني أقدّم على الحاضنة.', daysAgo(19)),
+  review(29, 18, people.reem, 4, null, daysAgo(23)),
+  review(
+    30,
+    19,
+    people.sara,
+    5,
+    'الحملة جابت نتائج أفضل من حملاتي السابقة، والتقرير كان واضح.',
+    daysAgo(19),
+  ),
+  review(31, 20, people.tala, 5, 'صوت احترافي ونبرة مناسبة تماماً للفيديو.', daysAgo(23)),
+  review(32, 21, people.ziad, 4, 'تمارين مفيدة وسمعت الفرق بصوتي بنفس الجلسة.', daysAgo(15)),
+  review(33, 23, people.kareem, 4, null, daysAgo(11)),
+];
+
+const memberReviews: Review[] = [
+  memberReview(1, 'RECEIVER', people.basel, 5, 'سريع ودقيق، والتزم بالموعد.', daysAgo(19)),
+  memberReview(
+    2,
+    'PROVIDER',
+    people.mariam,
+    5,
+    'وصلت القياسات قبل ما أبدأ، وكان ردّه سريعاً لما طلبت توضيحاً عن اتجاه الباب.',
+    daysAgo(27),
+    3,
+  ),
+  memberReview(
+    3,
+    'RECEIVER',
+    people.salma,
+    5,
+    'الشعار طلع أحلى مما تخيلت، وشرح لي سبب كل اختيار بالألوان والخط. أنصح فيه بقوة.',
+    daysAgo(39),
+  ),
+  memberReview(4, 'RECEIVER', people.yazan, 5, null, daysAgo(47)),
+  memberReview(5, 'PROVIDER', people.laith, 5, 'متعلّم ملتزم ومحضّر أسئلته مسبقاً.', daysAgo(55), 1),
+  memberReview(
+    6,
+    'RECEIVER',
+    people.kareem,
+    4,
+    'النتيجة منيحة، احتجنا تعديل إضافي حتى يبين الخط بالحجم الصغير.',
+    daysAgo(58),
+  ),
+  memberReview(7, 'RECEIVER', people.tala, 5, 'تعامل راقٍ وتسليم قبل الموعد.', daysAgo(58)),
+  memberReview(8, 'RECEIVER', people.samer, 5, null, daysAgo(58)),
+  memberReview(9, 'PROVIDER', people.reem, 5, 'تواصل واضح وتأكيد سريع للاستلام.', daysAgo(58), 4),
+  memberReview(10, 'RECEIVER', people.rana, 5, 'ملفات مرتبة وجاهزة للطباعة مباشرة.', daysAgo(58)),
+  memberReview(11, 'RECEIVER', people.fadi, 5, null, daysAgo(16)),
+  memberReview(
+    12,
+    'RECEIVER',
+    people.aya,
+    5,
+    'انتبه للتفاصيل الصغيرة، ونسخة الأبيض والأسود طلعت واضحة حتى على الورق العادي.',
+    daysAgo(58),
+  ),
+];
+
+export const seededReviews = [...marketReviews, ...memberReviews];
+export const seededServiceReviews = seededReviews.filter(
+  ({ reviewerRole }) => reviewerRole === 'RECEIVER',
+);
