@@ -15,7 +15,7 @@ export function PopularSkillsSection() {
         <div className="relative mx-auto flex max-w-[1312px] flex-col items-center gap-2 px-4 py-6 text-center sm:px-6 md:py-8 lg:px-4">
           <h2
             id="popular-skills-title"
-            className="text-2xl font-bold tracking-tight text-foreground md:text-4xl md:leading-[50px]"
+            className="text-xl font-bold tracking-tight text-foreground md:text-3xl md:leading-[42px]"
           >
             المهارات الأكثر طلباً
           </h2>

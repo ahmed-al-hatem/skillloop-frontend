@@ -203,10 +203,16 @@ export function ServiceWizardDialog({ service, onClose }: ServiceWizardDialogPro
             <Button variant="ghost" onClick={guard.requestClose} disabled={pending}>
               إلغاء
             </Button>
+            {/* Distinct keys: React must not reuse the «التالي» button as the submit one. Reusing it
+                turns it into `type="submit"` during the click that opens step 3, and the browser
+                then submits the form, publishing the service before a price is chosen. */}
             {step < 3 ? (
-              <Button onClick={() => void next()}>التالي</Button>
+              <Button key="next" onClick={() => void next()}>
+                التالي
+              </Button>
             ) : (
               <Button
+                key="submit"
                 type="submit"
                 form="service-wizard-form"
                 isLoading={pending}

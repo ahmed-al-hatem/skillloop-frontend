@@ -43,7 +43,7 @@ export function ServiceCard({ service, href, showProvider = true }: ServiceCardP
         </span>
       </div>
 
-      <h3 className="line-clamp-2 min-h-14 text-lg leading-7 font-bold" title={service.title}>
+      <h3 className="line-clamp-2 min-h-14 text-base leading-7 font-bold" title={service.title}>
         {service.title}
       </h3>
 
@@ -70,8 +70,8 @@ export function ServiceCard({ service, href, showProvider = true }: ServiceCardP
           to={href}
           preventScrollReset
           className={cn(
-            'inline-flex h-9 shrink-0 items-center justify-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground',
-            'transition-colors duration-micro group-hover:bg-primary/90 focus-visible:outline-none',
+            'inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-current px-4 text-sm font-bold text-primary',
+            'transition-colors duration-micro group-hover:bg-accent focus-visible:outline-none',
             // Stretch the click area over the whole card.
             'after:absolute after:inset-0 after:rounded-[20px]',
           )}

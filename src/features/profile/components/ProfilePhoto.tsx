@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import type { Me } from '@/features/auth';
 import { toApiError } from '@/shared/api/client';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { DangerConfirmDialog } from '@/shared/components/DangerConfirmDialog';
 import { Avatar } from '@/shared/components/ui/Avatar';
 import { Spinner } from '@/shared/components/ui/Spinner';
 import { useToast } from '@/shared/hooks/useToast';
@@ -135,12 +135,9 @@ export function ProfilePhoto({ user }: ProfilePhotoProps) {
         />
       )}
 
-      <ConfirmDialog
+      <DangerConfirmDialog
         open={confirmRemove}
         onOpenChange={setConfirmRemove}
-        risk="medium"
-        iconTone="danger"
-        confirmVariant="destructive"
         title="إزالة صورتك؟"
         description="سيظهر الحرف الأول من اسمك مكانها."
         confirmLabel="إزالة الصورة"

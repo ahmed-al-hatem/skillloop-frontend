@@ -22,10 +22,10 @@ export function LeaderCard({ leader }: LeaderCardProps) {
           className="size-[100px] shrink-0 text-4xl"
         />
         <div className="flex min-w-0 flex-col gap-2">
-          <h3 className="text-2xl leading-[34px] font-bold tracking-tight text-balance text-foreground">
+          <h3 className="text-xl leading-7 font-bold tracking-tight text-balance text-foreground">
             {leader.name}
           </h3>
-          <p className="text-lg leading-6 text-foreground">{leader.skill}</p>
+          <p className="text-base leading-6 text-foreground">{leader.skill}</p>
         </div>
       </div>
       <Link
@@ -33,7 +33,7 @@ export function LeaderCard({ leader }: LeaderCardProps) {
         to={`?${new URLSearchParams({ leader: leader.slug })}`}
         preventScrollReset
         aria-label={`عرض تفاصيل ${leader.name}`}
-        className="inline-flex h-[47px] w-full items-center justify-center gap-2 rounded-[14px] px-4 text-lg leading-6 font-bold text-primary transition-colors hover:bg-accent"
+        className="inline-flex h-[47px] w-full items-center justify-center gap-2 rounded-[14px] px-4 text-base leading-6 font-bold text-primary transition-colors hover:bg-accent"
       >
         عرض التفاصيل
         <img src={arrowLeftUrl} alt="" aria-hidden="true" className="size-4 ltr:rotate-180" />

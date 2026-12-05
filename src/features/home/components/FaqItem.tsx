@@ -25,7 +25,7 @@ export function FaqItem({ faq, isOpen, onToggle }: FaqItemProps) {
           aria-expanded={isOpen}
           aria-controls={panelId}
           onClick={onToggle}
-          className="flex min-h-[71px] w-full items-center justify-between gap-4 px-5 py-4 text-start text-lg leading-6 font-bold text-foreground transition-colors hover:bg-primary/5 md:px-8"
+          className="flex min-h-[71px] w-full items-center justify-between gap-4 px-5 py-4 text-start text-base leading-6 font-bold text-foreground transition-colors hover:bg-primary/5 md:px-8"
         >
           <span>{faq.question}</span>
           <img

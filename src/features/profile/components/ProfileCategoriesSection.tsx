@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { DangerConfirmDialog } from '@/shared/components/DangerConfirmDialog';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { useToast } from '@/shared/hooks/useToast';
@@ -64,12 +64,9 @@ export function ProfileCategoriesSection() {
 
       {adding && <AddProfileCategoryDialog items={items} onClose={() => setAdding(false)} />}
 
-      <ConfirmDialog
+      <DangerConfirmDialog
         open={Boolean(toDelete)}
         onOpenChange={(open) => !open && setToDelete(null)}
-        risk="medium"
-        iconTone="danger"
-        confirmVariant="destructive"
         title={toDelete ? `حذف «${profileCategoryName(toDelete)}»؟` : ''}
         description="سيُزال هذا التصنيف من ملفك."
         confirmLabel="حذف"

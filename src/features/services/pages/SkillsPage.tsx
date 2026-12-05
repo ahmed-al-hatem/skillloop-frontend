@@ -48,7 +48,7 @@ export function SkillsPage() {
     <div className="flex w-full flex-col pt-6 md:pt-10">
       <div className={cn(PAGE_WIDTH, 'pb-4')}>
         <header className="flex flex-col gap-5 sm:gap-6">
-          <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.4]">
+          <h1 className="text-2xl leading-tight font-bold tracking-tight sm:text-3xl lg:text-4xl lg:leading-[1.4]">
             المهارات والخدمات
           </h1>
           {/* Mobile and tablet: search · type + sort · categories (unchanged).
