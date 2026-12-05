@@ -132,11 +132,11 @@ export function CompleteProfileCard({ user }: CompleteProfileCardProps) {
       >
         <span
           aria-hidden="true"
-          className="absolute end-30 -top-27.5 size-55 rounded-full bg-primary-foreground/10"
+          className="absolute end-30 -top-27.5 size-55 animate-bubble-a rounded-full bg-primary-foreground/10"
         />
         <span
           aria-hidden="true"
-          className="absolute -end-15 -bottom-37.5 size-65 rounded-full bg-primary-foreground/7"
+          className="absolute -end-15 -bottom-37.5 size-65 animate-bubble-b rounded-full bg-primary-foreground/7"
         />
 
         <div className="relative flex min-w-0 flex-1 flex-col gap-2.5">

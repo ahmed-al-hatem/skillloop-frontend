@@ -245,6 +245,9 @@
   --animate-toast-progress: toast-progress var(--toast-auto-hide) linear forwards;
   /* Same bar for toasts with an action (Undo), which stay longer. */
   --animate-toast-progress-long: toast-progress var(--toast-auto-hide-long) linear forwards;
+  /* Decorative circles on the purple cards (balance, «أكمل ملفك»): a slow drift, two rhythms. */
+  --animate-bubble-a: bubble-a 14s ease-in-out infinite alternate;
+  --animate-bubble-b: bubble-b 18s ease-in-out infinite alternate;
 
   /* Brand fonts first; system fonts only as a fallback while they load. */
   --font-sans:
@@ -265,6 +268,16 @@
     from {
       opacity: 0;
       transform: translateY(18px) scale(0.95);
+    }
+  }
+  @keyframes bubble-a {
+    to {
+      transform: translate(-18px, 14px) scale(1.06);
+    }
+  }
+  @keyframes bubble-b {
+    to {
+      transform: translate(22px, -16px) scale(0.95);
     }
   }
   @keyframes toast-progress {
