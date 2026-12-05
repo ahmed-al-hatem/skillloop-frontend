@@ -63,6 +63,16 @@ gh pr create --base dev --fill   # أو افتحه من GitHub، عبّي الق
 
 بعدها زميلك بيراجع، بتعمل **Squash and merge** من GitHub، بتحذف الفرع، ومنرجع للخطوة 1.
 
+## روابط المعاينة (Vercel)
+
+مع كل push، Vercel بيبني التطبيق على **بيانات تجريبية** (`VITE_USE_MOCKS=true`، بلا باك إند):
+
+- **`dev`** إله دايماً نفس الرابط: `https://skillloop-frontend-git-dev-ahmed-al-hatems-projects.vercel.app`
+- **كل PR** إله رابط لحاله، وبوت Vercel بيحطه بالـ PR. جرّب التغيير عليه قبل ما تراجعه.
+- الروابط **عامة** (أي حدا معه الرابط بيفتحها)، وفيها بيانات تجريبية بس.
+
+الإعدادات بـ `vercel.json` (روابط الصفحات بتفتح `index.html`، ونفس headers الأمان اللي بـ `docker/nginx.conf`) وبمشروع Vercel (`VITE_USE_MOCKS`). البرودكشن لسا بيجي بس من صورة Docker تبع `main`.
+
 ## الإصدار للبرودكشن
 
 لما يصير `dev` جاهز ينزل:

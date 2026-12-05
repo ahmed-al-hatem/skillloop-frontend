@@ -61,6 +61,16 @@ gh pr create --base dev --fill   # or open it on GitHub; fill the template, "Clo
 
 Then your teammate reviews → you **Squash and merge** on GitHub → delete the branch → back to step 1.
 
+## Preview links (Vercel)
+
+Vercel builds the app on **mock data** (`VITE_USE_MOCKS=true`, no backend) for every push:
+
+- **`dev`** always has the same link: `https://skillloop-frontend-git-dev-ahmed-al-hatems-projects.vercel.app`
+- **Each PR** gets its own link, posted by the Vercel bot in the PR. Try the change there before you review it.
+- The links are **public** (anyone with the link can open them) and show only mock data.
+
+Settings live in `vercel.json` (app routes load `index.html`, same security headers as `docker/nginx.conf`) and in the Vercel project (`VITE_USE_MOCKS`). Production still comes only from `main`'s Docker image.
+
 ## Releasing to production
 
 When `dev` is ready to go live:
