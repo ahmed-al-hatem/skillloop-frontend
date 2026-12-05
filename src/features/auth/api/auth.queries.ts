@@ -25,6 +25,9 @@ import {
 
 export const meQueryKey = ['me'] as const;
 
+/** How often the check-email page asks whether the link was opened (here or on another device). */
+const VERIFICATION_POLL_MS = 4000;
+
 /** Stores the tokens and seeds the `me` cache with the returned user (login, register, Google). */
 function startSession(queryClient: QueryClient, { user, tokens }: AuthResponse) {
   tokenStorage.setTokens(tokens);
@@ -43,6 +46,23 @@ export function useCurrentUser() {
     queryKey: meQueryKey,
     queryFn: getMe,
     enabled: Boolean(tokenStorage.get()),
+  });
+}
+
+/**
+ * Polls `GET /me` while the member waits for the email link. A key of its own, so a failed poll
+ * never turns the shared `me` query into an error and swaps the page for an error screen.
+ */
+export function useEmailVerificationPoll(userId: string | undefined) {
+  return useQuery({
+    queryKey: ['email-verification', userId],
+    queryFn: getMe,
+    enabled: Boolean(userId),
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    refetchInterval: VERIFICATION_POLL_MS,
+    refetchOnWindowFocus: 'always',
   });
 }
 

@@ -1,23 +1,22 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { ApiRequestError } from '@/shared/api/client';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Spinner } from '@/shared/components/ui/Spinner';
 import { ROUTES } from '@/shared/constants/routes';
 import { withNext } from '@/shared/lib/next';
 import { tokenStorage } from '@/shared/lib/token-storage';
-import { useCurrentUser, useVerifyEmail } from '../api/auth.queries';
+import { getMe } from '../api/auth.api';
+import { meQueryKey, useCurrentUser, useVerifyEmail } from '../api/auth.queries';
 import { authStrings, getAuthErrorMessage } from '../auth.strings';
-import { WelcomePointsDialog } from '../components/WelcomePointsDialog';
+import { useEnterVerifiedHome } from '../hooks/useEnterVerifiedHome';
 import { markWelcomePending } from '../lib/welcomePending';
-import type { VerifyEmailResponse } from '../schemas/auth.schema';
 
 const strings = authStrings.verifyEmail;
 
 type VerifyResult =
-  | { status: 'pending' }
-  | { status: 'success'; data: VerifyEmailResponse }
-  | { status: 'error'; error: unknown };
+  { status: 'pending' } | { status: 'success' } | { status: 'error'; error: unknown };
 
 const linkButtonClass =
   'inline-flex h-12 w-full items-center justify-center rounded-md bg-primary px-6 font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
@@ -26,6 +25,8 @@ const linkButtonClass =
  * `/verify-email?token=ve_…` from the email link (`local-docs/api/email-links.md`, page 1).
  * Opens signed in or signed out. The token is read once, kept only in memory, removed from the
  * address bar and sent exactly once: it is single use, and StrictMode runs effects twice.
+ * Signed in to the verified account, it goes straight home. The welcome gift opens there, never
+ * here; opened signed out, it waits for the member's next visit to the home page.
  */
 export function VerifyEmailPage() {
   const [params] = useSearchParams();
@@ -33,9 +34,9 @@ export function VerifyEmailPage() {
   const signedIn = Boolean(tokenStorage.get());
   const me = useCurrentUser();
   const { mutateAsync } = useVerifyEmail();
-  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const enterHome = useEnterVerifiedHome();
   const [result, setResult] = useState<VerifyResult>({ status: 'pending' });
-  const [welcomeOpen, setWelcomeOpen] = useState(false);
   const sent = useRef(false);
 
   // `mutateAsync` + local state, not the mutation's own state: StrictMode's unmount/remount
@@ -44,16 +45,21 @@ export function VerifyEmailPage() {
   const send = () => {
     setResult({ status: 'pending' });
     mutateAsync(token).then(
-      (data) => {
-        // Signed in to the verified account: the welcome gift opens on the home page, where the
-        // coins can fly to the header balance. Otherwise it opens here.
-        if (data.welcomePointsGranted !== null && signedIn && me.data?.id === data.user.id) {
-          markWelcomePending(data.user.id);
-          void navigate(ROUTES.home, { replace: true });
+      async (data) => {
+        const welcome = data.welcomePointsGranted !== null;
+        // Asked now, not read from `me`: on a fresh page load it hasn't arrived yet when this
+        // callback is created.
+        const current = signedIn
+          ? await queryClient
+              .ensureQueryData({ queryKey: meQueryKey, queryFn: getMe })
+              .catch(() => undefined)
+          : undefined;
+        if (current?.id === data.user.id) {
+          enterHome(data.user, { welcome });
           return;
         }
-        setResult({ status: 'success', data });
-        setWelcomeOpen(data.welcomePointsGranted !== null);
+        if (welcome) markWelcomePending(data.user.id);
+        setResult({ status: 'success' });
       },
       (error: unknown) => {
         setResult({ status: 'error', error });
@@ -105,7 +111,9 @@ export function VerifyEmailPage() {
         <h1 className="text-lg font-semibold">{strings.verifying}</h1>
       </section>
     );
-  } else if (result.status === 'success' || alreadyVerified) {
+  } else if (alreadyVerified) {
+    content = <Navigate replace to={ROUTES.home} />;
+  } else if (result.status === 'success') {
     content = (
       <section className="flex flex-col items-center gap-4 text-center">
         <span className="flex size-14 items-center justify-center rounded-2xl bg-success-muted text-success">
@@ -169,13 +177,6 @@ export function VerifyEmailPage() {
     <>
       <meta name="referrer" content="no-referrer" />
       {content}
-      {result.status === 'success' && result.data.welcomePointsGranted !== null && (
-        <WelcomePointsDialog
-          open={welcomeOpen}
-          onOpenChange={setWelcomeOpen}
-          points={result.data.welcomePointsGranted}
-        />
-      )}
     </>
   );
 }
