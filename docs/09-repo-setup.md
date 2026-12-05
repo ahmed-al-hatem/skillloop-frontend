@@ -9,11 +9,13 @@ Done once by the repo owner. Tick the boxes as you go.
 - [ ] **Settings → Collaborators → Add people** → teammate's GitHub username (role: Write).
 - [ ] Replace `<teammate-username>` in `AGENTS.md` with their username (small PR).
 
-## 2. Protect `main`
+## 2. Protect `dev` and `main`
 
-**Settings → Branches → Add branch ruleset** (or classic _branch protection rule_) for `main`:
+Create `dev` from `main`, push it, and make it the default branch (**Settings → General → Default branch**) — done ✅ 2026-12-05.
 
-We use **light protection** (done ✅ 2026-11-26): it blocks mistakes without slowing the daily flow.
+**Settings → Branches → Add branch ruleset** (or classic _branch protection rule_), the same rules for `dev` and for `main`:
+
+We use **light protection** (`main` done ✅ 2026-11-26, `dev` ✅ 2026-12-05): it blocks mistakes without slowing the daily flow.
 
 - [x] Require a pull request before merging — required approvals: **0**
 - [x] Require status checks to pass → **`check`** — branch does _not_ have to be up to date
@@ -26,8 +28,9 @@ Want it stricter later? Set required approvals to **1** and tick "Require branch
 
 **Settings → General → Pull Requests:**
 
-- [ ] Allow **squash merging** only (untick merge commits and rebase merging); default message: _Pull request title_
-- [ ] **Automatically delete head branches**
+- [x] Allow **squash merging** (task PRs into `dev`); default message: _Pull request title_
+- [x] Allow **merge commits** (release PRs from `dev` to `main` only); untick rebase merging
+- [x] **Automatically delete head branches** — protected branches like `dev` are never deleted
 
 ## 4. Labels
 

@@ -1,15 +1,15 @@
 ---
 name: finish-task
-description: Finish a task in the SkillLoop frontend — run checks, commit, sync with main, push the branch and open a pull request with the template. Use when the user says "I'm done", "open a PR", "ship this", or invokes /finish-task. Never merges the PR.
+description: Finish a task in the SkillLoop frontend — run checks, commit, sync with dev, push the branch and open a pull request with the template. Use when the user says "I'm done", "open a PR", "ship this", or invokes /finish-task. Never merges the PR.
 ---
 
 # finish-task
 
-Goal: the user's work is committed on their branch, up to date with `main`, pushed, and a PR is open.
+Goal: the user's work is committed on their branch, up to date with `dev`, pushed, and a PR to `dev` is open.
 
 ## 1. Safety checks
 
-- `git branch --show-current`. If it is `main`: STOP. Explain, then offer to move the work to a new branch (`git switch -c feat/<N>-<name>`) — uncommitted changes move with it.
+- `git branch --show-current`. If it is `dev` or `main`: STOP. Explain, then offer to move the work to a new branch (`git switch -c feat/<N>-<name>`) — uncommitted changes move with it.
 - Find the issue number from the branch name (`feat/12-…` → 12). If none, ask.
 
 ## 2. Quality gate
@@ -23,11 +23,11 @@ Goal: the user's work is committed on their branch, up to date with `main`, push
   `feat(matching): add suggestions list`, `fix(auth): show server error on login`.
 - If docs were changed, confirm both `.md` and `.ar.md` versions were updated.
 
-## 4. Sync with main
+## 4. Sync with dev
 
 ```bash
 git fetch origin
-git merge origin/main
+git merge origin/dev
 ```
 
 - On conflicts: list the files, explain each conflict in plain words, propose a resolution, and **ask the user before finalizing** if both sides changed real logic. After resolving: `npm run check` again, then commit the merge.
@@ -36,7 +36,7 @@ git merge origin/main
 
 ```bash
 git push -u origin HEAD
-gh pr create --base main --title "<conventional title>" --body-file <tmp file>
+gh pr create --base dev --title "<conventional title>" --body-file <tmp file>
 ```
 
 - Build the body from `.github/pull_request_template.md`: what changed, `Closes #<N>`, how to test, checklist ticked honestly. Remind the user to add screenshots for UI changes.
@@ -48,4 +48,4 @@ PR URL, CI status (`gh pr checks`), and next step: wait for review; to address c
 
 ## Never
 
-- `git push --force`, merging the PR, pushing to `main`, or committing secrets.
+- `git push --force`, merging the PR, pushing to `dev` or `main`, opening a PR to `main` (releases only, when the user asks), or committing secrets.

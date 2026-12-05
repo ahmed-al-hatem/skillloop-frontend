@@ -6,9 +6,11 @@
 
 ## The model
 
-- `main` is **protected and always working**. Nobody pushes to it directly.
-- No `dev` branch (we're two people). Every task = **one issue** → **one short branch** from `main` → **one PR**.
-- PRs are merged with **Squash and merge**, then the branch is deleted.
+- Two branches live forever, both **protected**: nobody pushes to them directly.
+  - `dev` — where work is merged. It is the default branch, so new PRs target it.
+  - `main` — **production**. Each push to it builds the Docker image. It only takes release PRs from `dev`.
+- Every task = **one issue** → **one short branch** from `dev` → **one PR to `dev`**.
+- Task PRs are merged with **Squash and merge**, then the branch is deleted.
 
 ## Branch names
 
@@ -36,8 +38,8 @@ docs: describe wallet endpoints
 ## One task, start to finish
 
 ```bash
-# 1. Start from an up-to-date main
-git switch main
+# 1. Start from an up-to-date dev
+git switch dev
 git pull
 
 # 2. Open a branch for the task
@@ -47,30 +49,41 @@ git switch -c feat/12-matching-list
 git add .
 git commit -m "feat(matching): add suggestions list"
 
-# 4. Before the PR: bring in the latest main and solve conflicts on YOUR branch
+# 4. Before the PR: bring in the latest dev and solve conflicts on YOUR branch
 git fetch origin
-git merge origin/main
+git merge origin/dev
 npm run check
 
 # 5. Push and open the PR
 git push -u origin feat/12-matching-list
-gh pr create --fill        # or open it on GitHub; fill the template, "Closes #12"
+gh pr create --base dev --fill   # or open it on GitHub; fill the template, "Closes #12"
 ```
 
 Then your teammate reviews → you **Squash and merge** on GitHub → delete the branch → back to step 1.
+
+## Releasing to production
+
+When `dev` is ready to go live:
+
+1. Open a PR from `dev` to `main`: `gh pr create --base main --head dev --title "release: <date or summary>"`.
+2. Wait for `check` to pass.
+3. Merge it with **Create a merge commit** — never squash. A squashed release makes `main` and `dev` drift apart, and every next release conflicts.
+4. The push to `main` builds the new Docker image.
+
+**Hotfix** (production is broken and `dev` isn't ready): branch from `main` (`fix/<issue>-…`), PR to `main`, then right after open a PR from `main` to `dev` (merge commit) so the fix isn't lost in the next release.
 
 ## Golden rules
 
 - Keep PRs **small** (≈ under 400 lines) so they get reviewed fast.
 - **Don't work on the same file at the same time.** If you must, talk first.
-- If a branch lives more than a day, run `git merge origin/main` **every day**.
+- If a branch lives more than a day, run `git merge origin/dev` **every day**.
 - Never commit `.env` — only `.env.example`.
 - Never `git push --force`. Never rewrite history that is already pushed.
 - Merge, don't rebase (simpler and safer for a two-person team).
 
 ## Resolving a conflict
 
-1. `git merge origin/main` reports `CONFLICT in <file>`.
+1. `git merge origin/dev` reports `CONFLICT in <file>`.
 2. Open the file in VS Code — choose **Accept Current / Incoming / Both** for each block. Keep both sides when both are needed (common in `router.tsx`: keep both spread lines).
 3. `npm run check`, then:
    ```bash

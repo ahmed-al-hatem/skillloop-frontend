@@ -8,9 +8,11 @@
 
 ## الفكرة
 
-- `main` **محمي ودايماً شغّال**، وما حدا بيعمل push عليه مباشرة.
-- ما في فرع `dev` (لأننا شخصين). كل مهمة = **issue واحد**، و**فرع قصير** بيطلع من `main`، و**PR واحد**.
-- الـ PR بينعمله **Squash and merge** وبعدين بينحذف الفرع.
+- عنا فرعين دايمين، والاتنين **محميين**: ما حدا بيعمل push عليهم مباشرة.
+  - `dev`: هون بيندمج الشغل. هو الفرع الافتراضي، فأي PR جديد بيروح عليه.
+  - `main`: **البرودكشن**. كل push عليه بيبني صورة Docker. ما بيدخله إلا PRs إصدار من `dev`.
+- كل مهمة = **issue واحد**، و**فرع قصير** بيطلع من `dev`، و**PR واحد على `dev`**.
+- PR المهمة بينعمله **Squash and merge** وبعدين بينحذف الفرع.
 
 ## أسماء الفروع
 
@@ -38,8 +40,8 @@ docs: describe wallet endpoints
 ## الدورة الكاملة لمهمة
 
 ```bash
-# 1. ابدأ من main محدّث
-git switch main
+# 1. ابدأ من dev محدّث
+git switch dev
 git pull
 
 # 2. افتح فرع للمهمة
@@ -49,30 +51,41 @@ git switch -c feat/12-matching-list
 git add .
 git commit -m "feat(matching): add suggestions list"
 
-# 4. قبل ما تفتح PR: جيب آخر تحديثات main وحل أي conflict عندك بفرعك
+# 4. قبل ما تفتح PR: جيب آخر تحديثات dev وحل أي conflict عندك بفرعك
 git fetch origin
-git merge origin/main
+git merge origin/dev
 npm run check
 
 # 5. ارفع الفرع وافتح PR
 git push -u origin feat/12-matching-list
-gh pr create --fill        # أو افتحه من GitHub، عبّي القالب واكتب "Closes #12"
+gh pr create --base dev --fill   # أو افتحه من GitHub، عبّي القالب واكتب "Closes #12"
 ```
 
 بعدها زميلك بيراجع، بتعمل **Squash and merge** من GitHub، بتحذف الفرع، ومنرجع للخطوة 1.
+
+## الإصدار للبرودكشن
+
+لما يصير `dev` جاهز ينزل:
+
+1. افتح PR من `dev` لـ `main`: `gh pr create --base main --head dev --title "release: <التاريخ أو ملخص>"`.
+2. استنى لينجح `check`.
+3. ادمجه بـ **Create a merge commit**، مو squash أبداً. الإصدار المعمول squash بيخلي `main` و`dev` يتباعدوا، وكل إصدار بعده بيطلع فيه conflict.
+4. الـ push على `main` بيبني صورة Docker الجديدة.
+
+**تصليح مستعجل (hotfix)**، يعني البرودكشن خربان و`dev` مو جاهز: اطلع فرع من `main` (`fix/<issue>-…`)، وافتح PR على `main`، وبعده دغري افتح PR من `main` لـ `dev` (merge commit) مشان ما يضيع التصليح بالإصدار الجاي.
 
 ## قواعد ذهبية
 
 - خلّي الـ PR **صغير** (تقريباً أقل من 400 سطر) لينراجع بسرعة.
 - **لا تشتغلوا على نفس الملف بنفس الوقت.** وإذا اضطريتوا احكوا مع بعض قبل.
-- إذا طوّل الفرع أكتر من يوم، اعمل `git merge origin/main` **كل يوم**.
+- إذا طوّل الفرع أكتر من يوم، اعمل `git merge origin/dev` **كل يوم**.
 - `.env` ما بينرفع أبداً، بس `.env.example`.
 - ممنوع `git push --force`، وممنوع تعدّل تاريخ commits مرفوعة.
 - منستخدم merge مو rebase (أبسط وأأمن لفريق من شخصين).
 
 ## حل الـ conflict
 
-1. `git merge origin/main` بيقلك `CONFLICT in <file>`.
+1. `git merge origin/dev` بيقلك `CONFLICT in <file>`.
 2. افتح الملف بـ VS Code واختار لكل جزء **Accept Current** أو **Incoming** أو **Both**. خلّي الطرفين إذا الاتنين لازمين (متل `router.tsx`: خلّي سطري الـ spread).
 3. شغّل `npm run check`، وبعدين:
    ```bash

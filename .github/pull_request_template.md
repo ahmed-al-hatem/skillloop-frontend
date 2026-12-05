@@ -17,7 +17,7 @@ Closes #
 ## Author checklist / قبل ما تطلب مراجعة
 
 - [ ] `npm run check` passes locally
-- [ ] Branch is up to date with `main` (`git merge origin/main`)
+- [ ] Branch is up to date with `dev` (`git merge origin/dev`)
 - [ ] PR is small (≈ under 400 lines) and does one thing
 - [ ] UI works in RTL and on a narrow (mobile) screen
 - [ ] Loading / error / empty states handled
