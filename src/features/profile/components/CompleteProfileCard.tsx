@@ -35,8 +35,8 @@ export type CompleteProfileCardProps = {
 /**
  * «أكمل ملفك» (design `ProfileTabsV3`): 5 things that make a profile trustworthy, counted here
  * from data we already have (plan §2.1 #12, not a server number). A purple card with the
- * progress and a shortcut to the first missing step, and beside it «خطوتك التالية» with every
- * missing step and what is already done. When all are done: «ملفك مكتمل».
+ * progress and a shortcut to the first missing step, and beside it «خطوتك التالية»: that step,
+ * the other missing ones as small chips («بعدها»), and what is already done («أنجزت»). When all are done: «ملفك مكتمل».
  */
 export function CompleteProfileCard({ user }: CompleteProfileCardProps) {
   const [editing, setEditing] = useState(false);
@@ -121,7 +121,7 @@ export function CompleteProfileCard({ user }: CompleteProfileCardProps) {
     );
   }
 
-  const next = todo[0];
+  const [next, ...later] = todo;
   const pct = Math.round((doneCount / total) * 100);
 
   return (
@@ -210,35 +210,47 @@ export function CompleteProfileCard({ user }: CompleteProfileCardProps) {
 
       <section
         aria-labelledby="next-step-title"
-        className={cn(card, 'flex flex-col gap-3 px-5 py-4.5')}
+        className={cn(card, 'flex flex-col justify-center gap-3 px-5 py-4.5')}
       >
         <h2 id="next-step-title" className="text-base font-bold">
           خطوتك التالية
         </h2>
-        <ul className="flex flex-col gap-2">
-          {todo.map((item) => (
-            <li
-              key={item.key}
-              className="flex items-center gap-3 rounded-[14px] bg-accent px-3 py-2.5"
-            >
-              <span
-                aria-hidden="true"
-                className="flex size-8.5 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-foreground"
-              >
-                <ProfileIcon d={ICONS[item.key]} className="stroke-[2.2]" />
-              </span>
-              <span className="flex-1 text-sm font-bold">{item.todo}</span>
-              <button
-                type="button"
-                onClick={item.go}
-                aria-label={`${item.cta} · ${item.todo}`}
-                className="rounded-lg px-2 py-1 text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                {item.cta}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="flex items-center gap-3 rounded-[14px] bg-accent px-3 py-2.5">
+          <span
+            aria-hidden="true"
+            className="flex size-8.5 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-foreground"
+          >
+            <ProfileIcon d={ICONS[next.key]} className="stroke-[2.2]" />
+          </span>
+          <span className="flex-1 text-sm font-bold">{next.todo}</span>
+          <button
+            type="button"
+            onClick={next.go}
+            aria-label={`${next.cta} · ${next.todo}`}
+            className="rounded-lg px-2 py-1 text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {next.cta}
+          </button>
+        </div>
+        {later.length > 0 && (
+          <>
+            <h3 className="text-[12.5px] font-normal text-muted-foreground">بعدها</h3>
+            <ul className="-mt-1 flex flex-wrap gap-2">
+              {later.map((item) => (
+                <li key={item.key}>
+                  <button
+                    type="button"
+                    onClick={item.go}
+                    className="inline-flex h-7.5 items-center gap-1.5 rounded-full border border-border bg-surface-raised ps-2 pe-2.5 text-[12.5px] font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <ProfileIcon d={ICONS[item.key]} className="size-3.5 text-primary" />
+                    {item.todo}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         {done.length > 0 && (
           <>
             <h3 className="text-[12.5px] font-normal text-muted-foreground">أنجزت</h3>
