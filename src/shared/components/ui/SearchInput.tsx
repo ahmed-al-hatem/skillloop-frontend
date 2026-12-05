@@ -13,7 +13,7 @@ export type SearchInputProps = Omit<
   /** Accessible name; visually hidden (the design shows the icon + placeholder only). */
   label: string;
   delay?: number;
-  /** `large`: the public-site search bar (skills page design: 47px, tinted, 18px text). */
+  /** `large`: the public-site search bar (skills page design: 47px, tinted, 16px text). */
   appearance?: keyof typeof appearances;
 };
 
@@ -26,7 +26,7 @@ const appearances = {
   large: {
     box: 'h-12 rounded-[14px] border-input bg-band ps-6 pe-2',
     icon: 'size-6',
-    input: 'text-base sm:text-lg',
+    input: 'text-base',
   },
 } as const;
 

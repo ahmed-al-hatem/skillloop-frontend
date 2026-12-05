@@ -18,14 +18,14 @@ export function HowItWorksSection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 hidden xl:block"
       >
-        <div className="absolute start-[-83px] top-[72px] flex h-[148px] w-[212px] items-center justify-center">
+        <div className="absolute start-[-140px] top-[72px] flex h-[148px] w-[212px] items-center justify-center 2xl:start-[-83px]">
           <img
             src={decorStartUrl}
             alt=""
             className="h-[95px] w-[193px] max-w-none rotate-[17.28deg]"
           />
         </div>
-        <div className="absolute end-[-47px] top-[238px] z-10 flex h-[155px] w-[222px] items-center justify-center">
+        <div className="absolute end-[-160px] top-[238px] z-10 flex h-[155px] w-[222px] items-center justify-center 2xl:end-[-47px]">
           <img
             src={decorEndUrl}
             alt=""
@@ -36,8 +36,8 @@ export function HowItWorksSection() {
 
       <SectionHeading id="how-it-works-title" title="كيف تعمل SKILL LOOP؟" />
 
-      {/* Figma: 4 steps of 229px with a 16px gap; the arrows sit over the gaps, so they take no width. */}
-      <ol className="mx-auto mt-4 grid max-w-[966px] grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
+      {/* 4 steps with a 64px gap on desktop; the arrows sit over the gaps, so they take no width. */}
+      <ol className="mx-auto mt-8 grid max-w-[1140px] grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-16">
         {HOW_IT_WORKS_STEPS.map((step, index) => (
           <li
             key={step.title}
@@ -46,7 +46,7 @@ export function HowItWorksSection() {
             {index > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute -start-[39px] top-[40px] hidden size-[62px] items-center justify-center rounded-full bg-surface/10 lg:flex"
+                className="absolute -start-[63px] top-[40px] hidden size-[62px] items-center justify-center rounded-full bg-surface/10 lg:flex"
               >
                 <img src={stepArrowUrl} alt="" className="size-[35px] rtl:rotate-180" />
               </span>
@@ -57,7 +57,7 @@ export function HowItWorksSection() {
               aria-hidden="true"
               className="size-[100px] lg:size-[120px]"
             />
-            <span className="max-w-[160px] text-lg leading-6 font-bold text-foreground lg:max-w-none">
+            <span className="max-w-[160px] text-base leading-6 font-bold text-foreground lg:max-w-none">
               {step.title}
             </span>
           </li>

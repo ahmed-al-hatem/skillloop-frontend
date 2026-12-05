@@ -41,7 +41,7 @@ export function ReviewCard({ review, serviceTitle }: ReviewCardProps) {
       <blockquote className="flex-1 leading-6">
         <p>{review.comment}</p>
       </blockquote>
-      <p className="text-lg leading-6">{serviceTitle}</p>
+      <p className="text-base leading-6">{serviceTitle}</p>
     </figure>
   );
 }

@@ -17,7 +17,7 @@ export function CategoryChip({ label, icon, selected, onSelect }: CategoryChipPr
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        'inline-flex h-11 shrink-0 snap-start items-center justify-center gap-2.5 rounded-[14px] px-3 text-base whitespace-nowrap sm:text-lg',
+        'inline-flex h-11 shrink-0 snap-start items-center justify-center gap-2.5 rounded-[14px] px-3 text-sm whitespace-nowrap sm:text-base',
         'transition-[background-color,color,box-shadow] duration-micro',
         'focus-visible:ring-3 focus-visible:ring-primary/40 focus-visible:outline-none',
         selected

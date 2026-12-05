@@ -24,7 +24,7 @@ export function HeroSearchForm() {
       // and the form ran into the illustration, so there it fills the column instead.
       className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center xl:w-auto"
     >
-      <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border border-input bg-band ps-6 pe-2 transition-colors focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/25 xl:w-[381px] xl:flex-none">
+      <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border border-input bg-surface ps-6 pe-2 transition-colors focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/25 xl:w-[381px] xl:flex-none">
         <label htmlFor={inputId} className="sr-only">
           ابحث عن مهارة
         </label>
@@ -35,7 +35,7 @@ export function HeroSearchForm() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="ابحث عن مهارة (برمجة، لغات،....)"
-          className="h-full min-w-0 flex-1 bg-transparent text-lg text-foreground placeholder:text-foreground/80 focus:outline-none focus-visible:outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:outline-none"
         />
       </div>
       <button
