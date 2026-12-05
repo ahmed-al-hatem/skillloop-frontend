@@ -67,7 +67,7 @@ gh pr create --base dev --fill   # أو افتحه من GitHub، عبّي الق
 
 مع كل push، Vercel بيبني التطبيق على **بيانات تجريبية** (`VITE_USE_MOCKS=true`، بلا باك إند):
 
-- **`dev`** إله دايماً نفس الرابط: `https://skillloop-frontend-git-dev-ahmed-al-hatems-projects.vercel.app`
+- **`dev`** إله دايماً نفس الرابط: `https://skillloop-dev-projects.vercel.app`
 - **كل PR** إله رابط لحاله، وبوت Vercel بيحطه بالـ PR. جرّب التغيير عليه قبل ما تراجعه.
 - الروابط **عامة** (أي حدا معه الرابط بيفتحها)، وفيها بيانات تجريبية بس.
 
