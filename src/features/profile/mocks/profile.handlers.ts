@@ -1,55 +1,23 @@
 import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
-import type { ServiceCard } from '@/features/services';
 import { apiError, withScenario } from '@/mocks/utils';
 import {
   CreateVerificationRequestSchema,
   LinkInputSchema,
   LinkUpdateSchema,
   type MyVerification,
-  type PublicProfile,
 } from '../schemas/profile.schema';
 import {
   hasBadge,
   mockLinks,
-  mockPublicProfiles,
+  mockPublicProfile,
   mockVerifications,
   NOT_ACTIVATED,
-  sampleProviderLinks,
 } from './profile.data';
 import { profileCategoriesHandlers } from './profile-categories.handlers';
 import { mockProfileCategories } from './profile-categories.data';
 
 const DEFAULT_MAX_LINKS = 10;
-
-/**
- * Public profile of a provider who only exists in the services mock (the «الملف الشخصي» link of a
- * service). Features can't import each other's mocks, so this asks the mocked `GET /services`
- * (MSW answers it too) and builds the profile from that provider's active services.
- */
-async function providerProfileFromServices(id: string): Promise<PublicProfile | undefined> {
-  const res = await fetch(`${env.API_URL}/services?pageSize=50`);
-  if (!res.ok) return undefined;
-  const { data } = (await res.json()) as { data: ServiceCard[] };
-  const services = data.filter((service) => service.provider.id === id);
-  if (services.length === 0) return undefined;
-  const { provider } = services[0];
-  return {
-    id,
-    fullName: provider.fullName,
-    photoUrl: provider.photoUrl,
-    bio: null,
-    city: null,
-    ratingAvg: provider.ratingAvg,
-    ratingCount: provider.ratingCount,
-    completedBookingsCount: services.reduce((sum, service) => sum + service.completedCount, 0),
-    memberSince: '2026-09-15T09:00:00Z',
-    hasVerifiedBadge: provider.hasVerifiedBadge ?? false,
-    categories: [],
-    links: mockLinks[id] ?? sampleProviderLinks(id),
-    services,
-  };
-}
 
 /** Member id from a valid fake access token `mock-access.<userId>.<expiresAtMs>` (see auth mocks). */
 function userIdFromRequest(request: Request) {
@@ -186,12 +154,8 @@ export const profileHandlers = [
   http.get(`${env.API_URL}/users/:id`, async ({ request, params }) => {
     const { response } = await withScenario(request);
     if (response) return response;
-    // Unknown and suspended members both answer 404 (no suspended profile is mirrored here).
-    const profile = mockPublicProfiles[String(params.id)];
-    if (!profile) {
-      const provider = await providerProfileFromServices(String(params.id));
-      return provider ? HttpResponse.json(provider) : apiError('NOT_FOUND', 404);
-    }
+    const profile = mockPublicProfile(String(params.id));
+    if (!profile) return apiError('NOT_FOUND', 404);
     return HttpResponse.json({
       ...profile,
       hasVerifiedBadge: hasBadge(profile.id),
