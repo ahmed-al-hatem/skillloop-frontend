@@ -67,7 +67,8 @@ export function BookingCard({
         onClick={() => onOpen(booking.id)}
         aria-haspopup="dialog"
         className={cn(
-          'flex flex-col text-start',
+          // `flex-1`: cards in a row share one height, so the progress line and footer line up.
+          'flex flex-1 flex-col text-start',
           featured ? 'gap-4.5 p-4 sm:p-5.5' : 'gap-3.5 p-4 sm:px-5',
           focusRing,
         )}
@@ -76,7 +77,10 @@ export function BookingCard({
           <BookingCategoryTile serviceId={booking.serviceId} size={featured ? 'lg' : 'md'} />
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             {featured && <BookingStatusChip status={booking.status} className="self-start" />}
-            <b className={cn('font-bold', featured ? 'text-lg' : 'text-base')}>
+            <b
+              title={booking.serviceTitle}
+              className={cn('line-clamp-2 font-bold', featured ? 'text-lg' : 'text-base')}
+            >
               {booking.serviceTitle}
             </b>
             {who}
@@ -92,9 +96,9 @@ export function BookingCard({
           )}
         </span>
         {featured ? (
-          <BookingProgress status={booking.status} />
+          <BookingProgress status={booking.status} className="mt-auto" />
         ) : (
-          <span className="flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-dashed border-border pt-3">
+          <span className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-dashed border-border pt-3">
             <span className="flex items-center gap-2 text-sm text-muted-foreground">
               <BookingIcon name="calendar" className="size-4 text-primary" />
               {when.label}:<b className="font-semibold text-foreground">{when.value}</b>
