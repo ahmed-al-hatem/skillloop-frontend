@@ -8,18 +8,15 @@ export type ProfileOverviewTabProps = {
 };
 
 /**
- * The «الملف» tab of `/me` (design `ProfileMe`). Main column: «نبذة». Side column («خاص بك»):
- * «أكمل ملفك». Email, phone and the password live in «تعديل المعلومات». «خدماتي» runs full width below, three cards to a row.
+ * The «الملف» tab of `/me` (design `ProfileTabsV3`): «أكمل ملفك» with «خطوتك التالية» beside it,
+ * then «نبذة», then «خدماتي» three cards to a row. Email, phone and the password live in
+ * «تعديل المعلومات».
  */
 export function ProfileOverviewTab({ user }: ProfileOverviewTabProps) {
   return (
-    <div className="flex flex-col gap-8">
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <AboutSection user={user} />
-        <aside aria-label="خاص بك" className="flex flex-col gap-5">
-          <CompleteProfileCard user={user} />
-        </aside>
-      </div>
+    <div className="flex flex-col gap-7">
+      <CompleteProfileCard user={user} />
+      <AboutSection user={user} />
       <MyServicesSection />
     </div>
   );

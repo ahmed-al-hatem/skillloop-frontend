@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { MyServiceCard, ServiceWizardDialog, useMyServices } from '@/features/services';
 import { ErrorState } from '@/shared/components/ErrorState';
-import { Skeleton } from '@/shared/components/ui/Skeleton';
 import { AddServiceCard } from './AddServiceCard';
+import { MyServicesSkeleton } from './MyServicesSkeleton';
+import { SectionHeading } from './SectionHeading';
 
 /** From this many services on, the «+» card is hidden. */
 const MAX_MY_SERVICES = 3;
@@ -39,25 +40,31 @@ export function MyServicesSection() {
 
   return (
     <section id={SECTION_ID} aria-labelledby="my-services-title" className="flex flex-col gap-4">
-      <h2
-        ref={titleRef}
-        id="my-services-title"
-        tabIndex={-1}
-        className="scroll-mt-24 text-lg font-bold focus:outline-none"
-      >
-        خدماتي
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SectionHeading
+          ref={titleRef}
+          id="my-services-title"
+          tabIndex={-1}
+          className="scroll-mt-24 focus:outline-none"
+        >
+          خدماتي
+        </SectionHeading>
+        {!isPending && !isError && (
+          <span className="inline-flex h-6.5 items-center gap-1.5 rounded-full bg-accent px-2.5 text-xs font-bold whitespace-nowrap text-primary">
+            <bdi dir="ltr" className="font-latin">
+              {services.length} / {MAX_MY_SERVICES}
+            </bdi>
+            الحد الأقصى
+          </span>
+        )}
+      </div>
 
       {isPending ? (
-        <div aria-busy="true" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-52 rounded-[20px]" />
-          ))}
-        </div>
+        <MyServicesSkeleton />
       ) : isError ? (
         <ErrorState error={error} onRetry={() => void refetch()} isRetrying={isRefetching} />
       ) : (
-        <ul aria-label="خدماتي" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul aria-label="خدماتي" className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => (
             <li key={service.id}>
               <MyServiceCard service={service} />

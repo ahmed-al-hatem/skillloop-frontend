@@ -57,11 +57,11 @@ export function WalletBalance({ buyHref }: WalletBalanceProps) {
         <div className="relative flex flex-col gap-5 overflow-hidden rounded-[28px] bg-primary p-6 text-primary-foreground shadow-service-hover sm:p-8">
           <span
             aria-hidden="true"
-            className="absolute -end-20 -bottom-28 size-64 rounded-full bg-primary-foreground/8"
+            className="absolute -end-20 -bottom-28 size-64 animate-bubble-b rounded-full bg-primary-foreground/8"
           />
           <span
             aria-hidden="true"
-            className="absolute end-32 -top-12 size-28 rounded-full bg-brand-lime/25"
+            className="absolute end-32 -top-12 size-28 animate-bubble-a rounded-full bg-brand-lime/25"
           />
           <div className="absolute end-5 top-6 z-10 sm:end-8 sm:top-8">
             <Suspense
