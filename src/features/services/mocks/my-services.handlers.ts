@@ -1,3 +1,5 @@
+import { mockPriceQuote, type PricingFields } from '@/mocks/service-pricing';
+import { people, peopleById, toUserSummary } from '@/mocks/people';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
 import { apiError, paginate, withScenario, type ApiErrorDetail } from '@/mocks/utils';
@@ -24,33 +26,10 @@ function userIdFromRequest(request: Request) {
  */
 const NOT_ACTIVATED: Record<string, 'EMAIL_NOT_VERIFIED' | 'PHONE_REQUIRED'> = {
   // unverified@skillloop.test
-  '5c2e8f1a-7d4b-4a9e-b3c6-8e1f2a3b4c5d': 'EMAIL_NOT_VERIFIED',
+  [people.unverified.id]: 'EMAIL_NOT_VERIFIED',
   // google@skillloop.test (no phone)
-  '7e4a1b9c-2d6f-4c8e-a5b7-1c9d3e5f7a2b': 'PHONE_REQUIRED',
+  [people.google.id]: 'PHONE_REQUIRED',
 };
-
-/* Pricing (SRS 3.3, 3.4). Every seed category starts with the same factors (SRS 6.4). */
-const CATEGORY = { baseRate: 80, basePoints: 120, minPoints: 60, maxPoints: 500 };
-const LEVEL = { BEGINNER: 1, INTERMEDIATE: 1.25, EXPERT: 1.5 } as const;
-const COMPLEXITY = { SIMPLE: 1, MEDIUM: 1.3, COMPLEX: 1.6 } as const;
-
-type PricingFields = Pick<Service, 'type' | 'durationMinutes' | 'level' | 'complexity'>;
-
-function quote({ type, durationMinutes, level, complexity }: PricingFields) {
-  const raw =
-    type === 'SESSION'
-      ? ((durationMinutes ?? 60) / 60) * CATEGORY.baseRate * LEVEL[level ?? 'BEGINNER']
-      : CATEGORY.basePoints * COMPLEXITY[complexity ?? 'SIMPLE'];
-  const clamp = (n: number) => Math.min(Math.max(n, CATEGORY.minPoints), CATEGORY.maxPoints);
-  const suggested = clamp(Math.round(raw / 5) * 5);
-  return {
-    suggested,
-    minAllowed: Math.max(Math.ceil(suggested * 0.8), CATEGORY.minPoints),
-    maxAllowed: Math.min(Math.floor(suggested * 1.2), CATEGORY.maxPoints),
-    categoryMin: CATEGORY.minPoints,
-    categoryMax: CATEGORY.maxPoints,
-  };
-}
 
 const ownedBy = (userId: string) => mockServices.filter((s) => s.provider.id === userId);
 const activeCount = (userId: string) => ownedBy(userId).filter((s) => s.status === 'ACTIVE').length;
@@ -75,7 +54,7 @@ function categoryIssues(service: Pick<Service, 'customCategoryName'> & { categor
 }
 
 function priceInRange(service: PricingFields & { pricePoints: number }) {
-  const { minAllowed, maxAllowed } = quote(service);
+  const { minAllowed, maxAllowed } = mockPriceQuote(service);
   return service.pricePoints >= minAllowed && service.pricePoints <= maxAllowed;
 }
 
@@ -108,6 +87,11 @@ const fallbackProvider = (id: string): UserSummary => ({
  * Services live in memory: changes last until the page reloads. The first-service gift points
  * (`FIRST_SERVICE_BONUS`) are not added here — the wallet mock belongs to another feature.
  */
+function mockProvider(id: string) {
+  const member = peopleById.get(id);
+  return member ? toUserSummary(member) : fallbackProvider(id);
+}
+
 export const myServicesHandlers = [
   http.get(`${env.API_URL}/me/services`, async ({ request }) => {
     const { response, empty } = await withScenario(request);
@@ -138,7 +122,7 @@ export const myServicesHandlers = [
       return apiError('VALIDATION_ERROR', 400, [{ field: 'type', message: 'Invalid type' }]);
     }
     return HttpResponse.json(
-      quote({
+      mockPriceQuote({
         type,
         durationMinutes: Number(params.get('durationMinutes')) === 120 ? 120 : 60,
         level: (params.get('level') as Service['level']) ?? null,
@@ -182,11 +166,11 @@ export const myServicesHandlers = [
       customCategoryName: body.customCategoryName ?? null,
       ...fields,
       pricePoints: body.pricePoints,
-      suggestedPoints: quote(fields).suggested,
+      suggestedPoints: mockPriceQuote(fields).suggested,
       ratingAvg: 0,
       ratingCount: 0,
       completedCount: 0,
-      provider: ownedBy(userId)[0]?.provider ?? fallbackProvider(userId),
+      provider: mockProvider(userId),
       status: 'ACTIVE',
       createdAt: now,
       updatedAt: now,
@@ -230,7 +214,7 @@ export const myServicesHandlers = [
     const { categoryId, ...rest } = next;
     Object.assign(service, rest, {
       category: mockCategories.find((c) => c.id === categoryId)!,
-      suggestedPoints: quote(next).suggested,
+      suggestedPoints: mockPriceQuote(next).suggested,
       updatedAt: new Date().toISOString(),
     });
     return HttpResponse.json(service);

@@ -1,3 +1,5 @@
+import { people, toUserSummary, type MockPerson } from '@/mocks/people';
+import { mockServices } from '@/mocks/services';
 import { mockWallets, mockWelcomeBonuses } from '@/mocks/wallet-balances';
 import type { Me } from '../schemas/auth.schema';
 
@@ -22,100 +24,34 @@ export type MockAccount = {
 /** Welcome points given once an account has a verified email AND a phone (setting `welcome_points`). */
 export const WELCOME_POINTS = 150;
 
-const baseUser = {
-  phone: '+962791234567',
-  photoUrl: null,
-  bio: null,
-  city: 'Amman',
-  language: 'ar',
-  emailVerified: true,
-  needsPhone: false,
-  hasPassword: true,
-  hasVerifiedBadge: false,
-  pointsHeld: 0,
-  memberSince: '2026-11-01T09:00:00Z',
-} as const;
-
-const newMemberStats = {
-  pointsAvailable: 0,
-  ratingAvg: 0,
-  ratingCount: 0,
-  completedBookingsCount: 0,
-} as const;
+function seedUser(person: MockPerson, hasPassword = true): Me {
+  return {
+    ...toUserSummary(person),
+    hasVerifiedBadge: person.hasVerifiedBadge,
+    phone: person.phone,
+    email: person.email,
+    bio: person.bio,
+    city: person.city,
+    language: 'ar',
+    role: person.admin ? 'ADMIN' : 'USER',
+    emailVerified: person.emailVerified,
+    needsPhone: person.phone === null,
+    hasPassword,
+    pointsAvailable: mockWallets[person.id]?.pointsAvailable ?? 0,
+    pointsHeld: mockWallets[person.id]?.pointsHeld ?? 0,
+    memberSince: person.joinedAt,
+    completedBookingsCount: mockServices
+      .filter(({ provider }) => provider.id === person.id)
+      .reduce((sum, service) => sum + service.completedCount, 0),
+  };
+}
 
 const seedAccounts: MockAccount[] = [
-  {
-    password: 'pass1234',
-    user: {
-      ...baseUser,
-      ...newMemberStats,
-      id: '0b8e4a52-3c1d-4f6a-9e7b-2d5c8a1f4e30',
-      fullName: 'ليلى منصور',
-      email: 'admin@skillloop.test',
-      role: 'ADMIN',
-    },
-  },
-  {
-    password: 'Member123',
-    welcomeGranted: true,
-    user: {
-      ...baseUser,
-      id: '3f6c2a9e-8b1d-4c7a-9e2f-1a2b3c4d5e6f',
-      fullName: 'Samer Haddad',
-      email: 'member@skillloop.test',
-      role: 'USER',
-      bio: 'مصمّم جرافيك، 5 سنوات من العمل على الشعارات والهويات البصرية.',
-      hasVerifiedBadge: true,
-      pointsAvailable: 150,
-      ratingAvg: 4.9,
-      ratingCount: 12,
-      completedBookingsCount: 12,
-    },
-  },
-  {
-    password: 'Member123',
-    suspended: true,
-    user: {
-      ...baseUser,
-      id: '9a1d7c3e-5b2f-4e8a-8c6d-4f3e2a1b0c9d',
-      fullName: 'ريم خليل',
-      email: 'suspended@skillloop.test',
-      role: 'USER',
-      pointsAvailable: 10,
-      ratingAvg: 4.2,
-      ratingCount: 3,
-      completedBookingsCount: 3,
-    },
-  },
-  {
-    // Registered, email not verified yet: no welcome points.
-    password: 'Member123',
-    user: {
-      ...baseUser,
-      ...newMemberStats,
-      id: '5c2e8f1a-7d4b-4a9e-b3c6-8e1f2a3b4c5d',
-      fullName: 'نور السالم',
-      email: 'unverified@skillloop.test',
-      phone: '+962781112233',
-      role: 'USER',
-      emailVerified: false,
-    },
-  },
-  {
-    // Google sign-up without a phone: email verified by Google, no password, no points.
-    password: null,
-    user: {
-      ...baseUser,
-      ...newMemberStats,
-      id: '7e4a1b9c-2d6f-4c8e-a5b7-1c9d3e5f7a2b',
-      fullName: 'Omar Khatib',
-      email: 'google@skillloop.test',
-      phone: null,
-      role: 'USER',
-      needsPhone: true,
-      hasPassword: false,
-    },
-  },
+  { password: 'pass1234', user: seedUser(people.admin) },
+  { password: 'Member123', welcomeGranted: true, user: seedUser(people.member) },
+  { password: 'Member123', suspended: true, user: seedUser(people.suspended) },
+  { password: 'Member123', user: seedUser(people.unverified) },
+  { password: null, user: seedUser(people.google, false) },
 ];
 
 /*
@@ -124,11 +60,43 @@ const seedAccounts: MockAccount[] = [
  * Bump the version when `Me` gains a field, so old saved accounts don't fail `MeSchema`.
  */
 const STORAGE_KEY = '__mock_auth.v4';
+const LEGACY_JOINED_AT = '2026-11-01T09:00:00Z';
+const legacyNames: Record<string, string> = {
+  [people.member.id]: 'Samer Haddad',
+  [people.suspended.id]: 'ريم خليل',
+  [people.google.id]: 'Omar Khatib',
+};
+
+/** Refresh seeded profile fields on old browsers while retaining edits and account state. */
+function refreshLegacyProfile(account: MockAccount): MockAccount {
+  const { user } = account;
+  const seed = seedAccounts.find(({ user: candidate }) => candidate.id === user.id)?.user;
+  if (!seed || user.memberSince !== LEGACY_JOINED_AT) return account;
+  return {
+    ...account,
+    user: {
+      ...user,
+      fullName: user.fullName === legacyNames[user.id] ? seed.fullName : user.fullName,
+      photoUrl: user.photoUrl ?? seed.photoUrl,
+      bio:
+        user.bio === null ||
+        (user.id === people.member.id &&
+          user.bio === 'مصمّم جرافيك، 5 سنوات من العمل على الشعارات والهويات البصرية.')
+          ? seed.bio
+          : user.bio,
+      city: user.city === 'Amman' ? seed.city : user.city,
+      ratingAvg: seed.ratingAvg,
+      ratingCount: seed.ratingCount,
+      completedBookingsCount: seed.completedBookingsCount,
+      memberSince: seed.memberSince,
+    },
+  };
+}
 
 function load(): MockAccount[] {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved) as MockAccount[];
+    if (saved) return (JSON.parse(saved) as MockAccount[]).map(refreshLegacyProfile);
   } catch {
     // Corrupt or unavailable storage: start from the seed.
   }

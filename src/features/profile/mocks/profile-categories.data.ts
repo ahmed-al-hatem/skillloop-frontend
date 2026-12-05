@@ -1,3 +1,4 @@
+import { people } from '@/mocks/people';
 import type { Category } from '@/features/categories';
 import type { ProfileCategory } from '../schemas/profile.schema';
 
@@ -35,7 +36,7 @@ const byIcon = (icon: string) => profileCategoryOptions.find((c) => c.icon === i
  * calligraphy (an «أخرى» category, a category suggestion).
  */
 export const mockProfileCategories: Record<string, ProfileCategory[]> = {
-  '3f6c2a9e-8b1d-4c7a-9e2f-1a2b3c4d5e6f': [
+  [people.member.id]: [
     { id: rowId(1), category: byIcon('design'), customName: null },
     { id: rowId(2), category: byIcon('ai-services'), customName: null },
     { id: rowId(3), category: byIcon('languages'), customName: null },

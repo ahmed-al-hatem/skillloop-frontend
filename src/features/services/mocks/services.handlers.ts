@@ -1,3 +1,4 @@
+import { isMockServiceVisible } from '@/mocks/services';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/config/env';
 import { apiError, paginate, withScenario } from '@/mocks/utils';
@@ -20,7 +21,7 @@ function matches(s: Service, params: URLSearchParams) {
     return key === 'categoryId' ? s.category.id === value : s[key] === value;
   };
 
-  if (s.status !== 'ACTIVE') return false;
+  if (!isMockServiceVisible(s)) return false;
   if (!(['categoryId', 'type', 'level', 'complexity', 'mode'] as const).every(equals)) return false;
   if (minPrice !== undefined && s.pricePoints < minPrice) return false;
   if (maxPrice !== undefined && s.pricePoints > maxPrice) return false;
