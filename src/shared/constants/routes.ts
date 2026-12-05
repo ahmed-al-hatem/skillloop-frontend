@@ -38,6 +38,8 @@ export const ROUTES = {
   profile: '/me',
   /** A tab of the profile page: `profile`, `bookings`, `wallet` or `reviews`. */
   profileTab: (tab: string) => `/me?tab=${tab}`,
+  /** «حجوزاتي» tab with one booking's details drawer open (links from notifications). */
+  booking: (id: Id) => `/me?tab=bookings&booking=${id}`,
   /** Wallet tab with the buy-points dialog open. */
   buyPoints: '/me?tab=wallet&buy=1',
   newService: '/me/services/new',

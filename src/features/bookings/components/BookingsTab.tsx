@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Pagination } from '@/shared/components/ui/Pagination';
@@ -44,7 +44,19 @@ export function BookingsTab() {
   const [role, setRole] = useState<BookingListRole>('receiver');
   const [status, setStatus] = useState<BookingStatus | null>(null);
   const [page, setPage] = useState(1);
-  const [openId, setOpenId] = useState<string | null>(null);
+  // The open drawer lives in the URL (`?booking=<id>`), so a notification can link to it.
+  const [params, setParams] = useSearchParams();
+  const openId = params.get('booking');
+  const setOpenId = (id: string | null) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (id) next.set('booking', id);
+        else next.delete('booking');
+        return next;
+      },
+      { replace: true },
+    );
   const [target, setTarget] = useState<BookingActionTarget | null>(null);
 
   const receiverTotal = useBookings({ role: 'receiver', pageSize: 1 }).data?.meta.total;
