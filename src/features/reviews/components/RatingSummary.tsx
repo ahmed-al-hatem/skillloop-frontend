@@ -10,14 +10,14 @@ export type RatingSummaryProps = {
   ratingCount: number;
 };
 
-/** «تقييمك العام»: the big average, five stars and the count, with what the rating covers. */
+/** «تقييمك العام» (design `ProfileTabsV3`): the big average, five stars and the count, on a card. */
 export function RatingSummary({ ratingAvg, ratingCount }: RatingSummaryProps) {
   const avg = ratingAvg.toFixed(1);
   const filled = Math.round(ratingAvg);
 
   return (
-    <div className="flex flex-wrap items-center gap-4.5 rounded-[14px] bg-muted/60 px-4.5 py-4">
-      <b dir="ltr" className="font-latin text-[40px] leading-none font-extrabold">
+    <div className="flex items-center gap-4.5 rounded-[20px] border border-border-subtle bg-surface-raised px-5.5 py-4 shadow-service">
+      <b dir="ltr" className="font-latin text-[44px] leading-none font-extrabold">
         {avg}
       </b>
       <div className="flex flex-col gap-1.5">
@@ -28,8 +28,8 @@ export function RatingSummary({ ratingAvg, ratingCount }: RatingSummaryProps) {
               viewBox="0 0 24 24"
               aria-hidden="true"
               className={cn(
-                'size-5 stroke-rating stroke-[1.6]',
-                n <= filled ? 'fill-rating' : 'fill-rating/40',
+                'size-5 stroke-rating stroke-[1.4]',
+                n <= filled ? 'fill-rating' : 'fill-rating/30',
               )}
               strokeLinejoin="round"
             >
@@ -38,12 +38,13 @@ export function RatingSummary({ ratingAvg, ratingCount }: RatingSummaryProps) {
           ))}
         </span>
         <span className="text-[13px] text-muted-foreground">
-          تقييمك العام · من <bdi className="font-latin">{ratingCount}</bdi> تقييماً
+          تقييمك العام · من{' '}
+          <bdi dir="ltr" className="font-latin font-bold text-foreground">
+            {ratingCount}
+          </bdi>{' '}
+          تقييماً
         </span>
       </div>
-      <p className="flex-[1_1_220px] text-[12.5px] leading-[1.7] text-muted-foreground">
-        يشمل كل ما تلقيته من تقييمات، كمقدّم خدمة وكمستفيد.
-      </p>
     </div>
   );
 }

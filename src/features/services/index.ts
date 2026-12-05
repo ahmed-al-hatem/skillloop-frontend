@@ -8,6 +8,7 @@ export {
   useMyServices,
   usePriceQuote,
   useSearchServices,
+  useService,
   useUpdateService,
 } from './api/services.queries';
 export { MyServiceCard, type MyServiceCardProps } from './components/MyServiceCard';

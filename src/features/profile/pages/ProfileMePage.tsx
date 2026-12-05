@@ -7,6 +7,7 @@ import { useTabParam } from '@/shared/hooks/useTabParam';
 import { ProfileHeader } from '../components/ProfileHeader';
 import { ProfileOverviewTab } from '../components/ProfileOverviewTab';
 import { ProfileTabLabel } from '../components/ProfileTabLabel';
+import { ReviewServiceChip } from '../components/ReviewServiceChip';
 import { PROFILE_TABS } from '../lib/profileTabs';
 
 /**
@@ -47,6 +48,7 @@ export function ProfileMePage() {
               userId={user.id}
               ratingAvg={user.ratingAvg}
               ratingCount={user.ratingCount}
+              renderService={(serviceId) => <ReviewServiceChip serviceId={serviceId} />}
             />
           )}
         </Tabs>
