@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { toApiError } from '@/shared/api/client';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { DangerConfirmDialog } from '@/shared/components/DangerConfirmDialog';
 import { useToast } from '@/shared/hooks/useToast';
 import { cn } from '@/shared/lib/cn';
 import { useAddMyLink, useDeleteMyLink, useMyLinks, useUpdateMyLink } from '../api/profile.queries';
@@ -214,12 +214,9 @@ export function SocialLinksEditor() {
         </div>
       )}
 
-      <ConfirmDialog
+      <DangerConfirmDialog
         open={Boolean(toDelete)}
         onOpenChange={(open) => !open && setToDelete(null)}
-        risk="medium"
-        iconTone="danger"
-        confirmVariant="destructive"
         title={toDelete ? `حذف رابط ${platformOf(toDelete).label}؟` : ''}
         description="لن يظهر في ملفك بعد الآن."
         confirmLabel="حذف الرابط"

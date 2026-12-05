@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CategoryGlyph } from '@/features/categories';
 import { toApiError } from '@/shared/api/client';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { DangerConfirmDialog } from '@/shared/components/DangerConfirmDialog';
 import { DropdownMenu, type DropdownMenuItem } from '@/shared/components/ui/DropdownMenu';
 import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { cn } from '@/shared/lib/cn';
@@ -179,12 +179,9 @@ export function MyServiceCard({ service }: MyServiceCardProps) {
 
       {editing && <ServiceWizardDialog service={service} onClose={() => setEditing(false)} />}
 
-      <ConfirmDialog
+      <DangerConfirmDialog
         open={confirmArchive}
         onOpenChange={setConfirmArchive}
-        risk="medium"
-        iconTone="danger"
-        confirmVariant="destructive"
         title={`أرشفة «${service.title}»؟`}
         description="لن تظهر في ملفك ولا في نتائج البحث، ولا يمكن تفعيلها من جديد. الحجوزات الجارية عليها لا تتأثر."
         confirmLabel="أرشفة الخدمة"
