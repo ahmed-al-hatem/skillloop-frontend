@@ -63,7 +63,14 @@ const appCodeFolders = '{components,pages,hooks,api}';
 
 export default defineConfig([
   // .claude/worktrees holds full copies of the repo (git worktrees); each one lints itself.
-  globalIgnores(['dist', 'coverage', 'public/mockServiceWorker.js', '.claude/worktrees']),
+  // local-docs holds working notes and copied templates outside the application.
+  globalIgnores([
+    'dist',
+    'coverage',
+    'public/mockServiceWorker.js',
+    '.claude/worktrees',
+    'local-docs',
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
