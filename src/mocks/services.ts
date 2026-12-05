@@ -87,7 +87,7 @@ function make(
  */
 export const mockServices: Service[] = [
   session(1, 60, 'BEGINNER', 'ONLINE', {
-    title: 'أساسيات استخدام الذكاء الاصطناعي في العمل',
+    title: 'استخدام الذكاء الاصطناعي',
     category: ai,
     provider: toUserSummary(people.laith),
     pricePoints: 64,
@@ -97,7 +97,7 @@ export const mockServices: Service[] = [
     stats: [4.9, 31, 36],
   }),
   session(2, 60, 'INTERMEDIATE', 'ONLINE', {
-    title: 'التسويق عبر السوشال ميديا',
+    title: 'التسويق عبر التواصل الاجتماعي',
     category: marketing,
     provider: toUserSummary(people.nader),
     pricePoints: 80,
@@ -107,7 +107,7 @@ export const mockServices: Service[] = [
     stats: [4.8, 27, 30],
   }),
   deliverable(3, 5, 'MEDIUM', {
-    title: 'الرسم الهندسي والمخططات المعمارية',
+    title: 'رسم مخططات معمارية',
     category: design,
     provider: toUserSummary(people.mariam),
     pricePoints: 180,
@@ -117,7 +117,7 @@ export const mockServices: Service[] = [
     stats: [4.7, 19, 22],
   }),
   session(4, 60, 'BEGINNER', 'ONLINE', {
-    title: 'محادثة إنجليزي للمبتدئين',
+    title: 'تعليم اللغة الإنجليزية',
     category: languages,
     provider: toUserSummary(people.reem),
     pricePoints: 64,
@@ -127,7 +127,7 @@ export const mockServices: Service[] = [
     stats: [4.5, 12, 14],
   }),
   session(5, 60, 'BEGINNER', 'BOTH', {
-    title: 'عزف العود للمبتدئين',
+    title: 'تعليم العود',
     category: music,
     provider: toUserSummary(people.samer),
     pricePoints: 70,
@@ -137,7 +137,7 @@ export const mockServices: Service[] = [
     stats: [4.2, 6, 7],
   }),
   deliverable(6, 4, 'SIMPLE', {
-    title: 'تصميم شعار وهوية بصرية بسيطة',
+    title: 'تصميم شعار',
     category: design,
     provider: toUserSummary(people.mariam),
     pricePoints: 120,
@@ -147,7 +147,7 @@ export const mockServices: Service[] = [
     stats: [4.8, 15, 17],
   }),
   session(7, 120, 'EXPERT', 'ONLINE', {
-    title: 'مقدمة في بايثون وتحليل البيانات',
+    title: 'تحليل البيانات ببايثون',
     category: programming,
     provider: toUserSummary(people.laith),
     pricePoints: 196,
@@ -157,7 +157,7 @@ export const mockServices: Service[] = [
     stats: [4.9, 21, 24],
   }),
   session(8, 120, 'EXPERT', 'ONLINE', {
-    title: 'تصميم واجهات المواقع والتطبيقات UI/UX',
+    title: 'مراجعة تصميم الواجهات',
     category: design,
     provider: toUserSummary(people.sara),
     pricePoints: 200,
@@ -167,7 +167,7 @@ export const mockServices: Service[] = [
     stats: [4.8, 40, 46],
   }),
   deliverable(9, 3, 'SIMPLE', {
-    title: 'تصميم منشورات سوشيال ميديا',
+    title: 'تصميم منشورات',
     category: design,
     provider: toUserSummary(people.ziad),
     pricePoints: 120,
@@ -177,7 +177,7 @@ export const mockServices: Service[] = [
     stats: [4.6, 15, 18],
   }),
   deliverable(10, 2, 'MEDIUM', {
-    title: 'تصميم العروض التقديمية',
+    title: 'تصميم عروض تقديمية',
     category: design,
     provider: toUserSummary(people.sara),
     pricePoints: 150,
@@ -187,7 +187,7 @@ export const mockServices: Service[] = [
     stats: [4.7, 9, 11],
   }),
   deliverable(11, 7, 'COMPLEX', {
-    title: 'تطوير صفحة هبوط متجاوبة لمشروعك',
+    title: 'تطوير صفحات الهبوط',
     category: programming,
     provider: toUserSummary(people.ahmad),
     pricePoints: 220,
@@ -197,7 +197,7 @@ export const mockServices: Service[] = [
     stats: [4.7, 8, 9],
   }),
   session(12, 60, 'EXPERT', 'ONLINE', {
-    title: 'مراجعة الكود وتحسين الأداء في React',
+    title: 'مراجعة كود React',
     category: programming,
     provider: toUserSummary(people.ahmad),
     pricePoints: 96,
@@ -207,7 +207,7 @@ export const mockServices: Service[] = [
     stats: [4.6, 14, 15],
   }),
   session(13, 60, 'EXPERT', 'ONLINE', {
-    title: 'التحضير لاختبار IELTS Speaking',
+    title: 'تدريب محادثة آيلتس',
     category: languages,
     provider: toUserSummary(people.noura),
     pricePoints: 96,
@@ -217,7 +217,7 @@ export const mockServices: Service[] = [
     stats: [4.9, 18, 20],
   }),
   deliverable(14, 3, 'MEDIUM', {
-    title: 'ترجمة مستندات من الإنجليزية إلى العربية',
+    title: 'ترجمة مستندات',
     category: languages,
     provider: toUserSummary(people.noura),
     pricePoints: 150,
@@ -227,7 +227,7 @@ export const mockServices: Service[] = [
     stats: [4.8, 7, 8],
   }),
   session(15, 120, 'INTERMEDIATE', 'IN_PERSON', {
-    title: 'الطبخ الصحي للمبتدئين',
+    title: 'تعليم الطبخ الصحي',
     category: cooking,
     provider: toUserSummary(people.mona),
     pricePoints: 160,
@@ -237,7 +237,7 @@ export const mockServices: Service[] = [
     stats: [4.6, 9, 10],
   }),
   session(16, 120, 'BEGINNER', 'IN_PERSON', {
-    title: 'تحضير المعجنات الشامية في البيت',
+    title: 'تحضير المعجنات',
     category: cooking,
     provider: toUserSummary(people.mona),
     pricePoints: 130,
@@ -247,7 +247,7 @@ export const mockServices: Service[] = [
     stats: [4.5, 5, 6],
   }),
   deliverable(17, 10, 'COMPLEX', {
-    title: 'كتابة خطة عمل لمشروع ناشئ',
+    title: 'كتابة خطة عمل',
     category: business,
     provider: toUserSummary(people.khaled),
     pricePoints: 225,
@@ -257,7 +257,7 @@ export const mockServices: Service[] = [
     stats: [4.4, 6, 7],
   }),
   session(18, 60, 'INTERMEDIATE', 'BOTH', {
-    title: 'أساسيات ريادة الأعمال',
+    title: 'تدريب ريادة الأعمال',
     category: business,
     provider: toUserSummary(people.khaled),
     pricePoints: 80,
@@ -267,7 +267,7 @@ export const mockServices: Service[] = [
     stats: [4.3, 5, 6],
   }),
   deliverable(19, 5, 'MEDIUM', {
-    title: 'إدارة حملة إعلانية ممولة',
+    title: 'إدارة الإعلانات الممولة',
     category: marketing,
     provider: toUserSummary(people.nader),
     pricePoints: 170,
@@ -277,7 +277,7 @@ export const mockServices: Service[] = [
     stats: [4.7, 10, 12],
   }),
   deliverable(20, 3, 'MEDIUM', {
-    title: 'تعليق صوتي احترافي لفيديو تعريفي',
+    title: 'تعليق صوتي',
     category: voiceOver,
     provider: toUserSummary(people.yousef),
     pricePoints: 160,
@@ -287,7 +287,7 @@ export const mockServices: Service[] = [
     stats: [4.5, 8, 9],
   }),
   session(21, 60, 'INTERMEDIATE', 'ONLINE', {
-    title: 'تدريب على الإلقاء والتعليق الصوتي',
+    title: 'تدريب على الإلقاء',
     category: voiceOver,
     provider: toUserSummary(people.yousef),
     pricePoints: 80,
@@ -297,7 +297,7 @@ export const mockServices: Service[] = [
     stats: [4.6, 4, 5],
   }),
   deliverable(22, 6, 'COMPLEX', {
-    title: 'بناء مساعد ذكي لخدمة العملاء',
+    title: 'تطوير مساعد ذكي',
     category: ai,
     provider: toUserSummary(people.laith),
     pricePoints: 228,
@@ -307,7 +307,7 @@ export const mockServices: Service[] = [
     stats: [0, 0, 0],
   }),
   session(23, 60, 'INTERMEDIATE', 'ONLINE', {
-    title: 'أساسيات نظرية الموسيقى',
+    title: 'تعليم نظرية الموسيقى',
     category: music,
     provider: toUserSummary(people.samer),
     pricePoints: 80,
@@ -317,7 +317,7 @@ export const mockServices: Service[] = [
     stats: [4.1, 3, 3],
   }),
   session(24, 60, 'BEGINNER', 'IN_PERSON', {
-    title: 'أساسيات خط الرقعة',
+    title: 'تعليم خط الرقعة',
     category: other,
     customCategoryName: 'الخط العربي',
     provider: toUserSummary(people.dana),
@@ -329,7 +329,7 @@ export const mockServices: Service[] = [
   }),
   // member@skillloop.test's own services: two active and one paused.
   deliverable(101, 5, 'MEDIUM', {
-    title: 'تصميم شعار وهوية بصرية مختصرة',
+    title: 'تصميم هوية بصرية',
     category: design,
     provider: toUserSummary(people.member),
     pricePoints: 155,
@@ -339,7 +339,7 @@ export const mockServices: Service[] = [
     stats: [4.9, 9, 12],
   }),
   session(102, 60, 'EXPERT', 'ONLINE', {
-    title: 'مراجعة ملف أعمالك في التصميم',
+    title: 'مراجعة ملف الأعمال',
     category: design,
     provider: toUserSummary(people.member),
     pricePoints: 120,
@@ -349,7 +349,7 @@ export const mockServices: Service[] = [
     stats: [0, 0, 0],
   }),
   session(103, 120, 'INTERMEDIATE', 'BOTH', {
-    title: 'ورشة Figma للمبتدئين',
+    title: 'تعليم Figma',
     category: design,
     provider: toUserSummary(people.member),
     pricePoints: 200,
@@ -360,7 +360,7 @@ export const mockServices: Service[] = [
     status: 'PAUSED',
   }),
   session(25, 120, 'EXPERT', 'IN_PERSON', {
-    title: 'الكبة الحلبية بالصينية',
+    title: 'تحضير الكبة',
     category: cooking,
     provider: toUserSummary(people.mona),
     pricePoints: 206,
@@ -370,7 +370,7 @@ export const mockServices: Service[] = [
     stats: [0, 0, 0],
   }),
   session(26, 60, 'BEGINNER', 'ONLINE', {
-    title: 'ألماني لمواعيد الدوائر في برلين',
+    title: 'تعليم اللغة الألمانية',
     category: languages,
     provider: toUserSummary(people.rana),
     pricePoints: 70,
@@ -380,7 +380,7 @@ export const mockServices: Service[] = [
     stats: [4.5, 6, 7],
   }),
   deliverable(27, 4, 'MEDIUM', {
-    title: 'تدقيق رسالة تقديم بالألمانية',
+    title: 'تدقيق نصوص ألمانية',
     category: languages,
     provider: toUserSummary(people.rana),
     pricePoints: 148,
@@ -390,7 +390,7 @@ export const mockServices: Service[] = [
     stats: [4.75, 4, 5],
   }),
   session(28, 60, 'BEGINNER', 'BOTH', {
-    title: 'تركي للتسوّق والمواصلات في إسطنبول',
+    title: 'تعليم اللغة التركية',
     category: languages,
     provider: toUserSummary(people.salma),
     pricePoints: 68,
@@ -400,7 +400,7 @@ export const mockServices: Service[] = [
     stats: [4.5, 5, 6],
   }),
   deliverable(29, 3, 'SIMPLE', {
-    title: 'إعداد وصف منتجات لمتجر عربي وتركي',
+    title: 'تحرير أوصاف المنتجات',
     category: marketing,
     provider: toUserSummary(people.salma),
     pricePoints: 125,
@@ -410,7 +410,7 @@ export const mockServices: Service[] = [
     stats: [4.3, 3, 4],
   }),
   session(30, 60, 'BEGINNER', 'IN_PERSON', {
-    title: 'تصوير المنتجات بالجوال في السويداء',
+    title: 'تصوير منتجات',
     category: other,
     provider: toUserSummary(people.basel),
     pricePoints: 72,
@@ -422,7 +422,7 @@ export const mockServices: Service[] = [
     customCategoryName: 'التصوير',
   }),
   deliverable(31, 4, 'MEDIUM', {
-    title: 'تحرير صور لكتالوج منتجات',
+    title: 'تحرير صور المنتجات',
     category: design,
     provider: toUserSummary(people.basel),
     pricePoints: 145,
@@ -432,7 +432,7 @@ export const mockServices: Service[] = [
     stats: [4.3, 3, 4],
   }),
   session(32, 60, 'INTERMEDIATE', 'ONLINE', {
-    title: 'تحضير لمقابلة العمل الأولى',
+    title: 'تدريب المقابلات الوظيفية',
     category: business,
     provider: toUserSummary(people.aya),
     pricePoints: 82,
@@ -442,7 +442,7 @@ export const mockServices: Service[] = [
     stats: [4.5, 6, 7],
   }),
   deliverable(33, 3, 'SIMPLE', {
-    title: 'مراجعة سيرة ذاتية للخريجين',
+    title: 'مراجعة السيرة الذاتية',
     category: business,
     provider: toUserSummary(people.aya),
     pricePoints: 125,
@@ -452,7 +452,7 @@ export const mockServices: Service[] = [
     stats: [4.7, 5, 5],
   }),
   session(34, 120, 'INTERMEDIATE', 'ONLINE', {
-    title: 'بناء واجهة API باستخدام Laravel',
+    title: 'تطوير واجهات API',
     category: programming,
     provider: toUserSummary(people.yazan),
     pricePoints: 162,
@@ -462,7 +462,7 @@ export const mockServices: Service[] = [
     stats: [4.5, 5, 6],
   }),
   deliverable(35, 5, 'MEDIUM', {
-    title: 'ربط مخزون متجر بجدول بيانات',
+    title: 'استيراد بيانات المخزون',
     category: programming,
     provider: toUserSummary(people.yazan),
     pricePoints: 182,
@@ -472,7 +472,7 @@ export const mockServices: Service[] = [
     stats: [4.5, 3, 4],
   }),
   deliverable(36, 3, 'MEDIUM', {
-    title: 'مونتاج حلقة بودكاست عربية',
+    title: 'مونتاج بودكاست',
     category: voiceOver,
     provider: toUserSummary(people.tala),
     pricePoints: 152,
@@ -482,7 +482,7 @@ export const mockServices: Service[] = [
     stats: [4.6, 7, 8],
   }),
   session(37, 60, 'BEGINNER', 'ONLINE', {
-    title: 'تسجيل أول مقابلة بودكاست',
+    title: 'تدريب على تسجيل البودكاست',
     category: voiceOver,
     provider: toUserSummary(people.hassan),
     pricePoints: 74,
@@ -492,7 +492,7 @@ export const mockServices: Service[] = [
     stats: [0, 0, 0],
   }),
   session(38, 60, 'BEGINNER', 'BOTH', {
-    title: 'أول أغنية على الغيتار',
+    title: 'تعليم الغيتار',
     category: music,
     provider: toUserSummary(people.kareem),
     pricePoints: 76,
@@ -502,7 +502,7 @@ export const mockServices: Service[] = [
     stats: [4.5, 5, 6],
   }),
   deliverable(39, 4, 'SIMPLE', {
-    title: 'توزيع مقطوعة قصيرة للغيتار',
+    title: 'توزيع موسيقي للغيتار',
     category: music,
     provider: toUserSummary(people.kareem),
     pricePoints: 128,
@@ -512,7 +512,7 @@ export const mockServices: Service[] = [
     stats: [4.2, 2, 3],
   }),
   session(40, 120, 'BEGINNER', 'IN_PERSON', {
-    title: 'تجليد دفتر يدوي في حمص',
+    title: 'تجليد دفاتر',
     category: other,
     provider: toUserSummary(people.fadi),
     pricePoints: 132,
@@ -524,7 +524,7 @@ export const mockServices: Service[] = [
     customCategoryName: 'الحرف اليدوية',
   }),
   session(41, 60, 'INTERMEDIATE', 'ONLINE', {
-    title: 'Excel للمحاسبين في المتاجر الصغيرة',
+    title: 'المحاسبة باستخدام Excel',
     category: business,
     provider: toUserSummary(people.khaled),
     pricePoints: 84,
@@ -534,7 +534,7 @@ export const mockServices: Service[] = [
     stats: [0, 0, 0],
   }),
   session(42, 120, 'INTERMEDIATE', 'IN_PERSON', {
-    title: 'مقامات البياتي والحجاز على العود',
+    title: 'مقامات العود',
     category: music,
     provider: toUserSummary(people.samer),
     pricePoints: 168,
@@ -544,7 +544,7 @@ export const mockServices: Service[] = [
     stats: [0, 0, 0],
   }),
   deliverable(43, 3, 'SIMPLE', {
-    title: 'بطاقة إهداء بخط عربي يدوي',
+    title: 'تصميم بطاقات بالخط العربي',
     category: other,
     provider: toUserSummary(people.dana),
     pricePoints: 120,
@@ -556,7 +556,7 @@ export const mockServices: Service[] = [
     customCategoryName: 'الخط العربي',
   }),
   deliverable(44, 3, 'SIMPLE', {
-    title: 'تحرير فيديو قصير لمتجر منزلي',
+    title: 'مونتاج فيديو',
     category: other,
     provider: toUserSummary(people.suspended),
     pricePoints: 128,
@@ -568,7 +568,7 @@ export const mockServices: Service[] = [
     customCategoryName: 'مونتاج الفيديو',
   }),
   session(45, 60, 'BEGINNER', 'ONLINE', {
-    title: 'إنجليزي لمكالمات خدمة العملاء',
+    title: 'الإنجليزية لخدمة العملاء',
     category: languages,
     provider: toUserSummary(people.reem),
     pricePoints: 68,
@@ -579,7 +579,7 @@ export const mockServices: Service[] = [
     status: 'PAUSED',
   }),
   session(46, 60, 'INTERMEDIATE', 'ONLINE', {
-    title: 'تخطيط محتوى أسبوعي لمقهى',
+    title: 'تخطيط المحتوى',
     category: marketing,
     provider: toUserSummary(people.mazen),
     pricePoints: 82,
@@ -589,7 +589,7 @@ export const mockServices: Service[] = [
     stats: [0, 0, 0],
   }),
   session(47, 60, 'INTERMEDIATE', 'ONLINE', {
-    title: 'مراجعة دمج Laravel مع React',
+    title: 'مراجعة تكامل التطبيقات',
     category: programming,
     provider: toUserSummary(people.omar),
     pricePoints: 86,
@@ -599,7 +599,7 @@ export const mockServices: Service[] = [
     stats: [0, 0, 0],
   }),
   session(48, 60, 'EXPERT', 'ONLINE', {
-    title: 'مراجعة قابلية الوصول في واجهة عربية',
+    title: 'مراجعة قابلية الوصول',
     category: design,
     provider: toUserSummary(people.sara),
     pricePoints: 101,
@@ -609,7 +609,7 @@ export const mockServices: Service[] = [
     stats: [0, 0, 0],
   }),
   deliverable(49, 4, 'MEDIUM', {
-    title: 'تنظيف تسجيلات دورة صوتية',
+    title: 'تنقية التسجيلات الصوتية',
     category: voiceOver,
     provider: toUserSummary(people.yousef),
     pricePoints: 168,
@@ -620,7 +620,7 @@ export const mockServices: Service[] = [
     status: 'ARCHIVED',
   }),
   session(50, 60, 'INTERMEDIATE', 'ONLINE', {
-    title: 'قراءة مخطط شقة قبل التجديد',
+    title: 'مراجعة مخططات معمارية',
     category: design,
     provider: toUserSummary(people.mariam),
     pricePoints: 82,
