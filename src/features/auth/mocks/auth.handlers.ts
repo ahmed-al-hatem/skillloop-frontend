@@ -335,7 +335,7 @@ export const authHandlers = [
     }
     if (bio !== undefined && !text(bio, 500)) return fieldError('bio', 'النبذة 500 حرف كحد أقصى');
     if (city !== undefined && !text(city, 60))
-      return fieldError('city', 'المدينة 60 حرفاً كحد أقصى');
+      return fieldError('city', 'المحافظة 60 حرفاً كحد أقصى');
     if (language !== undefined && language !== 'ar' && language !== 'en') {
       return fieldError('language', 'لغة غير مدعومة');
     }

@@ -87,7 +87,7 @@ export const SETTING_FIELDS: readonly SettingField[] = [
   {
     key: 'matching.same_city_first',
     section: 'matching',
-    label: 'إظهار الأعضاء من نفس المدينة أولاً',
+    label: 'إظهار الأعضاء من نفس المحافظة أولاً',
     hint: 'يؤثر على ترتيب نتائج السوق',
     input: 'switch',
   },
