@@ -12,13 +12,14 @@ const CURRENT: Partial<Record<BookingStatus, number>> = {
 
 export type BookingProgressProps = {
   status: BookingStatus;
+  className?: string;
 };
 
 /** «أُرسل الطلب ← قُبل ← تم التسليم ← اكتمل»: done steps purple, the current one lime. */
-export function BookingProgress({ status }: BookingProgressProps) {
+export function BookingProgress({ status, className }: BookingProgressProps) {
   const current = CURRENT[status] ?? STEPS.length;
   return (
-    <ol aria-label="مراحل الحجز" className="grid grid-cols-4">
+    <ol aria-label="مراحل الحجز" className={cn('grid grid-cols-4', className)}>
       {STEPS.map((label, i) => {
         const done = i < current;
         const now = i === current;
