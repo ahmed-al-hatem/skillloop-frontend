@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, type To } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
+import { useUnreadNotificationsCount } from '@/features/notifications';
 import { POINTS_FALLBACK_ATTR } from '@/features/wallet';
 import logoOnDarkUrl from '@/shared/assets/brand/logo-on-dark.svg';
 import logoOnLightUrl from '@/shared/assets/brand/logo-on-light.svg';
@@ -70,14 +71,13 @@ const idleClass = 'border-transparent hover:text-primary';
 const buttonClass =
   'inline-flex h-12 items-center justify-center rounded-xl px-4 text-lg font-bold transition-colors';
 
-type SiteHeaderProps = {
-  hasUnreadNotifications?: boolean;
-};
-
 /** Shared header of every public page (from the home page design). */
-export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) {
+export function SiteHeader() {
   // `isLoading`: a stored token is being checked (`GET /me`). No token → idle, not loading.
   const { data: user, isLoading: sessionLoading } = useCurrentUser();
+  // Polled every 60 s and on window focus, only while someone is logged in.
+  const unreadCount = useUnreadNotificationsCount({ enabled: Boolean(user) });
+  const hasUnreadNotifications = Boolean(unreadCount);
   const [menuOpen, setMenuOpen] = useState(false);
   const hidden = useHideOnScroll();
   // The logout dialog lives here, not in the menus: they unmount as soon as `me` is cleared.
@@ -128,15 +128,16 @@ export function SiteHeader({ hasUnreadNotifications = false }: SiteHeaderProps) 
       },
     );
 
+  // On the notifications page itself the bell stays tinted, like the current tab.
   const bellLink = (
-    <Link
+    <NavLink
       to={ROUTES.notifications}
       onClick={close}
       aria-label={hasUnreadNotifications ? 'الإشعارات، توجد إشعارات غير مقروءة' : 'الإشعارات'}
-      className={headerIconButtonClass}
+      className={({ isActive }) => cn(headerIconButtonClass, isActive && 'bg-accent')}
     >
       <img src={hasUnreadNotifications ? unreadBellUrl : bellUrl} alt="" className="size-6" />
-    </Link>
+    </NavLink>
   );
 
   const actions = sessionLoading ? (

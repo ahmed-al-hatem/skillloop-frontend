@@ -11,6 +11,7 @@ import { authHandlers } from '@/features/auth/mocks/auth.handlers';
 import { bookingsHandlers } from '@/features/bookings/mocks/bookings.handlers';
 import { categoriesHandlers } from '@/features/categories/mocks/categories.handlers';
 import { profileHandlers } from '@/features/profile/mocks/profile.handlers';
+import { notificationsHandlers } from '@/features/notifications/mocks/notifications.handlers';
 import { reviewsHandlers } from '@/features/reviews/mocks/reviews.handlers';
 import { servicesHandlers } from '@/features/services/mocks/services.handlers';
 import { walletHandlers } from '@/features/wallet/mocks/wallet.handlers';
@@ -30,6 +31,7 @@ export const handlers: RequestHandler[] = [
   ...disputesAdminHandlers,
   ...membersAdminHandlers,
   ...overviewAdminHandlers,
+  ...notificationsHandlers,
   ...profileHandlers,
   ...reviewsHandlers,
   ...servicesAdminHandlers,
