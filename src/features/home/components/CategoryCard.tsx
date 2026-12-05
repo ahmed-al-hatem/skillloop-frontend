@@ -20,7 +20,7 @@ export function CategoryCard({ skill }: CategoryCardProps) {
         aria-hidden="true"
         className="size-16 object-contain md:size-20"
       />
-      <span className="text-base leading-snug font-bold tracking-tight text-foreground sm:text-lg md:text-2xl md:leading-[34px] xl:whitespace-nowrap">
+      <span className="text-base leading-snug font-bold tracking-tight text-foreground md:text-lg xl:whitespace-nowrap">
         {skill.name}
       </span>
     </Link>

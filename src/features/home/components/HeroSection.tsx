@@ -9,11 +9,11 @@ export function HeroSection() {
         <div className="relative z-10 flex flex-col items-start gap-4 lg:py-12">
           <h1
             id="hero-title"
-            className="max-w-[673px] text-4xl leading-tight font-bold text-foreground sm:text-5xl xl:text-[64px] xl:leading-[75px]"
+            className="max-w-[673px] text-3xl leading-tight font-bold text-foreground sm:text-4xl xl:text-5xl xl:leading-[64px]"
           >
             منصة تبادل مهارات وخبرات الشباب بكل المجالات
           </h1>
-          <p className="max-w-[733px] text-lg text-foreground md:text-xl md:leading-[22px] xl:w-[733px] xl:max-w-none">
+          <p className="max-w-[733px] text-base text-foreground md:text-lg xl:w-[733px] xl:max-w-none">
             شارك مهارتك مع الشباب، وتعلّم أيّ مجال وتبادل النقاط
           </p>
           <div className="mt-4 w-full lg:mt-8">

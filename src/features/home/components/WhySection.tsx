@@ -14,7 +14,7 @@ export function WhySection() {
           <li key={benefit.title} className="flex flex-col items-center gap-3 text-center">
             <img src={benefit.iconUrl} alt="" aria-hidden="true" className="h-[60.5px] w-16" />
             <div className="flex flex-col gap-2 leading-6 text-foreground">
-              <h3 className="text-lg font-bold">{benefit.title}</h3>
+              <h3 className="text-base font-bold md:text-lg">{benefit.title}</h3>
               <p>{benefit.description}</p>
             </div>
           </li>

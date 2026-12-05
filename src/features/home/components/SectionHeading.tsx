@@ -8,21 +8,17 @@ export type SectionHeadingProps = {
   className?: string;
 };
 
-/** Centered section title (36/50 bold on desktop) with an optional subtitle (20/22). */
+/** Centered section title (30/42 bold on desktop) with an optional subtitle (18/28). */
 export function SectionHeading({ id, title, subtitle, className }: SectionHeadingProps) {
   return (
     <div className={cn('flex flex-col items-center gap-3 pb-3 text-center md:gap-4', className)}>
       <h2
         id={id}
-        className="text-2xl leading-tight font-bold tracking-tight text-foreground md:text-4xl md:leading-[50px]"
+        className="text-xl leading-tight font-bold tracking-tight text-foreground md:text-3xl md:leading-[42px]"
       >
         {title}
       </h2>
-      {subtitle && (
-        <p className="max-w-3xl text-base text-foreground md:text-xl md:leading-[22px]">
-          {subtitle}
-        </p>
-      )}
+      {subtitle && <p className="max-w-3xl text-base text-foreground md:text-lg">{subtitle}</p>}
     </div>
   );
 }
