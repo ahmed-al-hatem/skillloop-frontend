@@ -186,10 +186,10 @@ export function EditProfileDrawer({ user, open, onOpenChange }: EditProfileDrawe
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="edit-city">المدينة</Label>
+            <Label htmlFor="edit-city">المحافظة</Label>
             <Input
               id="edit-city"
-              placeholder="مثل: عمّان"
+              placeholder="مثل: دمشق"
               autoComplete="address-level2"
               className="bidi-plaintext"
               {...register('city')}

@@ -15,7 +15,7 @@ export const editProfileFormSchema = (requirePhone: boolean) =>
       .min(1, 'الاسم مطلوب')
       .min(FULL_NAME_MIN, `الاسم ${FULL_NAME_MIN} أحرف على الأقل`)
       .max(FULL_NAME_MAX, `الاسم ${FULL_NAME_MAX} حرف كحد أقصى`),
-    city: z.string().trim().max(CITY_MAX, `المدينة ${CITY_MAX} حرفاً كحد أقصى`),
+    city: z.string().trim().max(CITY_MAX, `المحافظة ${CITY_MAX} حرفاً كحد أقصى`),
     bio: z.string().trim().max(BIO_MAX, `النبذة ${BIO_MAX} حرف كحد أقصى`),
     phone: requirePhone
       ? z.string().min(1, 'رقم الهاتف مطلوب').regex(PHONE_PATTERN, 'أدخل الرقم بصيغة دولية صحيحة')
