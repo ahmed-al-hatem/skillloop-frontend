@@ -28,9 +28,8 @@ export type WelcomePointsDialogProps = {
 };
 
 /**
- * Shown once, right after the welcome points are granted: after verifying the email, or after a
- * Google member adds a phone. The CTA leaves for the home page until the services page exists;
- * with `onClaim` (shown on the home page) it just closes the dialog.
+ * Shown once on the home page after the welcome points are granted (`WelcomePointsHost`). With
+ * `onClaim` the CTA just closes the dialog; without it, it leaves for the home page.
  */
 export function WelcomePointsDialog({
   open,

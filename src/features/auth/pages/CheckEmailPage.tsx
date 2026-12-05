@@ -1,20 +1,27 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { Button } from '@/shared/components/ui/Button';
 import { Ltr } from '@/shared/components/ui/Ltr';
 import { ROUTES } from '@/shared/constants/routes';
-import { meQueryKey, useCurrentUser, useLogout } from '../api/auth.queries';
+import {
+  meQueryKey,
+  useCurrentUser,
+  useEmailVerificationPoll,
+  useLogout,
+} from '../api/auth.queries';
 import mailBadgeOnDarkUrl from '../assets/icons/badge-mail-on-dark.svg';
 import mailBadgeOnLightUrl from '../assets/icons/badge-mail-on-light.svg';
 import { authStrings } from '../auth.strings';
 import { ResendHelpDialog } from '../components/ResendHelpDialog';
+import { useEnterVerifiedHome } from '../hooks/useEnterVerifiedHome';
 
 const strings = authStrings.checkEmail;
 
 /**
  * `/check-email` (members, behind `RequireAuth`): replaces the Figma phone-OTP screen, since the
- * contract supports email verification by link. Verified members are sent home.
+ * contract supports email verification by link. Verified members are sent home, including when the
+ * link is opened in another tab, browser or device while this page waits.
  */
 export function CheckEmailPage() {
   const me = useCurrentUser();
@@ -22,10 +29,21 @@ export function CheckEmailPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [helpOpen, setHelpOpen] = useState(false);
+  const enterHome = useEnterVerifiedHome();
+  // Only a member seen waiting here just verified; one who arrives verified gets no welcome gift.
+  const [wasWaiting] = useState(() => me.data?.emailVerified === false);
+  const poll = useEmailVerificationPoll(me.data && !me.data.emailVerified ? me.data.id : undefined);
+  const verified = [me.data, poll.data].find(
+    (user) => user?.emailVerified && user.id === me.data?.id,
+  );
+
+  useEffect(() => {
+    if (wasWaiting && verified) enterHome(verified, { welcome: true });
+  }, [wasWaiting, verified, enterHome]);
 
   // `RequireAuth` renders this page only once `me` has loaded.
   if (!me.data) return null;
-  if (me.data.emailVerified) return <Navigate replace to={ROUTES.home} />;
+  if (me.data.emailVerified && !wasWaiting) return <Navigate replace to={ROUTES.home} />;
 
   const { id, email, memberSince } = me.data;
 
