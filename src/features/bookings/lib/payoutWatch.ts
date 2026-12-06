@@ -34,6 +34,13 @@ export function stopPayoutWatch(bookingId: string) {
   emit();
 }
 
+/** Stops every watch: the member signed out, so their deliveries are no longer theirs to poll. */
+export function stopAllPayoutWatches() {
+  if (watched.size === 0) return;
+  watched = new Map();
+  emit();
+}
+
 /** When the watch of this booking ends (ms timestamp), or 0 if it isn't watched. */
 export function payoutWatchEnd(bookingId: string) {
   return watched.get(bookingId) ?? 0;
