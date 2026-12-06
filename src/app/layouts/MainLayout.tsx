@@ -17,6 +17,14 @@ const WASHED_PAGES = [
   ROUTES.dispute(':id'),
   ROUTES.notifications,
   ROUTES.skills,
+  ROUTES.help,
+  ROUTES.terms,
+  ROUTES.privacy,
+  ROUTES.cancellationPolicy,
+  ROUTES.checkout,
+  ROUTES.checkoutStripe,
+  ROUTES.checkoutSham(':paymentId'),
+  ROUTES.newService,
 ];
 
 /**
