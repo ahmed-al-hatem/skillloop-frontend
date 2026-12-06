@@ -5,6 +5,7 @@ import { categorySuggestionsRoutes } from '@/admin-features/category-suggestions
 import { disputesRoutes } from '@/admin-features/disputes';
 import { membersRoutes } from '@/admin-features/members';
 import { overviewRoutes } from '@/admin-features/overview';
+import { paymentsRoutes } from '@/admin-features/payments';
 import { servicesRoutes } from '@/admin-features/services';
 import { settingsRoutes } from '@/admin-features/settings';
 import { verificationRoutes } from '@/admin-features/verification';
@@ -40,6 +41,7 @@ export const adminRoutes: RouteObject[] = [
           ...disputesRoutes,
           ...membersRoutes,
           ...overviewRoutes,
+          ...paymentsRoutes,
           ...servicesRoutes,
           ...settingsRoutes,
           ...verificationRoutes,

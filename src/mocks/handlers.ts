@@ -5,6 +5,7 @@ import { categorySuggestionsAdminHandlers } from '@/admin-features/category-sugg
 import { disputesAdminHandlers } from '@/admin-features/disputes/mocks/disputes.handlers';
 import { membersAdminHandlers } from '@/admin-features/members/mocks/members.handlers';
 import { overviewAdminHandlers } from '@/admin-features/overview/mocks/overview.handlers';
+import { paymentsAdminHandlers } from '@/admin-features/payments/mocks/payments.handlers';
 import { servicesAdminHandlers } from '@/admin-features/services/mocks/services.handlers';
 import { settingsAdminHandlers } from '@/admin-features/settings/mocks/settings.handlers';
 import { verificationAdminHandlers } from '@/admin-features/verification/mocks/verification.handlers';
@@ -32,6 +33,7 @@ export const handlers: RequestHandler[] = [
   ...disputesAdminHandlers,
   ...membersAdminHandlers,
   ...overviewAdminHandlers,
+  ...paymentsAdminHandlers,
   ...notificationsHandlers,
   ...profileHandlers,
   ...reviewsHandlers,

@@ -49,3 +49,5 @@ export {
   type WalletTransaction,
 } from './schemas/transaction.schema';
 export { WalletSchema, type Wallet } from './schemas/wallet.schema';
+
+export { formatPrice } from './lib/payments';

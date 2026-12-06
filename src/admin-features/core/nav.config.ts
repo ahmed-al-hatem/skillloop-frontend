@@ -100,7 +100,14 @@ export const adminNav: readonly AdminNavItem[] = [
     group: 'operations',
     phase: 'v1',
   },
-  { key: 'purchases', label: 'المشتريات', icon: 'purchases', group: 'operations', phase: 'P2' },
+  {
+    key: 'purchases',
+    label: 'المشتريات',
+    to: ROUTES.admin.payments,
+    icon: 'purchases',
+    group: 'operations',
+    phase: 'v1',
+  },
   { key: 'reviews', label: 'التقييمات', icon: 'reviews', group: 'operations', phase: 'P2' },
   {
     key: 'categories',
