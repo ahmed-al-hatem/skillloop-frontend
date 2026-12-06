@@ -36,7 +36,7 @@ export function PublicProfilePage() {
   return (
     <div className="-mb-[67px] bg-results-band bg-page-wash bg-size-[100%_560px] bg-no-repeat pb-[67px]">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pt-6 pb-14 sm:px-8 sm:pt-7">
-        {profile.data && <title>{`${profile.data.fullName} · SkillLoop`}</title>}
+        <title>{`${profile.data?.fullName ?? 'الملف الشخصي'} · SkillLoop`}</title>
 
         {me && me.id === id && (
           <div

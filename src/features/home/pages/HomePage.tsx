@@ -27,6 +27,7 @@ export function HomePage() {
 
   return (
     <div className="-mb-[67px] flex flex-col gap-8">
+      <title>SkillLoop · تبادل المهارات بالنقاط</title>
       {/* The hero is already on screen at load, so it never waits on a reveal. */}
       <HeroSection />
       {REVEALED_SECTIONS.map((Section, i) => (

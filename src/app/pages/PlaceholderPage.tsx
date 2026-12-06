@@ -12,7 +12,8 @@ export function PlaceholderPage({
 }: PlaceholderPageProps) {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
-      <EmptyState title={title} description={description} />
+      <title>{`${title} · SkillLoop`}</title>
+      <EmptyState title={title} titleAs="h1" description={description} />
     </div>
   );
 }
