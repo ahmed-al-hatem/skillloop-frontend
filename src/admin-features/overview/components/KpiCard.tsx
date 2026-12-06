@@ -26,7 +26,7 @@ export type KpiCardProps = {
   sub?: ReactNode;
   /** Shows the points coin after the number. */
   points?: boolean;
-  /** 🟡 Not sent by the backend yet: without it the card shows the value alone. */
+  /** Historical points and the comparison percentage, when available. */
   trend?: AdminDashboardTrend | undefined;
 };
 
@@ -48,7 +48,7 @@ export function KpiCard({ label, value, format, to, sub, points, trend }: KpiCar
           </bdi>
           {points && <img src={pointsIconUrl} alt="نقطة" className="size-6 shrink-0" />}
         </span>
-        {trend && (
+        {trend && typeof trend.changePercent === 'number' && (
           <bdi
             dir="ltr"
             className={cn(
