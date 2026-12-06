@@ -40,7 +40,7 @@ type NavItem = {
  */
 const NAV: NavItem[] = [
   { label: 'الرئيسية', to: ROUTES.home, end: true, icon: 'home' },
-  { label: 'استكشف المهارات', to: ROUTES.skills, icon: 'explore' },
+  { label: 'المهارات', to: ROUTES.skills, icon: 'explore' },
   {
     label: 'كيف نعمل',
     to: { pathname: ROUTES.home, hash: ROUTES.homeSections.howItWorks },

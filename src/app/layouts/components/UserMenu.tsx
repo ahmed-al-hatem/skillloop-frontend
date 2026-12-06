@@ -3,6 +3,7 @@ import { useBuyPointsHref } from '@/features/wallet';
 import { Avatar } from '@/shared/components/ui/Avatar';
 import { DropdownMenu } from '@/shared/components/ui/DropdownMenu';
 import { ROUTES } from '@/shared/constants/routes';
+import { MenuIcon } from './MenuIcon';
 
 export type UserMenuProps = {
   user: Me;
@@ -10,7 +11,10 @@ export type UserMenuProps = {
   onLogout: () => void;
 };
 
-/** Header account menu (desktop): the member's avatar opens profile, buy points and logout. */
+/**
+ * Header account menu (desktop): the member's own pages, buying points (opens the packages
+ * dialog over the current page) and logout.
+ */
 export function UserMenu({ user, onLogout }: UserMenuProps) {
   const buyHref = useBuyPointsHref();
 
@@ -32,10 +36,38 @@ export function UserMenu({ user, onLogout }: UserMenuProps) {
         </div>
       }
       items={[
-        { kind: 'link', label: 'ملفي الشخصي', to: ROUTES.profile },
-        { kind: 'link', label: 'شراء نقاط', to: buyHref },
+        {
+          kind: 'link',
+          label: 'ملفي الشخصي',
+          to: ROUTES.profile,
+          icon: <MenuIcon name="profile" />,
+        },
+        {
+          kind: 'link',
+          label: 'حجوزاتي',
+          to: ROUTES.profileTab('bookings'),
+          icon: <MenuIcon name="bookings" />,
+        },
+        {
+          kind: 'link',
+          label: 'محفظتي',
+          to: ROUTES.profileTab('wallet'),
+          icon: <MenuIcon name="wallet" />,
+        },
+        {
+          kind: 'link',
+          label: 'شراء نقاط',
+          to: buyHref,
+          icon: <MenuIcon name="buyPoints" />,
+        },
         { kind: 'separator' },
-        { kind: 'button', label: 'تسجيل الخروج', danger: true, onSelect: onLogout },
+        {
+          kind: 'button',
+          label: 'تسجيل الخروج',
+          danger: true,
+          onSelect: onLogout,
+          icon: <MenuIcon name="logout" className="rtl:-scale-x-100" />,
+        },
       ]}
     />
   );
