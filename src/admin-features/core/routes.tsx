@@ -6,6 +6,7 @@ import { disputesRoutes } from '@/admin-features/disputes';
 import { membersRoutes } from '@/admin-features/members';
 import { overviewRoutes } from '@/admin-features/overview';
 import { paymentsRoutes } from '@/admin-features/payments';
+import { pointPackagesRoutes } from '@/admin-features/point-packages';
 import { servicesRoutes } from '@/admin-features/services';
 import { settingsRoutes } from '@/admin-features/settings';
 import { verificationRoutes } from '@/admin-features/verification';
@@ -42,6 +43,7 @@ export const adminRoutes: RouteObject[] = [
           ...membersRoutes,
           ...overviewRoutes,
           ...paymentsRoutes,
+          ...pointPackagesRoutes,
           ...servicesRoutes,
           ...settingsRoutes,
           ...verificationRoutes,
