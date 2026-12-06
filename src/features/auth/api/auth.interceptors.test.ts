@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/shared/api/client';
 import { tokenStorage } from '@/shared/lib/token-storage';
 import { errorBody, fakeAdapter, type FakeReply } from '@/test/fakeAdapter';
-import { registerAuthInterceptors } from './auth.interceptors';
+import { registerAuthInterceptors, restoreAuthSession } from './auth.interceptors';
 
 const NEW_TOKENS = {
   accessToken: 'access-2',
@@ -39,6 +39,33 @@ describe('registerAuthInterceptors', () => {
     unregister();
     api.defaults.adapter = originalAdapter;
     tokenStorage.clear();
+  });
+
+  it('restores a reloaded session once without persisting the access token', async () => {
+    tokenStorage.clear();
+    localStorage.setItem('skillloop.accessToken', 'legacy-access');
+    localStorage.setItem('skillloop.refreshToken', 'refresh-1');
+    const calls = serve();
+
+    await Promise.all([restoreAuthSession(), restoreAuthSession()]);
+
+    expect(calls.map((c) => c.url)).toEqual(['/auth/refresh']);
+    expect(calls[0]?.headers.Authorization).toBeUndefined();
+    expect(localStorage.getItem('skillloop.accessToken')).toBeNull();
+    expect(tokenStorage.getRefresh()).toBe('refresh-2');
+    expect(tokenStorage.get()).toBe('access-2');
+  });
+
+  it('drops an invalid saved session without a session-expired redirect on startup', async () => {
+    tokenStorage.clear();
+    localStorage.setItem('skillloop.refreshToken', 'refresh-1');
+    serve({ status: 401, data: errorBody('INVALID_TOKEN') });
+
+    await restoreAuthSession();
+
+    expect(tokenStorage.getRefresh()).toBeNull();
+    expect(tokenStorage.get()).toBeNull();
+    expect(onSessionExpired).not.toHaveBeenCalled();
   });
 
   it('refreshes an expired token once, saves the rotated pair and replays the request', async () => {
