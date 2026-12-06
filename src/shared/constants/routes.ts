@@ -83,6 +83,7 @@ export const ROUTES = {
     services: `${ADMIN}/services`,
     categories: `${ADMIN}/categories`,
     categorySuggestions: `${ADMIN}/category-suggestions`,
+    pointPackages: `${ADMIN}/point-packages`,
     settings: `${ADMIN}/settings`,
     payments: `${ADMIN}/payments`,
     payment: (id: Id) => `${ADMIN}/payments/${id}`,

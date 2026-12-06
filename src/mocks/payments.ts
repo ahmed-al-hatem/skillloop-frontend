@@ -1,3 +1,4 @@
+import { pointPackages } from './point-packages';
 import { paidPurchases } from '@/mocks/transactions';
 import { daysAgo, people } from '@/mocks/people';
 import type { Payment, PaymentStatus, PointPackage } from '@/features/wallet';
@@ -15,40 +16,6 @@ export const mockBuyBlocks: Record<string, 'EMAIL_NOT_VERIFIED' | 'PHONE_REQUIRE
   [people.google.id]: 'PHONE_REQUIRED',
 };
 
-/** Initial packages: Starter 150 = $15, Growth 300 = $25, Scale 600 = $45. */
-export const mockPackages: PointPackage[] = [
-  {
-    id: 'a0c1e2f3-0001-4b5c-9d6e-7f8a9b0c1d2e',
-    code: 'STARTER',
-    nameAr: 'باقة البداية',
-    nameEn: 'Starter',
-    points: 150,
-    priceCents: 1500,
-    currency: 'USD',
-    sortOrder: 1,
-  },
-  {
-    id: 'a0c1e2f3-0002-4b5c-9d6e-7f8a9b0c1d2e',
-    code: 'GROWTH',
-    nameAr: 'باقة النمو',
-    nameEn: 'Growth',
-    points: 300,
-    priceCents: 2500,
-    currency: 'USD',
-    sortOrder: 2,
-  },
-  {
-    id: 'a0c1e2f3-0003-4b5c-9d6e-7f8a9b0c1d2e',
-    code: 'SCALE',
-    nameAr: 'باقة التوسّع',
-    nameEn: 'Scale',
-    points: 600,
-    priceCents: 4500,
-    currency: 'USD',
-    sortOrder: 3,
-  },
-];
-
 const HOUR = 3_600_000;
 
 /** A payment of `pkg` created at `createdAt`, settled the way the backend would. */
@@ -63,7 +30,7 @@ export function mockPayment(
   return {
     id,
     status,
-    package: pkg,
+    package: { ...pkg },
     points: pkg.points,
     priceCents: pkg.priceCents,
     currency: pkg.currency,
@@ -76,7 +43,7 @@ export function mockPayment(
   };
 }
 
-const [starter, growth, scale] = mockPackages;
+const [starter, growth, scale] = pointPackages;
 
 /** Fake payments per member id, newest first (accounts in `features/auth/mocks/auth.data.ts`). */
 export const mockPayments: Record<string, Payment[]> = {
