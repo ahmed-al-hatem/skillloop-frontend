@@ -36,7 +36,14 @@ export function LeaderCard({ leader }: LeaderCardProps) {
         className="inline-flex h-[47px] w-full items-center justify-center gap-2 rounded-[14px] px-4 text-base leading-6 font-bold text-primary transition-colors hover:bg-accent"
       >
         عرض التفاصيل
-        <img src={arrowLeftUrl} alt="" aria-hidden="true" className="size-4 ltr:rotate-180" />
+        <img
+          src={arrowLeftUrl}
+          width={16}
+          height={16}
+          alt=""
+          aria-hidden="true"
+          className="size-4 ltr:rotate-180"
+        />
       </Link>
     </article>
   );

@@ -19,7 +19,13 @@ export function HeaderBellLink({ hasUnread, onNavigate }: HeaderBellLinkProps) {
       aria-label={hasUnread ? 'الإشعارات، توجد إشعارات غير مقروءة' : 'الإشعارات'}
       className={({ isActive }) => cn(headerIconButtonClass, isActive && 'bg-accent')}
     >
-      <img src={hasUnread ? unreadBellUrl : bellUrl} alt="" className="size-6" />
+      <img
+        src={hasUnread ? unreadBellUrl : bellUrl}
+        width={24}
+        height={24}
+        alt=""
+        className="size-6"
+      />
     </NavLink>
   );
 }

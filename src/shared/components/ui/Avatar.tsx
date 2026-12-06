@@ -2,9 +2,9 @@ import { useState, type ComponentProps } from 'react';
 import { cn } from '@/shared/lib/cn';
 
 const sizes = {
-  sm: 'size-7 text-xs',
-  md: 'size-9 text-sm',
-  lg: 'size-16 text-2xl',
+  sm: { pixels: 28, className: 'size-7 text-xs' },
+  md: { pixels: 36, className: 'size-9 text-sm' },
+  lg: { pixels: 64, className: 'size-16 text-2xl' },
 } as const;
 
 const tones = {
@@ -47,7 +47,7 @@ export function Avatar({
       aria-hidden={decorative || undefined}
       className={cn(
         'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold select-none',
-        sizes[size],
+        sizes[size].className,
         tones[tone],
         className,
       )}
@@ -58,6 +58,8 @@ export function Avatar({
       {showImage && (
         <img
           src={src ?? undefined}
+          width={sizes[size].pixels}
+          height={sizes[size].pixels}
           alt=""
           className="absolute inset-0 size-full object-cover"
           onError={() => setFailedSrc(src ?? null)}
