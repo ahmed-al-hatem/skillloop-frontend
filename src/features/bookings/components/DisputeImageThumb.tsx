@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { BlobImage } from '@/shared/components/BlobImage';
 import { BookingIcon } from './BookingIcon';
 
 export type DisputeImageThumbProps = {
@@ -10,20 +10,13 @@ export type DisputeImageThumbProps = {
 
 /** Preview of a chosen screenshot with a remove button. The preview URL is freed on unmount. */
 export function DisputeImageThumb({ file, index, onRemove }: DisputeImageThumbProps) {
-  const [src, setSrc] = useState<string>();
-
-  useEffect(() => {
-    const url = URL.createObjectURL(file);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL must be created and revoked together
-    setSrc(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-
   return (
     <li className="relative size-16 overflow-hidden rounded-[10px] border border-border bg-muted sm:size-18">
-      {src && (
-        <img src={src} alt={`الصورة ${index}: ${file.name}`} className="size-full object-cover" />
-      )}
+      <BlobImage
+        blob={file}
+        alt={`الصورة ${index}: ${file.name}`}
+        className="size-full object-cover"
+      />
       <button
         type="button"
         onClick={onRemove}

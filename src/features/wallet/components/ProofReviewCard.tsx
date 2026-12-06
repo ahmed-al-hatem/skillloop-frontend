@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
+import { BlobImage } from '@/shared/components/BlobImage';
 import { Button } from '@/shared/components/ui/Button';
 import { formatPoints } from '@/shared/lib/format';
 import { formatFileSize, formatPrice } from '../lib/payments';
@@ -30,16 +31,7 @@ export function ProofReviewCard({
 }: ProofReviewCardProps) {
   const confirmId = useId();
   const [confirmed, setConfirmed] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string>();
   const instructions = payment.instructions;
-
-  useEffect(() => {
-    const url = URL.createObjectURL(receipt);
-    // The preview URL is an external resource tied to the file, so it lives in state.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [receipt]);
 
   const rows: { label: string; value: string; latin?: boolean }[] = [
     {
@@ -91,13 +83,11 @@ export function ProofReviewCard({
         ))}
       </dl>
       <div className="flex items-center gap-3 rounded-xl border border-border p-3">
-        {previewUrl && (
-          <img
-            src={previewUrl}
-            alt="صورة إشعار التحويل"
-            className="size-20 shrink-0 rounded-lg bg-muted object-cover"
-          />
-        )}
+        <BlobImage
+          blob={receipt}
+          alt="صورة إشعار التحويل"
+          className="size-20 shrink-0 rounded-lg bg-muted object-cover"
+        />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <b dir="ltr" className="truncate text-start font-latin text-sm">
             {receipt.name}
