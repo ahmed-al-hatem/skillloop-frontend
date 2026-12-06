@@ -147,7 +147,7 @@ export function DisputePage() {
   }
 
   return (
-    <div className="min-h-svh bg-results-band">
+    <div className="min-h-svh bg-results-band bg-page-wash bg-size-[100%_560px] bg-no-repeat">
       <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 pt-5 pb-14 sm:px-8 sm:pt-7">
         <nav aria-label="مسار الصفحة">
           <ol className="flex flex-wrap items-center gap-1.5 text-sm">

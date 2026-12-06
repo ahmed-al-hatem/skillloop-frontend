@@ -39,7 +39,7 @@ const skillsIn = (slug: string): To => ({
 /** Shared footer of every public page (from the home page design). */
 export function SiteFooter() {
   return (
-    <footer className="relative mt-8 overflow-hidden rounded-t-[35px] bg-surface shadow-footer">
+    <footer className="relative mt-8 overflow-hidden rounded-t-[35px] shadow-footer bg-footer-wash">
       <div
         dir="ltr"
         aria-hidden="true"

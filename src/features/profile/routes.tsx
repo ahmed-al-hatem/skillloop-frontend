@@ -9,7 +9,7 @@ export const profileRoutes: RouteObject[] = [
     // The grey band runs on under the footer (its 32px top margin + 35px rounded
     // corners), like the skills page, so no white strip shows above the footer.
     element: (
-      <div className="-mb-[67px] min-h-svh bg-results-band pb-[67px]">
+      <div className="-mb-[67px] min-h-svh bg-results-band bg-page-wash bg-size-[100%_560px] bg-no-repeat pb-[67px]">
         <RequireAuth />
       </div>
     ),
