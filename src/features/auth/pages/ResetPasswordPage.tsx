@@ -74,6 +74,7 @@ export function ResetPasswordPage() {
 
   return (
     <>
+      <title>{`${strings.pageTitle} · SkillLoop`}</title>
       <meta name="referrer" content="no-referrer" />
       {!token || linkExpired ? (
         <section className="flex flex-col items-center gap-4">

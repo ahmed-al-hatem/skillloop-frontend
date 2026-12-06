@@ -47,6 +47,7 @@ export const authStrings = {
     otherAccount: 'التسجيل بحساب آخر',
   },
   verifyEmail: {
+    pageTitle: 'توثيق البريد الإلكتروني',
     verifying: 'جارٍ توثيق بريدك…',
     successTitle: 'تم توثيق بريدك',
     successSignedIn: 'أصبح بإمكانك إنشاء الخدمات وحجزها.',
@@ -82,6 +83,7 @@ export const authStrings = {
     footnote: 'يمكنك استخدام نقاطك لحجز الخدمات المتاحة',
   },
   forgotPassword: {
+    pageTitle: 'استعادة كلمة المرور',
     title: 'نسيت كلمة المرور؟',
     subtitle: 'أدخل بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة.',
     submit: 'أرسل الرابط',
@@ -89,6 +91,7 @@ export const authStrings = {
     sent: 'إذا كان هناك حساب بهذا البريد، فقد أرسلنا إليه رابطاً صالحاً لمدة 60 دقيقة.',
   },
   resetPassword: {
+    pageTitle: 'تعيين كلمة مرور جديدة',
     title: 'اختر كلمة مرور جديدة',
     passwordLabel: 'كلمة المرور الجديدة',
     passwordConfirmationLabel: 'تأكيد كلمة المرور',

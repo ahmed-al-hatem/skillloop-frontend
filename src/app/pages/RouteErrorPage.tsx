@@ -30,6 +30,7 @@ export function RouteErrorPage() {
 
   return (
     <div className="grid min-h-dvh place-items-center">
+      <title>حدث خطأ · SkillLoop</title>
       <ErrorState
         title={isStale ? 'صدرت نسخة جديدة من الموقع' : 'حدث خطأ غير متوقع'}
         message="حدّث الصفحة للمتابعة."

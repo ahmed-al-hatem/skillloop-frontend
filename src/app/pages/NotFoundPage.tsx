@@ -31,6 +31,7 @@ export function NotFoundPage() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface text-foreground">
+      <title>الصفحة غير موجودة · SkillLoop</title>
       {/* Its own small header, no footer: the page stands alone (design). */}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
         <Link to={ROUTES.home} className="shrink-0 rounded-md">
