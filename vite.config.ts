@@ -1,11 +1,25 @@
+import { rm } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: 'exclude-disabled-mock-worker',
+      apply: 'build',
+      async writeBundle({ dir }) {
+        if (dir && loadEnv(mode, process.cwd()).VITE_USE_MOCKS !== 'true') {
+          await rm(resolve(dir, 'mockServiceWorker.js'), { force: true });
+        }
+      },
+    },
+  ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -28,4 +42,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
