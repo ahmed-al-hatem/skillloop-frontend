@@ -11,7 +11,7 @@ export type LegalPageProps = {
 export function LegalPage({ title, intro, sections }: LegalPageProps) {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-12 text-start sm:px-6">
-      <title>{title} · SkillLoop</title>
+      <title>{`${title} · SkillLoop`}</title>
       <p className="mb-4 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-muted-foreground">
         مسودة أولية — تُراجع وتُعتمد قبل استخدامها كسياسة رسمية.
       </p>
