@@ -7,13 +7,8 @@ import {
   LinkUpdateSchema,
   type MyVerification,
 } from '../schemas/profile.schema';
-import {
-  hasBadge,
-  mockLinks,
-  mockPublicProfile,
-  mockVerifications,
-  NOT_ACTIVATED,
-} from './profile.data';
+import { hasBadge, mockVerifications } from '@/mocks/verification';
+import { mockLinks, mockPublicProfile, NOT_ACTIVATED } from './profile.data';
 import { profileCategoriesHandlers } from './profile-categories.handlers';
 import { mockProfileCategories } from './profile-categories.data';
 
