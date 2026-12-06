@@ -55,8 +55,10 @@ export function AppRoot({ boot }: AppRootProps) {
   useEffect(() => {
     let active = true;
     // A failed boot still mounts the app rather than leaving the splash up for good.
-    Promise.all([boot.catch(() => undefined), import('./App')])
-      .then(([, module]) => {
+    Promise.all([boot.catch(() => undefined), import('./App'), import('@/features/auth')])
+      .then(async ([, module, { restoreAuthSession }]) => {
+        if (!active) return;
+        await restoreAuthSession();
         if (active) setApp(() => module.App);
       })
       .catch((error: unknown) => {
