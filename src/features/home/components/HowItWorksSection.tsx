@@ -21,6 +21,8 @@ export function HowItWorksSection() {
         <div className="absolute start-[-140px] top-[72px] flex h-[148px] w-[212px] items-center justify-center 2xl:start-[-83px]">
           <img
             src={decorStartUrl}
+            width={193}
+            height={95}
             alt=""
             className="h-[95px] w-[193px] max-w-none rotate-[17.28deg]"
           />
@@ -28,6 +30,8 @@ export function HowItWorksSection() {
         <div className="absolute end-[-160px] top-[238px] z-10 flex h-[155px] w-[222px] items-center justify-center 2xl:end-[-47px]">
           <img
             src={decorEndUrl}
+            width={201}
+            height={99}
             alt=""
             className="h-[99px] w-[201px] max-w-none rotate-[-162.41deg]"
           />
@@ -48,11 +52,19 @@ export function HowItWorksSection() {
                 aria-hidden="true"
                 className="absolute -start-[63px] top-[40px] hidden size-[62px] items-center justify-center rounded-full bg-surface/10 lg:flex"
               >
-                <img src={stepArrowUrl} alt="" className="size-[35px] rtl:rotate-180" />
+                <img
+                  src={stepArrowUrl}
+                  width={35}
+                  height={35}
+                  alt=""
+                  className="size-[35px] rtl:rotate-180"
+                />
               </span>
             )}
             <img
               src={step.iconUrl}
+              width={100}
+              height={100}
               alt=""
               aria-hidden="true"
               className="size-[100px] lg:size-[120px]"

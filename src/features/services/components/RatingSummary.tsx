@@ -31,7 +31,14 @@ export function RatingSummary({
   }
   return (
     <span className={cn('inline-flex items-center gap-1 text-sm text-muted-foreground', className)}>
-      <img src={starUrl} alt="" aria-hidden="true" className="size-4 shrink-0" />
+      <img
+        src={starUrl}
+        width={16}
+        height={16}
+        alt=""
+        aria-hidden="true"
+        className="size-4 shrink-0"
+      />
       <span className="sr-only">التقييم</span>
       <bdi className="font-latin font-semibold text-foreground tabular-nums">
         {formatRating(ratingAvg)}

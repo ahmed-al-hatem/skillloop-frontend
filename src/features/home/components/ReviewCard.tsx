@@ -16,6 +16,8 @@ export function ReviewCard({ review, serviceTitle }: ReviewCardProps) {
       {/* Figma: centered on the card's top-right corner (RTL start). Figma's -79.65° is clockwise. */}
       <img
         src={sparkleUrl}
+        width={22}
+        height={22}
         alt=""
         aria-hidden="true"
         className="absolute start-[-10px] top-[-23px] size-[21.633px] rotate-[79.65deg]"

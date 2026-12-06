@@ -13,7 +13,14 @@ export type PointsPriceProps = {
 export function PointsPrice({ value, className, iconClassName }: PointsPriceProps) {
   return (
     <span className={cn('inline-flex items-center gap-1 font-semibold', className)}>
-      <img src={pointsIconUrl} alt="" aria-hidden="true" className={cn('size-4', iconClassName)} />
+      <img
+        src={pointsIconUrl}
+        width={16}
+        height={16}
+        alt=""
+        aria-hidden="true"
+        className={cn('size-4', iconClassName)}
+      />
       <bdi className="font-latin tabular-nums">{formatPoints(value)}</bdi>
       <span>نقطة</span>
     </span>

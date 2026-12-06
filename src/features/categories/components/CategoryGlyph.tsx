@@ -40,6 +40,8 @@ export function CategoryGlyph({ icon, className }: CategoryGlyphProps) {
   return (
     <img
       src={url}
+      width={24}
+      height={24}
       alt=""
       aria-hidden="true"
       className={cn('size-6 shrink-0 object-contain', className)}

@@ -50,12 +50,20 @@ export function SiteFooter() {
         className="pointer-events-none absolute inset-0 hidden lg:block"
       >
         <div className="absolute start-[-124px] top-[-44px] flex h-[197px] w-[273px] items-center justify-center">
-          <img src={decorUrl} alt="" className="h-[122px] w-[246px] max-w-none rotate-[19.61deg]" />
+          <img
+            src={decorUrl}
+            width={246}
+            height={122}
+            alt=""
+            className="h-[122px] w-[246px] max-w-none rotate-[19.61deg]"
+          />
         </div>
         {/* Purple arrow (Figma "Vector 11", 10:1225): its right part runs past the footer edge and is clipped. */}
         <div className="absolute end-[-63px] top-[237px] flex h-[154px] w-[214px] items-center justify-center">
           <img
             src={decorEndUrl}
+            width={192}
+            height={106}
             alt=""
             className="h-[106px] w-[192px] max-w-none rotate-[-164deg]"
           />
@@ -89,13 +97,27 @@ export function SiteFooter() {
             <div className="flex flex-col gap-3 text-xs leading-5 text-foreground">
               <h2 className="text-base leading-6 font-bold">تواصل معنا</h2>
               <p className="flex items-center gap-4">
-                <img src={mailUrl} alt="" aria-hidden="true" className={darkIconClass} />
+                <img
+                  src={mailUrl}
+                  width={18}
+                  height={18}
+                  alt=""
+                  aria-hidden="true"
+                  className={darkIconClass}
+                />
                 <span>
                   البريد الإلكتروني: <bdi dir="ltr">info@SKILL.com</bdi>
                 </span>
               </p>
               <p className="flex items-center gap-4">
-                <img src={phoneUrl} alt="" aria-hidden="true" className={darkIconClass} />
+                <img
+                  src={phoneUrl}
+                  width={18}
+                  height={18}
+                  alt=""
+                  aria-hidden="true"
+                  className={darkIconClass}
+                />
                 <span>
                   رقم الهاتف: <bdi dir="ltr">0988888888</bdi>
                 </span>
@@ -115,6 +137,8 @@ export function SiteFooter() {
                 >
                   <img
                     src={social.url}
+                    width={16}
+                    height={16}
                     alt={social.name}
                     className="size-4 invert light:invert-0"
                   />

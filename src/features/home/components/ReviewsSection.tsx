@@ -32,6 +32,8 @@ export function ReviewsSection() {
         <div className="absolute start-[-86px] top-[236px] flex h-[210px] w-[200px] items-center justify-center">
           <img
             src={decorStartUrl}
+            width={195}
+            height={96}
             alt=""
             className="h-[96px] w-[195px] max-w-none rotate-[-49.02deg]"
           />
@@ -39,6 +41,8 @@ export function ReviewsSection() {
         <div className="absolute end-[-108px] top-[263px] flex h-[240px] w-[231px] items-center justify-center">
           <img
             src={decorEndUrl}
+            width={224}
+            height={110}
             alt=""
             className="h-[110px] w-[224px] max-w-none rotate-[131.54deg]"
           />

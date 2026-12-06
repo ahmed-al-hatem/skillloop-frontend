@@ -17,6 +17,12 @@ import { useServiceDialogParams } from '../hooks/useServiceDialogParams';
 
 const EYE = 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z';
 const card = 'rounded-[14px] border border-border bg-surface-raised p-5';
+const identityCard = cn(
+  card,
+  'flex flex-col items-center gap-5 text-center sm:flex-row sm:flex-wrap sm:gap-6 sm:p-6 sm:text-start',
+);
+const aboutCard = cn(card, 'flex flex-col gap-3');
+const errorCard = cn(card, 'min-h-64 justify-center');
 
 /**
  * `/users/:id` (design `ProfilePublic`): what anyone can see of a member. Never the email or the
@@ -33,10 +39,9 @@ export function PublicProfilePage() {
 
   const notFound = profile.error instanceof ApiRequestError && profile.error.status === 404;
 
-  // At least a screen tall, so the footer stays below the fold while the short skeleton (or the
-  // "not available" card) shows, and doesn't jump when the profile arrives (CLS).
+  // Reserve a viewport before the footer, including the 67px overlap that extends the wash.
   return (
-    <div className="-mb-[67px] min-h-svh bg-results-band bg-page-wash bg-size-[100%_560px] bg-no-repeat pb-[67px]">
+    <div className="-mb-[67px] min-h-[calc(100svh+67px)] bg-results-band bg-page-wash bg-size-[100%_560px] bg-no-repeat pb-[67px]">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pt-6 pb-14 sm:px-8 sm:pt-7">
         <title>{`${profile.data?.fullName ?? 'الملف الشخصي'} · SkillLoop`}</title>
 
@@ -57,14 +62,31 @@ export function PublicProfilePage() {
 
         {profile.isPending ? (
           <div aria-busy="true" aria-label="جارٍ تحميل الملف" className="flex flex-col gap-5">
-            <Skeleton className="h-44 rounded-[14px]" />
-            <Skeleton className="h-28 rounded-[14px]" />
-            <Skeleton className="h-56 rounded-[14px]" />
+            <div className={identityCard}>
+              <Skeleton className="size-24 shrink-0 rounded-full sm:size-28" />
+              <div className="flex flex-col items-center gap-2 sm:items-start">
+                <Skeleton className="h-8 w-40 sm:h-9" />
+                <Skeleton className="h-5 w-20" />
+                <Skeleton className="mt-0.5 h-5 w-52" />
+              </div>
+            </div>
+            <div className={aboutCard}>
+              <Skeleton className="h-7 w-12" />
+              <Skeleton className="h-[1.9em] w-full max-w-xl" />
+            </div>
+            <div className="flex flex-col gap-4">
+              <Skeleton className="h-7 w-20" />
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <Skeleton className="h-[234px] rounded-[20px]" />
+                <Skeleton className="hidden h-[234px] rounded-[20px] sm:block" />
+                <Skeleton className="hidden h-[234px] rounded-[20px] lg:block" />
+              </div>
+            </div>
           </div>
         ) : notFound ? (
           <div
             role="alert"
-            className={cn(card, 'flex flex-col items-center gap-3 py-12 text-center')}
+            className={cn(errorCard, 'flex flex-col items-center gap-3 text-center')}
           >
             <h1 className="text-2xl font-bold">هذا الملف غير متاح</h1>
             <p className="text-muted-foreground">ربما أُغلق الحساب أو أن الرابط غير صحيح.</p>
@@ -80,16 +102,11 @@ export function PublicProfilePage() {
             error={profile.error}
             onRetry={() => void profile.refetch()}
             isRetrying={profile.isRefetching}
+            className={errorCard}
           />
         ) : (
           <>
-            <section
-              aria-labelledby="public-name"
-              className={cn(
-                card,
-                'flex flex-col items-center gap-5 text-center sm:flex-row sm:flex-wrap sm:gap-6 sm:p-6 sm:text-start',
-              )}
-            >
+            <section aria-labelledby="public-name" className={identityCard}>
               <ProfileIdentity profile={profile.data} nameId="public-name" nameAs="h1" />
               {/* Same place as on `/me`: the card's end, dropping under the name when tight. */}
               {profile.data.links.length > 0 && (
@@ -99,7 +116,7 @@ export function PublicProfilePage() {
               )}
             </section>
 
-            <section aria-labelledby="public-about" className={cn(card, 'flex flex-col gap-3')}>
+            <section aria-labelledby="public-about" className={aboutCard}>
               <h2 id="public-about" className="text-lg font-bold">
                 نبذة
               </h2>
