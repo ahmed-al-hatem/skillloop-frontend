@@ -60,8 +60,8 @@ export const BENEFITS: Benefit[] = [
     iconUrl: whyAgreementUrl,
   },
   {
-    title: 'مطابقة ذكية ومرنة',
-    description: 'يقترح لك النظام شركاء يملكون ما تحتاجه ويحتاجون ما تملك.',
+    title: 'مهارات بمجالات متنوعة',
+    description: 'منصتنا تعرض لك خبراء بكل المجالات، بإمكانك تستفيد من نقاطك في أي مجال يناسبك',
     iconUrl: whyMatchingUrl,
   },
   {

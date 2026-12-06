@@ -26,10 +26,10 @@ export const STATUS_FILTERS: BookingStatus[] = [
   'CANCELLED',
 ];
 
-/** «منتج» for DELIVERABLE, the same word as the service wizard and cards (plan §2.1 #7). */
+/** «منتج رقمي» for DELIVERABLE, the same word as the service wizard and cards (plan §2.1 #7). */
 export const SERVICE_TYPE_LABEL: Record<BookingServiceType, string> = {
   SESSION: 'جلسة',
-  DELIVERABLE: 'منتج',
+  DELIVERABLE: 'منتج رقمي',
 };
 
 /** The date that matters most for a booking right now, with its label. */

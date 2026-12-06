@@ -10,7 +10,7 @@ export type BookingDialogSummaryProps = {
 
 /** Which booking a dialog is about: the service's category icon, title and price. */
 export function BookingDialogSummary({ booking, variant = 'full' }: BookingDialogSummaryProps) {
-  const kind = booking.serviceType === 'SESSION' ? 'جلسة' : 'منتج';
+  const kind = booking.serviceType === 'SESSION' ? 'جلسة' : 'منتج رقمي';
   const who = booking.otherParty.fullName;
 
   if (variant === 'compact')

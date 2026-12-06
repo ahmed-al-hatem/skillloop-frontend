@@ -5,7 +5,7 @@ import type { ServiceType } from '../schemas/service.schema';
 export const WIZARD_STEPS = ['النوع', 'التفاصيل', 'السعر'] as const;
 
 /**
- * The two types as the design writes them. «منتج» is display only (the value stays
+ * The two types as the design writes them. «منتج رقمي» is display only (the value stays
  * `DELIVERABLE`), and the price is per session or for the whole product, never per hour
  * (plan §2.1 #7).
  */
@@ -33,7 +33,7 @@ export const WIZARD_TYPES: Record<
     descriptionPlaceholder: 'ماذا تغطي الجلسة؟ لمن تناسب؟ ماذا يجهّز العضو قبلها؟',
   },
   DELIVERABLE: {
-    label: 'منتج',
+    label: 'منتج رقمي',
     unit: 'للمنتج كاملاً',
     sub: 'عمل تنجزه وتسلّمه للعضو: ملف، تصميم، ترجمة.',
     example: 'مثل: ترجمة مستند، شعار، تدقيق نص',
