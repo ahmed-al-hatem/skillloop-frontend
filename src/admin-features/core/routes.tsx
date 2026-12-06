@@ -7,6 +7,7 @@ import { membersRoutes } from '@/admin-features/members';
 import { overviewRoutes } from '@/admin-features/overview';
 import { servicesRoutes } from '@/admin-features/services';
 import { settingsRoutes } from '@/admin-features/settings';
+import { verificationRoutes } from '@/admin-features/verification';
 import { ROUTES } from '@/shared/constants/routes';
 
 /** Route `handle` read by the admin topbar (breadcrumb) and `document.title`. */
@@ -41,6 +42,7 @@ export const adminRoutes: RouteObject[] = [
           ...overviewRoutes,
           ...servicesRoutes,
           ...settingsRoutes,
+          ...verificationRoutes,
           {
             path: '*',
             handle: { crumb: 'الصفحة غير موجودة' } satisfies AdminRouteHandle,

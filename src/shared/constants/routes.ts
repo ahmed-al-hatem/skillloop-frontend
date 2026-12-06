@@ -84,5 +84,7 @@ export const ROUTES = {
     categories: `${ADMIN}/categories`,
     categorySuggestions: `${ADMIN}/category-suggestions`,
     settings: `${ADMIN}/settings`,
+    verification: `${ADMIN}/verification-requests`,
+    verificationRequest: (id: Id) => `${ADMIN}/verification-requests/${id}`,
   },
 } as const;

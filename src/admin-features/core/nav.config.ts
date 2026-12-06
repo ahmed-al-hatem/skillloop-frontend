@@ -93,6 +93,13 @@ export const adminNav: readonly AdminNavItem[] = [
     group: 'operations',
     phase: 'v1',
   },
+  {
+    key: 'verification',
+    label: 'طلبات التوثيق',
+    to: ROUTES.admin.verification,
+    group: 'operations',
+    phase: 'v1',
+  },
   { key: 'purchases', label: 'المشتريات', icon: 'purchases', group: 'operations', phase: 'P2' },
   { key: 'reviews', label: 'التقييمات', icon: 'reviews', group: 'operations', phase: 'P2' },
   {

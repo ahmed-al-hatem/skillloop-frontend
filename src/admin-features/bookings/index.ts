@@ -11,6 +11,8 @@ export {
 } from './constants';
 export {
   BookingListParamsSchema,
+  AdminPersonSchema,
+  UserSummarySchema,
   BookingStatusSchema,
   type AdminBookingDetails,
   type AdminBookingListItem,
