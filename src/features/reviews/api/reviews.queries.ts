@@ -16,11 +16,16 @@ export const reviewsKeys = {
 export const USER_REVIEWS_PAGE_SIZE = 5;
 
 /** Reviews of several services at once (one `GET /services/{id}/reviews` per id, in parallel). */
-export function useServicesReviews(serviceIds: string[], params: PageParams = {}) {
+export function useServicesReviews(
+  serviceIds: string[],
+  params: PageParams = {},
+  options: { staleTime?: number } = {},
+) {
   return useQueries({
     queries: serviceIds.map((serviceId) => ({
       queryKey: reviewsKeys.service(serviceId, params),
       queryFn: () => listServiceReviews(serviceId, params),
+      ...options,
     })),
   });
 }
