@@ -5,6 +5,7 @@ import { Spinner } from '@/shared/components/ui/Spinner';
 import { formatPoints } from '@/shared/lib/format';
 import { formatPrice } from '../lib/payments';
 import type { PointPackage } from '../schemas/payment.schema';
+import { SimulatedCheckoutDialog } from './SimulatedCheckoutDialog';
 
 /** A short pause so the member sees where they are going before the browser leaves. */
 const REDIRECT_DELAY_MS = 1400;
@@ -30,10 +31,12 @@ function inAppPath(url: string) {
  * this app (the mock gateway) opens in the app, without reloading the whole page.
  */
 export function StripeRedirectCard({ pkg, checkoutUrl, cancelTo }: StripeRedirectCardProps) {
-  const simulated = checkoutUrl.startsWith(`${env.API_URL}/payments/simulated-checkout/`);
+  const target = new URL(checkoutUrl, window.location.href);
+  const simulated = target.href.startsWith(`${env.API_URL}/payments/simulated-checkout/`);
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (simulated) return;
     const timer = window.setTimeout(() => {
       // Hosted checkout needs browser navigation even when the API shares the app's origin.
       const path = env.USE_MOCKS ? inAppPath(checkoutUrl) : null;
@@ -41,7 +44,17 @@ export function StripeRedirectCard({ pkg, checkoutUrl, cancelTo }: StripeRedirec
       else window.location.assign(checkoutUrl);
     }, REDIRECT_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [checkoutUrl, navigate]);
+  }, [checkoutUrl, navigate, simulated]);
+
+  if (simulated) {
+    return (
+      <SimulatedCheckoutDialog
+        pkg={pkg}
+        checkoutUrl={target.href}
+        onClose={() => void navigate(cancelTo, { replace: true })}
+      />
+    );
+  }
 
   return (
     <section
@@ -59,17 +72,10 @@ export function StripeRedirectCard({ pkg, checkoutUrl, cancelTo }: StripeRedirec
           يستغرق ذلك ثوانٍ. لا تغلق الصفحة ولا تضغط زر الرجوع.
         </p>
       </div>
-      {simulated && (
-        <p role="note" className="rounded-xl bg-info-muted px-4 py-3 text-sm text-info">
-          دفع تجريبي. لن يُخصم أي مبلغ حقيقي في هذه النسخة.
-        </p>
-      )}
       <div className="flex items-center gap-3 text-sm font-semibold" aria-hidden="true">
         <span className="rounded-lg bg-muted px-3 py-1.5">SkillLoop</span>
         <span className="text-muted-foreground">⟵</span>
-        <span className="rounded-lg bg-muted px-3 py-1.5">
-          {simulated ? 'بوابة الدفع التجريبية' : 'Stripe'}
-        </span>
+        <span className="rounded-lg bg-muted px-3 py-1.5">Stripe</span>
       </div>
       <dl className="flex w-full max-w-[380px] flex-col gap-2 rounded-xl bg-muted px-4 py-3 text-[13px]">
         <div className="flex justify-between gap-3">
