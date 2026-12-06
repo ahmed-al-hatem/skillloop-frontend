@@ -3,7 +3,7 @@ import {
   api,
   setForbiddenHandler,
   setUnauthorizedHandler,
-  type ApiRequestError,
+  ApiRequestError,
 } from '@/shared/api/client';
 import { tokenStorage } from '@/shared/lib/token-storage';
 import { refreshTokens } from './auth.api';
@@ -42,17 +42,47 @@ const isAuthEndpoint = (url = '') => GUEST_AUTH_ENDPOINTS.includes(url.split('?'
 /** One refresh at a time: requests that fail together all wait for the same promise. */
 let refreshing: Promise<string> | null = null;
 
-function refreshAccessToken() {
-  refreshing ??= (async () => {
-    const refreshToken = tokenStorage.getRefresh();
-    if (!refreshToken) throw new Error('No refresh token');
+async function rotateRefreshToken() {
+  const refreshToken = tokenStorage.getRefresh();
+  if (!refreshToken) throw new Error('No refresh token');
+
+  try {
     const tokens = await refreshTokens(refreshToken);
+    if (tokenStorage.getRefresh() !== refreshToken) throw new Error('Session changed');
     tokenStorage.setTokens(tokens);
     return tokens.accessToken;
-  })().finally(() => {
+  } catch (error) {
+    if (
+      error instanceof ApiRequestError &&
+      (error.status === 401 || error.code === 'ACCOUNT_SUSPENDED') &&
+      tokenStorage.getRefresh() === refreshToken
+    ) {
+      tokenStorage.clear();
+    }
+    throw error;
+  }
+}
+
+function refreshAccessToken() {
+  // Tabs share one rotating credential. Read it after acquiring the lock.
+  refreshing ??= (
+    navigator.locks
+      ? navigator.locks.request('skillloop.auth.refresh', rotateRefreshToken)
+      : rotateRefreshToken()
+  ).finally(() => {
     refreshing = null;
   });
   return refreshing;
+}
+
+/** Restore a reload's session before the router checks access to protected routes. */
+export async function restoreAuthSession() {
+  try {
+    tokenStorage.removeLegacyAccess();
+    if (!tokenStorage.get() && tokenStorage.getRefresh()) await refreshAccessToken();
+  } catch {
+    // Mount as a guest if storage is unavailable or the session cannot be restored.
+  }
 }
 
 /**

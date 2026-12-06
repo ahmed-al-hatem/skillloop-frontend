@@ -1,5 +1,9 @@
 // Public API of the auth feature. Other code imports ONLY from '@/features/auth'.
-export { registerAuthInterceptors, type AuthInterceptorOptions } from './api/auth.interceptors';
+export {
+  registerAuthInterceptors,
+  restoreAuthSession,
+  type AuthInterceptorOptions,
+} from './api/auth.interceptors';
 export {
   meQueryKey,
   useAddPhone,

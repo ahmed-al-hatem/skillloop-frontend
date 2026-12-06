@@ -33,7 +33,7 @@ export async function loginWithGoogle(body: GoogleLoginRequest) {
 
 /** `POST /auth/refresh`: returns a NEW refresh token; the one sent is cancelled. */
 export async function refreshTokens(refreshToken: string) {
-  const res = await api.post('/auth/refresh', { refreshToken });
+  const res = await api.post('/auth/refresh', { refreshToken }, { timeout: 10_000 });
   return AuthTokensSchema.parse(res.data);
 }
 
