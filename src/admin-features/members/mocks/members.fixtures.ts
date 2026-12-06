@@ -2,7 +2,7 @@ import { adminBookings } from '@/mocks/admin-bookings';
 import { daysAgo, roster } from '@/mocks/people';
 import { mockServices } from '@/mocks/services';
 import { seededTransactions } from '@/mocks/transactions';
-import { AdminUserDetailsSchema, TransactionTypeSchema } from '../schemas/member.schema';
+import { AdminUserDetailsSchema } from '../schemas/member.schema';
 
 export const memberFixtures = roster.map((person, index) => {
   const services = mockServices.filter(({ provider }) => provider.id === person.id);
@@ -33,9 +33,6 @@ export const memberFixtures = roster.map((person, index) => {
       .length,
     bookingsAsProviderCount: adminBookings.filter(({ provider }) => provider.id === person.id)
       .length,
-    // The admin endpoint only supports the transaction types in its own contract.
-    recentTransactions: history
-      .filter(({ type }) => TransactionTypeSchema.safeParse(type).success)
-      .slice(0, 20),
+    recentTransactions: history.slice(0, 20),
   });
 });

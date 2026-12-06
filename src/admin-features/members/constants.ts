@@ -8,6 +8,9 @@ export const memberStatusBadge = {
 
 export const transactionTypeLabel = {
   WELCOME_BONUS: 'مكافأة ترحيب',
+  FIRST_SERVICE_BONUS: 'مكافأة أول خدمة',
+  VERIFIED_BADGE_BONUS: 'مكافأة شارة التوثيق',
+  PURCHASE: 'شراء نقاط',
   BOOKING_HOLD: 'حجز نقاط',
   BOOKING_REFUND: 'استرجاع حجز',
   BOOKING_PAYMENT: 'دفع حجز',

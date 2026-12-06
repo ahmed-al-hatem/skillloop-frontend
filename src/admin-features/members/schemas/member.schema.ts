@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { RoleSchema } from '@/features/auth';
+import { TransactionTypeSchema } from '@/features/wallet';
 import type { PageParams } from '@/shared/api/types';
 import { listParamsShape } from '@/shared/hooks/useListParams';
 
@@ -8,16 +9,7 @@ import { listParamsShape } from '@/shared/hooks/useListParams';
 export const UserStatusSchema = z.enum(['ACTIVE', 'SUSPENDED']);
 export type UserStatus = z.infer<typeof UserStatusSchema>;
 
-export const TransactionTypeSchema = z.enum([
-  'WELCOME_BONUS',
-  'BOOKING_HOLD',
-  'BOOKING_REFUND',
-  'BOOKING_PAYMENT',
-  'BOOKING_EARNING',
-  'DISPUTE_REFUND',
-  'DISPUTE_EARNING',
-  'ADMIN_ADJUSTMENT',
-]);
+export { TransactionTypeSchema };
 export type TransactionType = z.infer<typeof TransactionTypeSchema>;
 
 /** `WalletTransaction`: one wallet movement. Changes are signed (+/-). */
@@ -29,6 +21,7 @@ export const WalletTransactionSchema = z.object({
   availableAfter: z.number().int(),
   heldAfter: z.number().int(),
   bookingId: z.uuid().nullable(),
+  paymentId: z.uuid().nullable(),
   note: z.string().nullable(),
   createdAt: z.iso.datetime(),
 });
