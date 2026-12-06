@@ -109,6 +109,7 @@ export const membersAdminHandlers = [
       availableAfter,
       heldAfter: member.pointsHeld,
       bookingId: null,
+      paymentId: null,
       note: body.data.reason,
       createdAt: new Date().toISOString(),
     } as const;

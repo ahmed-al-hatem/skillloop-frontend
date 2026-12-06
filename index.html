@@ -23,6 +23,15 @@
         background: #f6f5f9;
       }
     </style>
+    <!-- The Arabic font is on every page (the splash text too): fetch it with the HTML instead of
+         after the CSS. Vite gives it the same hashed file the @font-face in index.css points to. -->
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <meta name="description" content="SkillLoop — مهارة بمهارة." />
     <meta name="theme-color" content="#2D2B35" />
 
