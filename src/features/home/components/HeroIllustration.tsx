@@ -24,17 +24,23 @@ export function HeroIllustration() {
       {/* The two blobs float slowly behind the students, each on its own rhythm. */}
       <img
         src={blobLimeUrl}
+        width={485}
+        height={384}
         alt=""
         className="absolute start-[19.4%] top-[20.71%] h-[65.48%] w-[69.64%] max-w-none animate-hero-blob-a motion-reduce:animate-none"
       />
       <img
         src={blobPurpleUrl}
+        width={333}
+        height={430}
         alt=""
         className="absolute start-[7.04%] top-[7.35%] h-[73.5%] w-[47.74%] max-w-none animate-hero-blob-b motion-reduce:animate-none"
       />
       <div className="absolute start-[0.43%] top-[73.5%] flex h-[26.53%] w-[31.87%] items-center justify-center">
         <img
           src={arrowBottomUrl}
+          width={201}
+          height={99}
           alt=""
           className="h-[63.77%] w-[90.76%] max-w-none rotate-[-162.41deg]"
         />
@@ -42,6 +48,8 @@ export function HeroIllustration() {
       <div className="absolute start-[53.16%] top-0 flex h-[36.46%] w-[44.02%] items-center justify-center">
         <img
           src={arrowTopUrl}
+          width={278}
+          height={137}
           alt=""
           className="h-[64.14%] w-[90.83%] max-w-none rotate-[17.28deg]"
         />
@@ -59,16 +67,22 @@ export function HeroIllustration() {
       />
       <img
         src={spark1Url}
+        width={34}
+        height={24}
         alt=""
         className="absolute start-[9.19%] top-[14.44%] h-[3.72%] w-[4.37%] max-w-none -rotate-[6.71deg]"
       />
       <img
         src={spark2Url}
+        width={18}
+        height={30}
         alt=""
         className="absolute start-[13.3%] top-[8.41%] h-[4.63%] w-[2.64%] max-w-none -rotate-[12.47deg]"
       />
       <img
         src={spark3Url}
+        width={18}
+        height={32}
         alt=""
         className="absolute start-[17.67%] top-[6.87%] h-[4.64%] w-[3.29%] max-w-none rotate-[13.54deg]"
       />

@@ -25,7 +25,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
           className,
         )}
       >
-        <img src={isLight ? moonUrl : sunUrl} alt="" className="size-6" />
+        <img src={isLight ? moonUrl : sunUrl} width={24} height={24} alt="" className="size-6" />
       </button>
     </Tooltip>
   );

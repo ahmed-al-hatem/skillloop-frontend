@@ -30,6 +30,8 @@ export function FaqItem({ faq, isOpen, onToggle }: FaqItemProps) {
           <span>{faq.question}</span>
           <img
             src={chevronUrl}
+            width={20}
+            height={20}
             alt=""
             aria-hidden="true"
             className={cn(

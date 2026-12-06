@@ -28,7 +28,14 @@ export function HeroSearchForm() {
         <label htmlFor={inputId} className="sr-only">
           ابحث عن مهارة
         </label>
-        <img src={searchUrl} alt="" aria-hidden="true" className="size-6 shrink-0" />
+        <img
+          src={searchUrl}
+          width={24}
+          height={24}
+          alt=""
+          aria-hidden="true"
+          className="size-6 shrink-0"
+        />
         <input
           id={inputId}
           type="search"
@@ -43,7 +50,14 @@ export function HeroSearchForm() {
         className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground transition-colors hover:bg-primary/90"
       >
         استكشف المهارات
-        <img src={arrowLeftUrl} alt="" aria-hidden="true" className="size-4 ltr:rotate-180" />
+        <img
+          src={arrowLeftUrl}
+          width={16}
+          height={16}
+          alt=""
+          aria-hidden="true"
+          className="size-4 ltr:rotate-180"
+        />
       </button>
     </form>
   );
