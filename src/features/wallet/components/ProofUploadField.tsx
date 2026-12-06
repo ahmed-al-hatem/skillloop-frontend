@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
+import { useId, useRef, useState, type DragEvent } from 'react';
+import { BlobImage } from '@/shared/components/BlobImage';
 import { Button } from '@/shared/components/ui/Button';
 import { cn } from '@/shared/lib/cn';
 import { PROOF_RULES, formatFileSize } from '../lib/payments';
@@ -23,16 +24,6 @@ export function ProofUploadField({ file, onChange, error, disabled }: ProofUploa
   const errorId = useId();
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string>();
-
-  useEffect(() => {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    // The preview URL is an external resource tied to the file, so it lives in state.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
 
   const problem = file ? receiptProblem(file) : null;
   const message = problem ?? error;
@@ -81,8 +72,12 @@ export function ProofUploadField({ file, onChange, error, disabled }: ProofUploa
               problem && 'opacity-55 grayscale',
             )}
           >
-            {previewUrl && file.type.startsWith('image/') ? (
-              <img src={previewUrl} alt="معاينة إشعار التحويل" className="size-full object-cover" />
+            {file.type.startsWith('image/') ? (
+              <BlobImage
+                blob={file}
+                alt="معاينة إشعار التحويل"
+                className="size-full object-cover"
+              />
             ) : (
               <WalletIcon d={UPLOAD} className="size-6" />
             )}
