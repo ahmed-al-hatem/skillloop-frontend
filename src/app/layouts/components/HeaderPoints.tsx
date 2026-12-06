@@ -45,7 +45,7 @@ export function HeaderPoints({ onNavigate, className }: HeaderPointsProps) {
           'text-muted-foreground',
         )}
       >
-        <img src={pointsIconUrl} alt="" className="size-6 opacity-60" />
+        <img src={pointsIconUrl} width={24} height={24} alt="" className="size-6 opacity-60" />
         <span aria-hidden="true">—</span>
       </Link>
     );

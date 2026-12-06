@@ -16,6 +16,8 @@ export function CategoryCard({ skill }: CategoryCardProps) {
     >
       <img
         src={skill.iconUrl}
+        width={64}
+        height={64}
         alt=""
         aria-hidden="true"
         className="size-16 object-contain md:size-20"

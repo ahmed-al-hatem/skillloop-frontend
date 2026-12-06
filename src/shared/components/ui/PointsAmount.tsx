@@ -23,7 +23,13 @@ export function PointsAmount({ value, size = 'sm', signed = false, className }: 
   return (
     <span className={cn('inline-flex items-center', sizes[size].gap, className)}>
       {/* First in the DOM = on the right in RTL: the icon sits at the start of the number. */}
-      <img src={pointsIconUrl} alt="نقطة" className={cn('shrink-0', sizes[size].icon)} />
+      <img
+        src={pointsIconUrl}
+        width={16}
+        height={16}
+        alt="نقطة"
+        className={cn('shrink-0', sizes[size].icon)}
+      />
       <bdi dir="ltr" className="font-latin tabular-nums">
         {formatPoints(value, { signed })}
       </bdi>

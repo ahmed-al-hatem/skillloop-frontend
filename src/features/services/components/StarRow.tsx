@@ -21,6 +21,8 @@ export function StarRow({ rating, className }: StarRowProps) {
         <img
           key={n}
           src={starUrl}
+          width={14}
+          height={14}
           alt=""
           aria-hidden="true"
           className={cn('size-3.5', n > rating && 'opacity-25 grayscale')}
