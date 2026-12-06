@@ -43,6 +43,7 @@ export function ForgotPasswordPage() {
   if (forgotPassword.isSuccess) {
     return (
       <section className="flex flex-col gap-4 text-center">
+        <title>{`${strings.pageTitle} · SkillLoop`}</title>
         <h1 className="text-2xl font-bold">{strings.sentTitle}</h1>
         <p role="status" className="leading-loose text-muted-foreground">
           {strings.sent}
@@ -54,6 +55,7 @@ export function ForgotPasswordPage() {
 
   return (
     <section className="flex flex-col gap-6">
+      <title>{`${strings.pageTitle} · SkillLoop`}</title>
       <header className="flex flex-col gap-2 text-center">
         <h1 className="text-2xl font-bold">{strings.title}</h1>
         <p className="text-muted-foreground">{strings.subtitle}</p>

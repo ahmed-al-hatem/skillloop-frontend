@@ -13,6 +13,7 @@ export function RegisterPage() {
 
   return (
     <div className="flex flex-col gap-5">
+      <title>{`${t.submit} · SkillLoop`}</title>
       <header className="flex flex-col gap-2 text-center">
         <h1 className="text-2xl font-bold">{t.title}</h1>
         <p className="text-muted-foreground">{t.subtitle}</p>
