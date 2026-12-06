@@ -54,8 +54,12 @@ export function useModalDialog({
 
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const root = document.documentElement;
+    const initialFocus = initialFocusRef?.current;
+    // `autofocus` makes showModal() focus it directly. Focusing it afterwards would first focus
+    // the first field and then blur it, which marks the field touched and shows its error early.
+    initialFocus?.setAttribute('autofocus', '');
     dialog.showModal();
-    if (initialFocusRef?.current) initialFocusRef.current.focus();
+    if (initialFocus) initialFocus.focus();
     else keepStartInView(dialog);
     root.classList.add('overflow-hidden');
 

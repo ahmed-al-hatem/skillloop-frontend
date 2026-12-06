@@ -95,7 +95,7 @@ export function CategoryFormDrawer({ open, onOpenChange, category }: CategoryFor
 
   const status = !isOnline
     ? { text: 'لا يمكن الحفظ دون اتصال.', tone: 'text-warning' }
-    : !isDirty
+    : !isNew && !isDirty
       ? { text: 'لا توجد تغييرات بعد', tone: 'text-muted-foreground' }
       : isValid
         ? { text: 'جاهز للحفظ', tone: 'text-success' }
@@ -125,7 +125,9 @@ export function CategoryFormDrawer({ open, onOpenChange, category }: CategoryFor
               type="submit"
               form={formId}
               isLoading={pending}
-              disabled={!isDirty || !isValid || !isOnline}
+              // Stays enabled while fields are missing: pressing it shows which ones (like the
+              // other forms). Editing without a change has nothing to save, so that one waits.
+              disabled={!isOnline || (!isNew && !isDirty)}
               className="h-11 rounded-[10px] px-[22px] font-bold"
             >
               {pending ? 'جارٍ الحفظ…' : isNew ? 'إضافة التصنيف' : 'حفظ التغييرات'}
