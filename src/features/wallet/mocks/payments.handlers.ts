@@ -3,16 +3,16 @@ import { env } from '@/config/env';
 import { ROUTES } from '@/shared/constants/routes';
 import { apiError, paginate, withScenario } from '@/mocks/utils';
 import { TRANSACTION_ID_PATTERN, receiptProblem } from '../schemas/proof.schema';
-import { PaymentStatusSchema, type Payment, type PointPackage } from '../schemas/payment.schema';
+import {
+  PaymentStatusSchema,
+  PointPackageSchema,
+  type Payment,
+  type PointPackage,
+} from '../schemas/payment.schema';
 import { formatPrice } from '../lib/payments';
 import { creditPurchase, storeCheckout, storeSettled } from './checkoutStore';
-import {
-  mockBuyBlocks,
-  mockCheckouts,
-  mockPackages,
-  mockPayment,
-  mockPayments,
-} from './payments.data';
+import { mockBuyBlocks, mockCheckouts, mockPayment, mockPayments } from '@/mocks/payments';
+import { pointPackages } from '@/mocks/point-packages';
 import { userIdFromRequest } from './userId';
 
 /** Applies the fake gateway's confirmation, like `POST /payments/webhook` would. */
@@ -78,7 +78,12 @@ export const paymentsHandlers = [
   http.get(`${env.API_URL}/point-packages`, async ({ request }) => {
     const { response, empty } = await withScenario(request);
     if (response) return response;
-    return HttpResponse.json({ data: empty ? [] : mockPackages });
+    const active = pointPackages
+      .filter((item) => item.isActive)
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+    return HttpResponse.json({
+      data: empty ? [] : active.map((item) => PointPackageSchema.parse(item)),
+    });
   }),
 
   /**
@@ -99,7 +104,7 @@ export const paymentsHandlers = [
       return apiError('VALIDATION_ERROR', 400, [
         { field: 'acceptTerms', message: 'يجب الموافقة على الشرط' },
       ]);
-    const pkg = mockPackages.find((p) => p.id === body.packageId);
+    const pkg = pointPackages.find((p) => p.isActive && p.id === body.packageId);
     if (!pkg) return apiError('PACKAGE_NOT_AVAILABLE', 422);
 
     const recent = (mockPayments[userId] ?? []).filter(

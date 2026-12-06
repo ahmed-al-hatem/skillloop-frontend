@@ -1,0 +1,1 @@
+export { pointPackagesRoutes } from './routes';

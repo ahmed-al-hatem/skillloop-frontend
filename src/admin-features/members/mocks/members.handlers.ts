@@ -1,4 +1,6 @@
+import { mockVerifications } from '@/mocks/verification';
 import { http, HttpResponse } from 'msw';
+import { ReasonRequestSchema } from '@/admin-features/verification';
 import { env } from '@/config/env';
 import { apiError, paginate, withScenario, type ApiErrorDetail } from '@/mocks/utils';
 import {
@@ -41,6 +43,21 @@ function validationError(issues: { path: PropertyKey[]; message: string }[]) {
 }
 
 export const membersAdminHandlers = [
+  http.post(`${base}/:id/remove-badge`, async ({ request, params }) => {
+    const { response } = await withScenario(request);
+    if (response) return response;
+    const id = String(params.id);
+    const member = store.get(id);
+    if (!member) return apiError('NOT_FOUND', 404);
+    const approved = mockVerifications[id]?.at(-1);
+    if (approved?.status !== 'APPROVED') return apiError('INVALID_STATE_TRANSITION', 409);
+    const body = ReasonRequestSchema.safeParse(await request.json());
+    if (!body.success) return apiError('VALIDATION_ERROR', 400);
+    approved.status = 'REVOKED';
+    approved.revokedReason = body.data.reason;
+    approved.revokedAt = new Date().toISOString();
+    return HttpResponse.json(member);
+  }),
   http.get(base, async ({ request }) => {
     const { response, empty } = await withScenario(request);
     if (response) return response;

@@ -36,6 +36,8 @@ export {
   LinkInputSchema,
   LinkUpdateSchema,
   MAX_PROOF_LINKS,
+  VerificationRequestSchema,
+  VerificationStatusSchema,
   type AddProfileCategoryRequest,
   type CreateVerificationRequest,
   type Link,

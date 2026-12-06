@@ -5,8 +5,11 @@ import { categorySuggestionsRoutes } from '@/admin-features/category-suggestions
 import { disputesRoutes } from '@/admin-features/disputes';
 import { membersRoutes } from '@/admin-features/members';
 import { overviewRoutes } from '@/admin-features/overview';
+import { paymentsRoutes } from '@/admin-features/payments';
+import { pointPackagesRoutes } from '@/admin-features/point-packages';
 import { servicesRoutes } from '@/admin-features/services';
 import { settingsRoutes } from '@/admin-features/settings';
+import { verificationRoutes } from '@/admin-features/verification';
 import { ROUTES } from '@/shared/constants/routes';
 
 /** Route `handle` read by the admin topbar (breadcrumb) and `document.title`. */
@@ -39,8 +42,11 @@ export const adminRoutes: RouteObject[] = [
           ...disputesRoutes,
           ...membersRoutes,
           ...overviewRoutes,
+          ...paymentsRoutes,
+          ...pointPackagesRoutes,
           ...servicesRoutes,
           ...settingsRoutes,
+          ...verificationRoutes,
           {
             path: '*',
             handle: { crumb: 'الصفحة غير موجودة' } satisfies AdminRouteHandle,
