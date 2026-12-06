@@ -41,7 +41,7 @@ export function AuthLayout() {
           <AuthTerms className="mt-4" />
         </div>
       </div>
-      <AuthBrandPanel className="sticky top-0 hidden h-dvh lg:flex" />
+      <AuthBrandPanel className="sticky top-[var(--mock-banner-height,0px)] hidden h-[calc(100dvh-var(--mock-banner-height,0px))] lg:flex" />
     </div>
   );
 }

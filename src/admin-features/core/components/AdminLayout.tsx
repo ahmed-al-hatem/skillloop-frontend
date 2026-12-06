@@ -29,7 +29,12 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground md:grid md:grid-cols-[264px_minmax(0,1fr)]">
-      {isDesktop && <AdminSidebar counts={counts} className="sticky top-0 z-30" />}
+      {isDesktop && (
+        <AdminSidebar
+          counts={counts}
+          className="sticky top-[var(--mock-banner-height,0px)] z-30 h-[calc(100dvh-var(--mock-banner-height,0px))]"
+        />
+      )}
       <div className="flex min-w-0 flex-col">
         <AdminTopbar onOpenMenu={() => setMenuOpen(true)} />
         <main className="flex-1">

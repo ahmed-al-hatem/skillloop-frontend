@@ -5,6 +5,9 @@ import '@/styles/index.css';
 
 /** Select a data source once at startup; feature request errors never change it. */
 async function enableMocking() {
+  // Use a compile-time guard so Vite can drop the entire mock dependency graph.
+  if (import.meta.env.PROD && import.meta.env.VITE_USE_MOCKS !== 'true') return;
+
   // Loaded here, not imported at the top: it pulls in zod, and the entry chunk should stay small
   // so the splash shows as early as possible.
   const { env, setMockMode } = await import('@/config/env');
