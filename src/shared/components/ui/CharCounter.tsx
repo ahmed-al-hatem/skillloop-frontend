@@ -33,7 +33,8 @@ export function CharCounter({ id, length, max, min, hint, error, className }: Ch
         className,
       )}
     >
-      <span>{error ?? hint}</span>
+      {/* Live, so screen readers announce the error when it replaces the hint (e.g. on submit). */}
+      <span aria-live="polite">{error ?? hint}</span>
       <span dir="ltr" className="shrink-0 font-latin tabular-nums">
         {length} / {max}
       </span>
