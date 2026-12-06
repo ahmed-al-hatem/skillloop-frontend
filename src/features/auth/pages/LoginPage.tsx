@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useSearchParams } from 'react-router';
 import { toApiError } from '@/shared/api/client';
@@ -31,6 +31,12 @@ export function LoginPage() {
     defaultValues: { email: '', password: '' },
   });
   const { errors } = form.formState;
+
+  useEffect(() => {
+    // Start fetching the lazy route while the guest reads the login form.
+    // The router still handles a failed load if the guest follows the link.
+    void import('./RegisterPage').catch(() => {});
+  }, []);
 
   // Keep `?next=` when switching to register, so the member still lands where they wanted.
   const next = params.get('next');

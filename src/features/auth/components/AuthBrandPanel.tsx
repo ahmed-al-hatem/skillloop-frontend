@@ -24,11 +24,21 @@ export type AuthBrandPanelProps = { className?: string };
 
 /** Photo side of the auth screens (Figma), with the headline over the dark bottom of the photo. */
 export function AuthBrandPanel({ className }: AuthBrandPanelProps) {
-  const hero = HEROES[useAuthRouteHandle('authHero') ?? 'laptop'];
+  const heroName = useAuthRouteHandle('authHero') ?? 'laptop';
+  const hero = HEROES[heroName];
 
   return (
     // The photo hugs the outer screen edge: the end side (left) in RTL.
     <aside className={cn('relative flex items-center justify-end p-4', className)}>
+      {heroName === 'guitar' && (
+        <link
+          rel="preload"
+          as="image"
+          href={laptopUrl}
+          media="(min-width: 64rem)"
+          fetchPriority="low"
+        />
+      )}
       <figure className="relative aspect-[492/796] h-full max-w-full overflow-hidden rounded-2xl">
         {/* `lazy`: the panel is hidden below `lg`, so phones never download the photo. */}
         <img
