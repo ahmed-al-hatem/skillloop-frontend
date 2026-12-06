@@ -46,6 +46,8 @@ The agreement between frontend and backend is the backend team's **OpenAPI file*
 | Paginated list `{ data, meta }` | `GET /services`  | `paginatedSchema(ServiceSchema).parse(res.data)` |
 
 - `PageMeta` is `{ page, pageSize, total }`. Use `totalPages(meta)` for the page count.
+- `GET /notifications` pages by cursor instead (`?cursor=&limit=`, reply `{ data, nextCursor, unreadCount }`): new rows arrive on top while the list is open, and page numbers would repeat them. Pass `nextCursor` back as it is; `null` means the last page.
+- A «عرض المزيد» list goes through `uniqueById` from `@/shared/lib/uniqueById`, so a row that moved between two page loads is not shown twice.
 - Every failure becomes an `ApiRequestError` with `code`, `message`, `status` and `details`. For forms, `error.fieldErrors` gives `{ field: message }`.
 - The client sends `Authorization` and `Accept-Language` (`ar` / `en`, from `<html lang>`) on every request.
 - `401` and `403 FORBIDDEN` go through hooks the auth feature registers: `setUnauthorizedHandler` (may refresh the token with `POST /auth/refresh` and retry; otherwise the token is cleared) and `setForbiddenHandler` (e.g. admin role revoked mid-session).

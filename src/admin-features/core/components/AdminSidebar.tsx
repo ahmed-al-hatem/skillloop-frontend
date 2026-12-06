@@ -7,7 +7,7 @@ import { Tooltip } from '@/shared/components/ui/Tooltip';
 import { cn } from '@/shared/lib/cn';
 import { adminNav, adminNavGroups, type AdminNavBadge } from '../nav.config';
 import { AdminNavGroup } from './AdminNavGroup';
-import { AdminThemeToggle } from './AdminThemeToggle';
+import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { LogoutDialog } from './LogoutDialog';
 import { LogoutIcon } from './LogoutIcon';
 
@@ -49,7 +49,7 @@ export function AdminSidebar({ counts, className }: AdminSidebarProps) {
           <span className="rounded-md bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
             الإدارة
           </span>
-          <AdminThemeToggle />
+          <ThemeToggle />
         </div>
       </div>
 

@@ -27,15 +27,17 @@ export const NOTIFICATIONS_PAGE_SIZE = 20;
 /** The bell asks again every 60 s, and when the window gets focus (plan §3.7: polling for v1). */
 export const UNREAD_POLL_MS = 60_000;
 
-/** My notifications, newest first, page by page. */
+/**
+ * My notifications, newest first, page by page with the backend's cursor. A notification that
+ * arrives while the list is open doesn't shift the older pages, so «عرض المزيد» repeats nothing.
+ */
 export function useNotifications(status: NotificationStatus) {
   return useInfiniteQuery({
     queryKey: notificationsKeys.list(status),
     queryFn: ({ pageParam }) =>
-      listNotifications({ status, page: pageParam, pageSize: NOTIFICATIONS_PAGE_SIZE }),
-    initialPageParam: 1,
-    getNextPageParam: ({ meta }) =>
-      meta.page * meta.pageSize < meta.total ? meta.page + 1 : undefined,
+      listNotifications({ status, cursor: pageParam, limit: NOTIFICATIONS_PAGE_SIZE }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: ({ nextCursor }) => nextCursor ?? undefined,
   });
 }
 
@@ -53,7 +55,7 @@ export function useUnreadNotificationsCount({ enabled = true }: { enabled?: bool
   }).data;
 }
 
-type ListCache = InfiniteData<NotificationsPage, number>;
+type ListCache = InfiniteData<NotificationsPage, string | undefined>;
 
 /** Applies `update` to every cached list page, and sets the bell count. */
 function patchCaches(

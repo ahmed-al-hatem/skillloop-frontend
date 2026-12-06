@@ -27,7 +27,7 @@ export function ResolvePreview({ dispute, receiverPercent }: ResolvePreviewProps
             <PreviewAmount
               label={`المستلم (${dispute.receiver.fullName}) يحصل على`}
               points={split.receiver}
-              className="text-info"
+              className="text-secondary"
             />
             <PreviewAmount
               label={`مقدم الخدمة (${dispute.provider.fullName}) يحصل على`}
@@ -41,7 +41,7 @@ export function ResolvePreview({ dispute, receiverPercent }: ResolvePreviewProps
             className="h-2.5 w-full overflow-hidden rounded-full rtl:-scale-x-100"
           >
             <rect width="100%" height="100%" className="fill-primary" />
-            <rect width={`${receiverPercent}%`} height="100%" className="fill-info" />
+            <rect width={`${receiverPercent}%`} height="100%" className="fill-secondary" />
           </svg>
         </>
       ) : (

@@ -29,11 +29,16 @@ function matches(s: Service, params: URLSearchParams) {
   return [s.title, s.description].some((v) => v.toLowerCase().includes(q));
 }
 
-const sorters: Record<string, (a: Service, b: Service) => number> = {
-  rating: (a, b) => b.ratingAvg - a.ratingAvg || b.completedCount - a.completedCount,
-  newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
-  price_asc: (a, b) => a.pricePoints - b.pricePoints,
-  price_desc: (a, b) => b.pricePoints - a.pricePoints,
+type Sorter = (a: Service, b: Service) => number;
+
+/** Like the backend: `id` breaks every tie, so equal services keep one order across pages. */
+const byId: Sorter = (a, b) => a.id.localeCompare(b.id);
+
+const sorters: Record<string, Sorter> = {
+  rating: (a, b) => b.ratingAvg - a.ratingAvg || b.completedCount - a.completedCount || byId(a, b),
+  newest: (a, b) => b.createdAt.localeCompare(a.createdAt) || byId(a, b),
+  price_asc: (a, b) => a.pricePoints - b.pricePoints || byId(a, b),
+  price_desc: (a, b) => b.pricePoints - a.pricePoints || byId(a, b),
 };
 
 export const servicesHandlers = [

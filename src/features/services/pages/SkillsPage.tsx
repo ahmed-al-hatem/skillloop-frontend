@@ -1,6 +1,7 @@
 import { SearchInput } from '@/shared/components/ui/SearchInput';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { cn } from '@/shared/lib/cn';
+import { uniqueById } from '@/shared/lib/uniqueById';
 import { useBrowseServices } from '../api/services.queries';
 import { CategoryFilterBar } from '../components/CategoryFilterBar';
 import { DeferredServiceDetailsDialog } from '../components/DeferredServiceDetailsDialog';
@@ -24,7 +25,8 @@ export function SkillsPage() {
   const { params, query, categories, activeCategoryId } = filters;
   const results = useBrowseServices(query, { enabled: !filters.isResolvingCategory });
 
-  const services = results.data?.pages.flatMap((page) => page.data) ?? [];
+  // Page numbers: a service added or re-ranked between two «عرض المزيد» could come back twice.
+  const services = uniqueById(results.data?.pages.flatMap((page) => page.data) ?? []);
   const activeCategory = categories.data?.find((c) => c.id === activeCategoryId);
   // Hidden while the first page loads; kept from the previous filters while new results load.
   const total = results.data?.pages[0]?.meta.total;

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { Me } from '@/features/auth';
-import { useBuyPointsHref } from '@/features/wallet';
 import logoOnDarkUrl from '@/shared/assets/brand/logo-on-dark.svg';
 import logoOnLightUrl from '@/shared/assets/brand/logo-on-light.svg';
 import { Avatar } from '@/shared/components/ui/Avatar';
@@ -11,6 +10,7 @@ import { Switch } from '@/shared/components/ui/Switch';
 import { ROUTES } from '@/shared/constants/routes';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { cn } from '@/shared/lib/cn';
+import { BuyPointsButton } from './BuyPointsButton';
 import { HeaderPoints } from './HeaderPoints';
 import { MenuIcon } from './MenuIcon';
 import { mobileMenuItemClass } from './mobileMenuStyles';
@@ -46,7 +46,6 @@ export function MobileMenu({
   onClose,
   onLogout,
 }: MobileMenuProps) {
-  const buyHref = useBuyPointsHref();
   const { theme, toggleTheme } = useTheme();
 
   const footer = (
@@ -148,25 +147,10 @@ export function MobileMenu({
                   onNavigate={onClose}
                   className="-ms-1 inline-flex h-9 items-center px-1 text-base leading-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 />
-                <Link
-                  to={buyHref}
-                  onClick={onClose}
-                  aria-label="شراء نقاط"
-                  title="شراء نقاط"
-                  className="ms-auto inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-primary text-primary transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2.5}
-                    strokeLinecap="round"
-                    className="size-5"
-                  >
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                </Link>
+                <BuyPointsButton
+                  onNavigate={onClose}
+                  className="ms-auto border border-primary text-primary hover:bg-accent"
+                />
               </div>
             </div>
           )
@@ -197,6 +181,10 @@ export function MobileMenu({
                 <MenuIcon name="bookings" />
                 حجوزاتي
                 <PendingBookingsCount />
+              </Link>
+              <Link to={ROUTES.profileTab('wallet')} onClick={onClose} className={accountLinkClass}>
+                <MenuIcon name="wallet" />
+                محفظتي
               </Link>
             </div>
           </section>

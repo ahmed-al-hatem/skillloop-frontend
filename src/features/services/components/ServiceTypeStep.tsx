@@ -12,7 +12,7 @@ export type ServiceTypeStepProps = {
   onPicked: () => void;
 };
 
-/** Step 1 «ما نوع الخدمة؟»: «جلسة» or «منتج» as two cards. */
+/** Step 1 «ما نوع الخدمة؟»: «جلسة» or «منتج رقمي» as two cards. */
 export function ServiceTypeStep({ locked, onPicked }: ServiceTypeStepProps) {
   const { control, setValue, formState } = useFormContext<ServiceFormValues>();
   const type = useWatch({ control, name: 'type' });

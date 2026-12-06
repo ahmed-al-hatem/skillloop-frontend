@@ -14,7 +14,7 @@ import { useScrollToTop } from '@/shared/hooks/useScrollToTop';
 export function AuthLayout() {
   useScrollToTop();
   return (
-    <div className="relative grid min-h-dvh overflow-hidden bg-surface bg-linear-to-b from-primary/8 to-transparent text-foreground lg:grid-cols-2">
+    <div className="relative grid min-h-dvh overflow-hidden bg-surface bg-page-wash text-foreground lg:grid-cols-2">
       <img
         src={arrowLimeUrl}
         width={78}

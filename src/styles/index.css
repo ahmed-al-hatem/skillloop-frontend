@@ -47,6 +47,8 @@
   /* Purple for text and icons (text-primary): the brand purple is only 2.6:1 on dark surfaces. */
   --primary-text: #b08aff;
   --secondary: var(--brand-lime);
+  /* Lime for text and icons (text-secondary): the brand lime is unreadable on white. */
+  --secondary-text: var(--brand-lime);
   --secondary-foreground: var(--brand-charcoal);
   --muted: var(--brand-charcoal);
   --muted-foreground: #a6a3b3;
@@ -92,6 +94,8 @@
   /* Public site (home page design): tinted section bands and star ratings. */
   --band: #23202e;
   --results-band: #1b1a22;
+  /* Lavender wash of the page tops and footer (Figma): light theme only, none in dark. */
+  --wash: transparent;
   --rating: #fbbf24;
 
   /* Motion (admin design). All of it is turned off under prefers-reduced-motion. */
@@ -115,6 +119,7 @@
   --surface-raised: var(--brand-white);
 
   --primary-text: var(--brand-purple);
+  --secondary-text: #4d7c0f;
   --secondary-foreground: var(--brand-charcoal);
   --muted: #f1f0f5;
   --muted-foreground: #6b6876;
@@ -151,6 +156,7 @@
 
   --band: #e8eaff;
   --results-band: #f7f7f7;
+  --wash: rgb(188 153 250 / 0.2);
   --rating: #ffcc00;
 }
 
@@ -169,6 +175,7 @@
   --color-primary-foreground: var(--primary-foreground);
   /* text-primary only (bg-primary, border-primary… keep --primary). */
   --text-color-primary: var(--primary-text);
+  --text-color-secondary: var(--secondary-text);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -314,6 +321,17 @@
  * so English typed in the RTL page aligns left with its punctuation in place, while an empty field
  * keeps the Arabic placeholder on the right (`dir="auto"` would flip empty fields to LTR).
  */
+/* Page top: lavender at the top, fading to white (static, scrolls with the page). */
+@utility bg-page-wash {
+  background-image: linear-gradient(180deg, var(--wash) 0%, rgb(255 255 255 / 0) 100%);
+}
+
+/* Footer (Figma): white at the top, lavender at 91.88%, over the solid surface. */
+@utility bg-footer-wash {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.2) 0%, var(--wash) 91.88%), var(--surface);
+}
+
 @utility bidi-plaintext {
   unicode-bidi: plaintext;
 }

@@ -8,7 +8,9 @@ export function CtaSection() {
   const { data: user } = useCurrentUser();
 
   return (
-    <section aria-labelledby="cta-title" className="bg-band px-4 py-8 sm:px-6">
+    // The band runs on under the footer (pb = 32px + the 67px the home page pulls the footer up),
+    // so the footer's rounded corners sit on lavender instead of a white strip.
+    <section aria-labelledby="cta-title" className="bg-band px-4 pt-8 pb-[99px] sm:px-6">
       <SectionHeading
         id="cta-title"
         title="جاهز تتعلّم مهارة جديدة؟"

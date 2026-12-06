@@ -91,7 +91,7 @@ export function ConfirmDialogForm({
   });
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+    <form noValidate onSubmit={submit} className="flex flex-col gap-4 text-start">
       {effect && (
         <div
           className={cn(
@@ -145,25 +145,30 @@ export function ConfirmDialogForm({
           {disabledReason}
         </p>
       )}
-      <div className="flex flex-wrap justify-end gap-2.5">
-        <Button
-          ref={cancelRef}
-          variant="outline"
-          onClick={onCancel}
-          disabled={pending}
-          className="h-11"
-        >
-          {cancelLabel}
-        </Button>
+      <div className="flex gap-2.5">
         <Button
           type="submit"
           variant={confirmVariant}
           isLoading={pending}
           disabled={!isValid || Boolean(disabledReason)}
           aria-describedby={disabledReason ? blockedId : undefined}
-          className="h-11 font-bold"
+          className={cn(
+            'h-12 min-w-0 flex-1 rounded-[14px] text-[15px] font-extrabold',
+            confirmVariant === 'destructive'
+              ? 'bg-danger text-danger-foreground shadow-md shadow-danger/25 hover:bg-danger/90'
+              : 'shadow-lg shadow-primary/35',
+          )}
         >
           {pending && pendingLabel ? pendingLabel : confirmLabel}
+        </Button>
+        <Button
+          ref={cancelRef}
+          variant="outline"
+          onClick={onCancel}
+          disabled={pending}
+          className="h-12 shrink-0 rounded-[14px] border-border bg-surface px-5 text-[15px] font-bold"
+        >
+          {cancelLabel}
         </Button>
       </div>
     </form>

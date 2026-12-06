@@ -34,7 +34,7 @@ export const BOOKING_STATUSES = Object.keys(BOOKING_STATUS_LABELS) as BookingSta
 
 export const SERVICE_TYPE_LABELS = {
   SESSION: 'جلسة',
-  DELIVERABLE: 'تسليم عمل',
+  DELIVERABLE: 'منتج رقمي',
 } as const satisfies Record<ServiceType, string>;
 
 /** `BookingEvent.action` is a free string in the contract: unknown actions show as sent. */
