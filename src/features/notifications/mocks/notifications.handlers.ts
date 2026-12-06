@@ -25,28 +25,10 @@ export function pushMockNotification(userId: string, notification: Notification)
 
 const unread = (list: Notification[]) => list.filter((n) => n.readAt === null);
 
-type Position = Pick<Notification, 'createdAt' | 'id'>;
-
-/** Newest first; `id` breaks ties, so every row has one fixed place in the order. */
-const newestFirst = (a: Position, b: Position) =>
+/** Newest first, with the same tie-breaker as the API. */
+const newestFirst = (a: Notification, b: Notification) =>
   b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id);
 
-/** Opaque to the frontend, like the backend's: the last row's `createdAt` and `id`. */
-const encodeCursor = (n: Notification) => btoa(`${n.createdAt}|${n.id}`);
-
-function decodeCursor(cursor: string): Position | null {
-  try {
-    const [createdAt, id] = atob(cursor).split('|');
-    return createdAt && id && !Number.isNaN(Date.parse(createdAt)) ? { createdAt, id } : null;
-  } catch {
-    return null;
-  }
-}
-
-const DEFAULT_LIMIT = 20;
-const MAX_LIMIT = 50;
-
-/** Shapes from the notifications plan §3.5 (contract 1.4.6, not in openapi.yaml yet). */
 export const notificationsHandlers = [
   http.get(`${env.API_URL}/notifications/unread-count`, async ({ request }) => {
     const { response, empty } = await withScenario(request);
@@ -66,22 +48,24 @@ export const notificationsHandlers = [
     const status = params.get('status') ?? 'all';
     if (status !== 'all' && status !== 'unread')
       return apiError('VALIDATION_ERROR', 400, [{ field: 'status', message: 'قيمة غير صالحة' }]);
-    const limit = Number(params.get('limit') ?? DEFAULT_LIMIT);
-    if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT)
-      return apiError('VALIDATION_ERROR', 400, [{ field: 'limit', message: 'قيمة غير صالحة' }]);
-    const cursorParam = params.get('cursor');
-    const cursor = cursorParam ? decodeCursor(cursorParam) : null;
-    if (cursorParam && !cursor)
-      return apiError('VALIDATION_ERROR', 400, [{ field: 'cursor', message: 'قيمة غير صالحة' }]);
+    const unknown = [...params.keys()].find((key) => !['status', 'page', 'pageSize'].includes(key));
+    if (unknown)
+      return apiError('VALIDATION_ERROR', 400, [{ field: unknown, message: 'قيمة غير صالحة' }]);
+    const page = Number(params.get('page') ?? 1);
+    const pageSize = Number(params.get('pageSize') ?? 20);
+    if (!Number.isInteger(page) || page < 1)
+      return apiError('VALIDATION_ERROR', 400, [{ field: 'page', message: 'قيمة غير صالحة' }]);
+    if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 50)
+      return apiError('VALIDATION_ERROR', 400, [{ field: 'pageSize', message: 'قيمة غير صالحة' }]);
 
     const all = empty ? [] : mine(userId);
-    const items = (status === 'unread' ? unread(all) : all)
-      .toSorted(newestFirst)
-      // Keyset: only rows older than the cursor's row. Rows added since don't shift this page.
-      .filter((n) => !cursor || newestFirst(n, cursor) > 0);
-    const data = items.slice(0, limit);
-    const nextCursor = items.length > limit ? encodeCursor(data[data.length - 1]) : null;
-    return HttpResponse.json({ data, nextCursor, unreadCount: unread(all).length });
+    const items = (status === 'unread' ? unread(all) : all).toSorted(newestFirst);
+    const offset = (page - 1) * pageSize;
+    return HttpResponse.json({
+      data: items.slice(offset, offset + pageSize),
+      meta: { page, pageSize, total: items.length },
+      unreadCount: unread(all).length,
+    });
   }),
 
   http.post(`${env.API_URL}/notifications/read-all`, async ({ request }) => {
