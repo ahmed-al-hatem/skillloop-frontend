@@ -12,7 +12,7 @@ import {
   mockPackages,
   mockPayment,
   mockPayments,
-} from './payments.data';
+} from '@/mocks/payments';
 import { userIdFromRequest } from './userId';
 
 /** Applies the fake gateway's confirmation, like `POST /payments/webhook` would. */

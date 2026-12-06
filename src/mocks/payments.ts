@@ -1,6 +1,6 @@
 import { paidPurchases } from '@/mocks/transactions';
 import { daysAgo, people } from '@/mocks/people';
-import type { Payment, PaymentStatus, PointPackage } from '../schemas/payment.schema';
+import type { Payment, PaymentStatus, PointPackage } from '@/features/wallet';
 
 /** What a fake gateway / admin decides: the final status of a payment. */
 export type MockOutcome = Exclude<PaymentStatus, 'PENDING' | 'PENDING_VERIFICATION'>;

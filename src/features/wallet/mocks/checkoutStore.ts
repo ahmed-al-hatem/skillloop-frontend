@@ -1,6 +1,6 @@
 import { mockWallets } from '@/mocks/wallet-balances';
 import type { Payment } from '../schemas/payment.schema';
-import { mockCheckouts, mockPayments, type MockOutcome } from './payments.data';
+import { mockCheckouts, mockPayments, type MockOutcome } from '@/mocks/payments';
 import { mockTransactions } from './transactions.data';
 
 /**

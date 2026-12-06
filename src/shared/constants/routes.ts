@@ -84,6 +84,8 @@ export const ROUTES = {
     categories: `${ADMIN}/categories`,
     categorySuggestions: `${ADMIN}/category-suggestions`,
     settings: `${ADMIN}/settings`,
+    payments: `${ADMIN}/payments`,
+    payment: (id: Id) => `${ADMIN}/payments/${id}`,
     verification: `${ADMIN}/verification-requests`,
     verificationRequest: (id: Id) => `${ADMIN}/verification-requests/${id}`,
   },
