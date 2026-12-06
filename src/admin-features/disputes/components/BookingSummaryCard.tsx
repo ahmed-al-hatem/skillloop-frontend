@@ -7,7 +7,7 @@ import type { AdminDispute } from '../schemas/dispute.schema';
 
 export type BookingSummaryCardProps = { dispute: AdminDispute };
 
-const SERVICE_TYPE_LABELS = { SESSION: 'جلسة', DELIVERABLE: 'تسليم عمل' } as const;
+const SERVICE_TYPE_LABELS = { SESSION: 'جلسة', DELIVERABLE: 'منتج رقمي' } as const;
 
 /** The booked service, its price, status, date and both parties. */
 export function BookingSummaryCard({ dispute }: BookingSummaryCardProps) {
