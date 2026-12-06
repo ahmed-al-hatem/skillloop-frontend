@@ -16,7 +16,11 @@ import {
  * published contract differs.
  */
 
-/** `GET /notifications` — mine, newest first, `all` or `unread` only, with the unread count. */
+/**
+ * `GET /notifications` — mine, newest first, `all` or `unread` only, with the unread count.
+ * Page by page with `cursor` (the previous page's `nextCursor`) and `limit`.
+ * 400 `VALIDATION_ERROR` on a cursor the backend did not issue.
+ */
 export async function listNotifications(
   params: NotificationsParams = {},
 ): Promise<NotificationsPage> {
