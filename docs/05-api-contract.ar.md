@@ -48,6 +48,8 @@
 | قائمة بصفحات `{ data, meta }` | `GET /services`  | `paginatedSchema(ServiceSchema).parse(res.data)` |
 
 - الـ `PageMeta` هو `{ page, pageSize, total }`. لعدد الصفحات استخدم `totalPages(meta)`.
+- الـ `GET /notifications` بيقسّم الصفحات بـ cursor بدل رقم الصفحة (`?cursor=&limit=`، والرد `{ data, nextCursor, unreadCount }`): الإشعارات الجديدة بتنزل فوق والقائمة مفتوحة، وأرقام الصفحات كانت رح تكرّرها. رجّع الـ `nextCursor` متل ما هو؛ والـ `null` يعني آخر صفحة.
+- أي قائمة فيها «عرض المزيد» بتمرّ على `uniqueById` من `@/shared/lib/uniqueById`، لحتى العنصر اللي تحرّك بين تحميل صفحتين ما يطلع مرتين.
 - كل فشل بيصير `ApiRequestError` فيه `code` و`message` و`status` و`details`. للفورمات، `error.fieldErrors` بيعطيك `{ field: message }`.
 - الـ client بيبعت `Authorization` و`Accept-Language` (`ar` أو `en`، من `<html lang>`) مع كل طلب.
 - الـ `401` والـ `403 FORBIDDEN` بيمرّوا على hooks بتسجّلها ميزة الـ auth: `setUnauthorizedHandler` (ممكن يجدد التوكن بـ `POST /auth/refresh` ويعيد الطلب، وإلا بينمسح التوكن) و`setForbiddenHandler` (مثلاً لما تنسحب صلاحية الأدمن بنص الجلسة).
