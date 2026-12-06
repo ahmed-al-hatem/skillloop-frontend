@@ -1,28 +1,17 @@
 import { useState } from 'react';
-import { Controller, useForm, useWatch, type UseFormSetError } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { toApiError, type ApiRequestError } from '@/shared/api/client';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { toApiError } from '@/shared/api/client';
 import { Button } from '@/shared/components/ui/Button';
 import { CharCounter } from '@/shared/components/ui/CharCounter';
-import { Ltr } from '@/shared/components/ui/Ltr';
-import { PointsAmount } from '@/shared/components/ui/PointsAmount';
 import { RadioCardGroup } from '@/shared/components/ui/RadioCardGroup';
 import { Slider } from '@/shared/components/ui/Slider';
 import { Textarea } from '@/shared/components/ui/Textarea';
 import { useOnlineStatus } from '@/shared/hooks/useOnlineStatus';
 import { useToast } from '@/shared/hooks/useToast';
-import { cn } from '@/shared/lib/cn';
 import { useResolveDispute } from '../api/disputes.queries';
-import {
-  ADMIN_NOTE_MAX,
-  ADMIN_NOTE_MIN,
-  RESOLVE_DECISION_OPTIONS,
-  RESOLVE_GATE_TEXT,
-} from '../constants';
-import { formatCountdown, useCountdown } from '../hooks/useCountdown';
-import { formatEntityRef } from '../lib/entityRef';
-import { previewSplit } from '../lib/resolvePreview';
+import { ADMIN_NOTE_MAX, ADMIN_NOTE_MIN, RESOLVE_DECISION_OPTIONS } from '../constants';
+import { applyServerErrors } from '../lib/resolveServerErrors';
 import type { AdminDispute, DisputeDecision } from '../schemas/dispute.schema';
 import {
   receiverPercentOf,
@@ -32,6 +21,8 @@ import {
   type ResolveFormInput,
   type ResolveFormValues,
 } from '../schemas/resolve-form.schema';
+import { ResolveConfirmDialog } from './ResolveConfirmDialog';
+import { ResolveGateText, type ResolveGate } from './ResolveGateText';
 import { ResolvePreview } from './ResolvePreview';
 
 export type ResolveFormProps = {
@@ -65,12 +56,15 @@ export function ResolveForm({ dispute, locked }: ResolveFormProps) {
     name: ['decision', 'splitPercent', 'adminNote'],
   });
   const receiverPercent = decision ? receiverPercentOf(decision, splitPercent) : undefined;
-  const ref = formatEntityRef(dispute);
   const offline = !isOnline;
   const canSubmit = isValid && !locked && !offline;
-  // Time left in the reply window, for the lock text (🟡 due date; hidden without it).
-  const remaining = useCountdown(locked ? dispute.providerResponseDueAt : undefined);
-  const gate = locked ? 'locked' : offline ? 'offline' : isValid ? 'ready' : 'incomplete';
+  const gate: ResolveGate = locked
+    ? 'locked'
+    : offline
+      ? 'offline'
+      : isValid
+        ? 'ready'
+        : 'incomplete';
 
   const confirm = async () => {
     if (!request) return;
@@ -93,8 +87,6 @@ export function ResolveForm({ dispute, locked }: ResolveFormProps) {
       }
     }
   };
-
-  const split = request ? previewSplit(dispute.booking.pricePoints, request.receiverPercent) : null;
 
   return (
     <section
@@ -197,27 +189,7 @@ export function ResolveForm({ dispute, locked }: ResolveFormProps) {
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-          <p
-            id="resolve-gate"
-            className={cn(
-              'text-sm',
-              gate === 'ready' && 'text-success',
-              gate === 'offline' && 'text-warning',
-              (gate === 'locked' || gate === 'incomplete') && 'text-muted-foreground',
-            )}
-          >
-            {RESOLVE_GATE_TEXT[gate]}
-            {gate === 'locked' && remaining ? (
-              <>
-                {' '}
-                متبقٍ{' '}
-                <span dir="ltr" className="font-latin tabular-nums">
-                  {formatCountdown(remaining)}
-                </span>
-                .
-              </>
-            ) : null}
-          </p>
+          <ResolveGateText id="resolve-gate" gate={gate} dueAt={dispute.providerResponseDueAt} />
           <Button
             type="submit"
             size="lg"
@@ -230,64 +202,14 @@ export function ResolveForm({ dispute, locked }: ResolveFormProps) {
         </div>
       </form>
 
-      <ConfirmDialog
-        open={request !== null}
-        onOpenChange={(open) => {
-          if (!open) setRequest(null);
-        }}
-        risk="high"
-        iconTone="warning"
-        confirmVariant="primary"
-        title={
-          <>
-            تأكيد حل النزاع <Ltr>{ref}</Ltr>
-          </>
-        }
-        description={
-          split && (
-            <>
-              معاينة: المستلم يحصل على <PointsAmount value={split.receiver} /> ومقدم الخدمة على{' '}
-              <PointsAmount value={split.provider} />.
-            </>
-          )
-        }
-        acknowledge={
-          <>
-            أفهم أن هذا القرار <b className="text-danger">نهائي ولا يمكن التراجع عنه</b>، وأن
-            ملاحظتي ستظهر للطرفين.
-          </>
-        }
-        cancelLabel="رجوع"
-        confirmLabel="تأكيد الحل النهائي"
-        pendingLabel="جارٍ حل النزاع…"
-        isPending={resolve.isPending}
-        disabledReason={offline ? RESOLVE_GATE_TEXT.offline : undefined}
+      <ResolveConfirmDialog
+        dispute={dispute}
+        request={request}
+        onCancel={() => setRequest(null)}
         onConfirm={confirm}
+        isPending={resolve.isPending}
+        offline={offline}
       />
     </section>
   );
-}
-
-/** Puts the backend's `details[]` on the form fields. Returns false when none matched. */
-function applyServerErrors(
-  error: ApiRequestError,
-  setError: UseFormSetError<ResolveFormInput>,
-  decision: DisputeDecision,
-): boolean {
-  let applied = false;
-  for (const [field, message] of Object.entries(error.fieldErrors)) {
-    const target =
-      field === 'adminNote' || field === 'decision'
-        ? field
-        : field === 'receiverPercent'
-          ? decision === 'SPLIT'
-            ? 'splitPercent'
-            : 'decision'
-          : null;
-    if (target) {
-      setError(target, { message }, { shouldFocus: !applied });
-      applied = true;
-    }
-  }
-  return applied;
 }
