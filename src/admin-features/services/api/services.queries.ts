@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { hashKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ArchiveRequest, ServiceListParams } from '../schemas/service.schema';
 import { archiveService, getServices } from './services.api';
 import { adminDashboardKey, serviceKeys } from './services.keys';
@@ -8,7 +8,17 @@ export function useServices(params: ServiceListParams) {
   return useQuery({
     queryKey: serviceKeys.list(params),
     queryFn: () => getServices(params),
-    placeholderData: keepPreviousData,
+    placeholderData: (previous, query) => {
+      const oldParams = query?.queryKey[3];
+      if (
+        oldParams &&
+        hashKey(
+          serviceKeys.list({ ...oldParams, page: params.page, pageSize: params.pageSize }),
+        ) === hashKey(serviceKeys.list(params))
+      ) {
+        return previous;
+      }
+    },
   });
 }
 

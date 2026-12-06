@@ -1,4 +1,5 @@
 import { Outlet, useLocation, useNavigate } from 'react-router';
+import { IdFilter } from '@/admin-features/core';
 import { ClearFiltersButton } from '@/shared/components/ClearFiltersButton';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { FilterBar } from '@/shared/components/FilterBar';
@@ -60,6 +61,18 @@ export function BookingsPage() {
             value={params.status ?? ALL}
             onChange={(value) => setParams({ status: value === ALL ? undefined : value })}
             className="sm:w-47.5"
+          />
+          <IdFilter
+            key={`user-${params.userId ?? ''}`}
+            label="معرّف العضو"
+            value={params.userId}
+            onApply={(userId) => setParams({ userId })}
+          />
+          <IdFilter
+            key={`service-${params.serviceId ?? ''}`}
+            label="معرّف الخدمة"
+            value={params.serviceId}
+            onApply={(serviceId) => setParams({ serviceId })}
           />
           <ClearFiltersButton schema={BookingListParamsSchema} params={params} onClear={reset} />
         </FilterBar>

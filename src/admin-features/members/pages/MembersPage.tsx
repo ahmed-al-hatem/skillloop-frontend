@@ -13,7 +13,11 @@ import { formatNumber } from '@/shared/lib/format';
 import { useMembers } from '../api/members.queries';
 import { MembersTable } from '../components/MembersTable';
 import { memberStatusBadge } from '../constants';
-import { MemberListUrlParamsSchema, type UserStatus } from '../schemas/member.schema';
+import {
+  MemberListUrlParamsSchema,
+  type MemberListParams,
+  type UserStatus,
+} from '../schemas/member.schema';
 
 const ALL = 'ALL';
 const STATUS_OPTIONS: SelectOption<UserStatus | typeof ALL>[] = [
@@ -22,13 +26,19 @@ const STATUS_OPTIONS: SelectOption<UserStatus | typeof ALL>[] = [
   { value: 'SUSPENDED', label: memberStatusBadge.SUSPENDED.label },
 ];
 
-/** `/admin/members?q=&status=`: searchable members list. Filters, page and size live in the URL. */
+const ROLE_OPTIONS: SelectOption<NonNullable<MemberListParams['role']> | typeof ALL>[] = [
+  { value: ALL, label: 'كل الأدوار' },
+  { value: 'USER', label: 'عضو' },
+  { value: 'ADMIN', label: 'أدمن' },
+];
+
+/** `/admin/members?q=&status=&role=`: searchable members list. Filters, page and size live in the URL. */
 export function MembersPage() {
   const { params, setParams, setPage, reset } = useListParams(MemberListUrlParamsSchema);
   const members = useMembers({ ...params, q: params.q || undefined });
   const isOnline = useOnlineStatus();
   const { data } = members;
-  const isFiltered = Boolean(params.q || params.status);
+  const isFiltered = Boolean(params.q || params.status || params.role);
   // Offline before the first load: the query is paused, so say why instead of a skeleton.
   const isPausedEmpty = members.isPending && members.fetchStatus === 'paused';
 
@@ -58,6 +68,14 @@ export function MembersPage() {
             options={STATUS_OPTIONS}
             value={params.status ?? ALL}
             onChange={(v) => setParams({ status: v === ALL ? undefined : v })}
+            className="sm:w-47.5"
+          />
+          <Select
+            label="الدور"
+            hideLabel
+            options={ROLE_OPTIONS}
+            value={params.role ?? ALL}
+            onChange={(role) => setParams({ role: role === ALL ? undefined : role })}
             className="sm:w-47.5"
           />
           <ClearFiltersButton schema={MemberListUrlParamsSchema} params={params} onClear={reset} />

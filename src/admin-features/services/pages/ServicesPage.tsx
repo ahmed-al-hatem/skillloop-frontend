@@ -1,7 +1,10 @@
 import { useState } from 'react';
+import { useAdminCategories } from '@/admin-features/categories';
+import { IdFilter } from '@/admin-features/core';
 import { ClearFiltersButton } from '@/shared/components/ClearFiltersButton';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { FilterBar } from '@/shared/components/FilterBar';
+import { Button } from '@/shared/components/ui/Button';
 import { PageSizeSelect } from '@/shared/components/ui/PageSizeSelect';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { RangeText } from '@/shared/components/ui/RangeText';
@@ -32,11 +35,15 @@ const STATUS_OPTIONS: SelectOption<ServiceStatus | typeof ALL>[] = [
 
 /**
  * `/admin/services?q=&status=`: every service, newest first. Filters and page live in the URL.
- * The category filter waits for a categories list endpoint in the codebase.
  */
 export function ServicesPage() {
   const { params, setParams, setPage, reset } = useListParams(ServiceListParamsSchema);
   const services = useServices(params);
+  const categories = useAdminCategories();
+  const categoryOptions = [
+    { value: ALL, label: 'كل التصنيفات' },
+    ...(categories.data ?? []).map(({ id, nameAr }) => ({ value: id, label: nameAr })),
+  ];
   const isOnline = useOnlineStatus();
   // The target outlives `open` so the dialog keeps its title while it animates out.
   const [archiveTarget, setArchiveTarget] = useState<Service | null>(null);
@@ -70,6 +77,30 @@ export function ServicesPage() {
             value={params.status ?? ALL}
             onChange={(value) => setParams({ status: value === ALL ? undefined : value })}
             className="sm:w-44"
+          />
+          {categories.isError && !categories.data ? (
+            <Button variant="outline" onClick={() => void categories.refetch()}>
+              أعد تحميل التصنيفات
+            </Button>
+          ) : (
+            <Select
+              label="التصنيف"
+              hideLabel
+              options={categoryOptions}
+              value={params.categoryId ?? ALL}
+              placeholder="التصنيف"
+              disabled={!categories.data}
+              onChange={(categoryId) =>
+                setParams({ categoryId: categoryId === ALL ? undefined : categoryId })
+              }
+              className="sm:w-44"
+            />
+          )}
+          <IdFilter
+            key={params.providerId ?? ''}
+            label="معرّف مقدّم الخدمة"
+            value={params.providerId}
+            onApply={(providerId) => setParams({ providerId })}
           />
           <ClearFiltersButton schema={ServiceListParamsSchema} params={params} onClear={reset} />
         </FilterBar>
