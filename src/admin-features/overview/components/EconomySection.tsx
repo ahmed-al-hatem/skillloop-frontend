@@ -14,7 +14,7 @@ function PlaceholderCard({ title, note, children }: PlaceholderCardProps) {
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-[14px] font-semibold">{title}</h3>
         <span className="rounded-md border border-placeholder-border px-1.5 font-latin text-[10px] leading-4.5 font-semibold text-soft-foreground">
-          P2
+          قريباً
         </span>
       </div>
       {children}
@@ -31,9 +31,7 @@ export function EconomySection() {
         <h2 id="economy-title" className="text-[17px] font-bold">
           الاقتصاد والمدفوعات
         </h2>
-        <p className="text-[12px] text-muted-foreground">
-          كل رقم هنا مرتبط بفترة زمنية، ومكانه محجوز حتى يضيف الباك إند هذه القيم.
-        </p>
+        <p className="text-[12px] text-muted-foreground">ستظهر هذه المؤشرات عند توفر بياناتها.</p>
       </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15.625rem),1fr))] gap-4">
         <PlaceholderCard title="الإيرادات" note="المدفوع ناقص المسترد في الفترة">

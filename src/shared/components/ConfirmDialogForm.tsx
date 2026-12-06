@@ -73,13 +73,16 @@ export function ConfirmDialogForm({
     control,
     register,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { errors },
   } = useForm<ConfirmFormValues>({
     resolver: zodResolver(schema),
     mode: 'onTouched',
     defaultValues: { reason: '', confirmWord: '', acknowledged: false },
   });
-  const [reasonValue, wordValue] = useWatch({ control, name: ['reason', 'confirmWord'] });
+  const [reasonValue, wordValue, acknowledged] = useWatch({
+    control,
+    name: ['reason', 'confirmWord', 'acknowledged'],
+  });
   const blockedId = `${id}-blocked`;
 
   const submit = handleSubmit(async (values) => {
@@ -150,7 +153,12 @@ export function ConfirmDialogForm({
           type="submit"
           variant={confirmVariant}
           isLoading={pending}
-          disabled={!isValid || Boolean(disabledReason)}
+          disabled={
+            pending ||
+            Boolean(disabledReason) ||
+            Boolean(confirmWord && wordValue.trim() !== confirmWord) ||
+            Boolean(acknowledge && !acknowledged)
+          }
           aria-describedby={disabledReason ? blockedId : undefined}
           className={cn(
             'h-12 min-w-0 flex-1 rounded-[14px] text-[15px] font-extrabold',
