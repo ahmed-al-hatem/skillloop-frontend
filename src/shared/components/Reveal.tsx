@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useInView } from '@/shared/hooks/useInView';
 import { cn } from '@/shared/lib/cn';
 
 /** Stagger delays for cards in one row (90ms apart). Pass `index = i % columns`. */
@@ -28,25 +29,8 @@ export type RevealProps = {
  * shows straight away, so nothing ever stays hidden.
  */
 export function Reveal({ children, as: Tag = 'div', index = 0, className }: RevealProps) {
-  const ref = useRef<HTMLElement>(null);
-  // No IntersectionObserver (old browsers, jsdom): shown from the start.
-  const [shown, setShown] = useState(() => typeof IntersectionObserver === 'undefined');
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || shown) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        setShown(true);
-        observer.disconnect();
-      },
-      // Start once the element's top passes the bottom 8% of the screen.
-      { rootMargin: '0px 0px -8% 0px' },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [shown]);
+  // Start once the element's top passes the bottom 8% of the screen.
+  const [ref, shown] = useInView<HTMLElement>('0px 0px -8% 0px');
 
   return (
     <Tag

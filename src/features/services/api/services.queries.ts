@@ -39,10 +39,14 @@ export const servicesKeys = {
 };
 
 /** Active services matching `params` (`GET /services`). */
-export function useSearchServices(params: SearchServicesParams = {}) {
+export function useSearchServices(
+  params: SearchServicesParams = {},
+  options: { enabled?: boolean; staleTime?: number } = {},
+) {
   return useQuery({
     queryKey: servicesKeys.search(params),
     queryFn: () => searchServices(params),
+    ...options,
   });
 }
 
