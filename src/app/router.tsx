@@ -3,6 +3,7 @@ import { adminRoutes } from '@/admin-features/core';
 import { authRoutes } from '@/features/auth';
 import { bookingsRoutes } from '@/features/bookings';
 import { homeRoutes } from '@/features/home';
+import { legalRoutes } from '@/features/legal';
 import { notificationsRoutes } from '@/features/notifications';
 import { profileRoutes } from '@/features/profile';
 import { servicesRoutes } from '@/features/services';
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
         children: [
           ...bookingsRoutes,
           ...homeRoutes,
+          ...legalRoutes,
           ...notificationsRoutes,
           ...profileRoutes,
           ...servicesRoutes,

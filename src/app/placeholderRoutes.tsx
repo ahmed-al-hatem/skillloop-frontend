@@ -14,10 +14,6 @@ const planned: { path: string; title: string }[] = [
   { path: ROUTES.login, title: 'تسجيل الدخول' },
 
   { path: ROUTES.newService, title: 'أضف خدمة جديدة' },
-  { path: ROUTES.help, title: 'مركز المساعدة' },
-  { path: ROUTES.privacy, title: 'سياسة الخصوصية' },
-  { path: ROUTES.terms, title: 'الشروط والأحكام' },
-  { path: ROUTES.cancellationPolicy, title: 'سياسة الإلغاء والاسترداد' },
 ];
 
 export const placeholderRoutes: RouteObject[] = planned.map(({ path, title }) => ({

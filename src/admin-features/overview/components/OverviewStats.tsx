@@ -115,8 +115,7 @@ export function OverviewStats({ data, isLoading }: OverviewStatsProps) {
         ))}
       </section>
       <p className="text-[12px] text-subtle-foreground">
-        نسب التغيّر والرسوم الصغيرة تعتمد على مقارنة بالفترة السابقة، وهي مرحلة P2. في v1 تظهر القيمة
-        وحدها.
+        تظهر نسب التغيّر والرسوم عند توفر بيانات كافية للمقارنة بالفترة السابقة.
       </p>
     </div>
   );

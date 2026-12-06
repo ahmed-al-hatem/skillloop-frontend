@@ -1,7 +1,6 @@
 import { cn } from '@/shared/lib/cn';
-import { authStrings } from '../auth.strings';
-
-const t = authStrings.layout;
+import { Link } from 'react-router';
+import { ROUTES } from '@/shared/constants/routes';
 
 export type AuthTermsProps = { className?: string };
 
@@ -9,7 +8,15 @@ export type AuthTermsProps = { className?: string };
 export function AuthTerms({ className }: AuthTermsProps) {
   return (
     <p className={cn('text-center text-sm leading-5 text-foreground', className)}>
-      {t.termsBefore} <span className="font-bold text-foreground">SkillLoop</span> {t.termsAfter}
+      بالمتابعة، أنت توافق على{' '}
+      <Link to={ROUTES.terms} className="font-bold underline">
+        شروط خدمة SkillLoop
+      </Link>{' '}
+      و{' '}
+      <Link to={ROUTES.privacy} className="font-bold underline">
+        سياسة الخصوصية
+      </Link>
+      .
     </p>
   );
 }
