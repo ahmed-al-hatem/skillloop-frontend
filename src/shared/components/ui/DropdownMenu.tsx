@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { useOutsidePointerDown } from '@/shared/hooks/useOutsidePointerDown';
 import { cn } from '@/shared/lib/cn';
 
 type ItemBase = {
@@ -76,15 +77,7 @@ export function DropdownMenu({
     if (open) itemRefs.current[active]?.focus();
   }, [open, active]);
 
-  // Click outside closes the menu.
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [open]);
+  useOutsidePointerDown(rootRef, open, () => setOpen(false));
 
   const onButtonKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

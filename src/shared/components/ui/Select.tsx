@@ -8,7 +8,10 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { useOutsidePointerDown } from '@/shared/hooks/useOutsidePointerDown';
 import { cn } from '@/shared/lib/cn';
+import { SelectOptionItem } from './SelectOptionItem';
+import { isTypeaheadKey, useTypeahead } from './useTypeahead';
 
 export type SelectOption<V extends string = string> = {
   value: V;
@@ -36,8 +39,6 @@ export type SelectProps<V extends string = string> = {
   ref?: Ref<HTMLButtonElement>;
   className?: string;
 };
-
-const TYPEAHEAD_RESET_MS = 500;
 
 /**
  * Single-choice dropdown: a button that opens a `listbox` popup.
@@ -72,7 +73,7 @@ export function Select<V extends string = string>({
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const typeahead = useRef({ text: '', timer: 0 });
+  const findByTypeahead = useTypeahead(options);
 
   const selectedIndex = options.findIndex((o) => o.value === value);
   const selected = options[selectedIndex];
@@ -108,23 +109,6 @@ export function Select<V extends string = string>({
     if (option.value !== value) onChange(option.value);
     close();
   };
-
-  /** Jump to the next enabled option whose label starts with the typed letters. */
-  const findByTypeahead = (key: string, from: number) => {
-    const state = typeahead.current;
-    window.clearTimeout(state.timer);
-    state.text += key.toLocaleLowerCase();
-    state.timer = window.setTimeout(() => (state.text = ''), TYPEAHEAD_RESET_MS);
-    const start = state.text.length === 1 ? from + 1 : Math.max(from, 0);
-    const ordered = [...options.slice(start), ...options.slice(0, start)];
-    const match = ordered.find(
-      (o) => !o.disabled && o.label.toLocaleLowerCase().startsWith(state.text),
-    );
-    return match ? options.indexOf(match) : -1;
-  };
-
-  const isTypeaheadKey = (e: KeyboardEvent) =>
-    e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey;
 
   const onButtonKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
@@ -175,15 +159,7 @@ export function Select<V extends string = string>({
     document.getElementById(`${listId}-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });
   }, [open, activeIndex, listId]);
 
-  // Clicking outside closes the list.
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [open]);
+  useOutsidePointerDown(rootRef, open, () => setOpen(false));
 
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
@@ -249,41 +225,17 @@ export function Select<V extends string = string>({
             className="absolute inset-x-0 top-full z-50 mt-1 max-h-64 overflow-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg focus:outline-none"
           >
             {options.map((option, i) => (
-              <li
+              <SelectOptionItem
                 key={option.value}
                 id={`${listId}-${i}`}
-                role="option"
-                aria-selected={i === selectedIndex}
-                aria-disabled={option.disabled || undefined}
-                onPointerMove={() => !option.disabled && setActiveIndex(i)}
-                onPointerDown={(e) => e.preventDefault()}
-                onClick={() => pick(i)}
-                className={cn(
-                  'flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 text-sm pointer-coarse:min-h-11',
-                  i === activeIndex && 'bg-accent text-accent-foreground',
-                  i === selectedIndex && 'font-semibold',
-                  option.disabled && 'cursor-not-allowed opacity-50',
-                )}
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  {option.icon}
-                  <span className="truncate">{option.label}</span>
-                </span>
-                {i === selectedIndex && (
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2.2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-foreground light:text-primary"
-                  >
-                    <path d="m5 12 5 5 9-10" />
-                  </svg>
-                )}
-              </li>
+                label={option.label}
+                icon={option.icon}
+                disabled={option.disabled}
+                selected={i === selectedIndex}
+                active={i === activeIndex}
+                onActivate={() => setActiveIndex(i)}
+                onPick={() => pick(i)}
+              />
             ))}
           </ul>
         )}

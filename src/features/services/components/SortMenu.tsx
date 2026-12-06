@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { SelectOption } from '@/shared/components/ui/Select';
+import { useOutsidePointerDown } from '@/shared/hooks/useOutsidePointerDown';
 import { cn } from '@/shared/lib/cn';
 
 export type SortMenuProps<V extends string> = {
@@ -53,15 +54,7 @@ export function SortMenu<V extends string>({
     if (open) itemRefs.current[active]?.focus();
   }, [open, active]);
 
-  // Click outside closes the menu.
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [open]);
+  useOutsidePointerDown(rootRef, open, () => setOpen(false));
 
   const onButtonKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
