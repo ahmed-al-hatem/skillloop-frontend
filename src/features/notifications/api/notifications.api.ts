@@ -10,17 +10,7 @@ import {
   type ReadAllResponse,
 } from '../schemas/notification.schema';
 
-/*
- * PROPOSED, not in `docs/back-docs/openapi.yaml` yet: the backend adds the `Notifications` tag in
- * contract 1.4.6 (notifications plan §3.5). Shapes here follow that plan; update them if the
- * published contract differs.
- */
-
-/**
- * `GET /notifications` — mine, newest first, `all` or `unread` only, with the unread count.
- * Page by page with `cursor` (the previous page's `nextCursor`) and `limit`.
- * 400 `VALIDATION_ERROR` on a cursor the backend did not issue.
- */
+/** `GET /notifications` — newest first, with numbered pages and the overall unread count. */
 export async function listNotifications(
   params: NotificationsParams = {},
 ): Promise<NotificationsPage> {

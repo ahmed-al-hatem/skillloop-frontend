@@ -48,6 +48,7 @@ export function SkillsPage() {
 
   return (
     <div className="flex w-full flex-col pt-6 md:pt-10">
+      <title>المهارات والخدمات · SkillLoop</title>
       <div className={cn(PAGE_WIDTH, 'pb-4')}>
         <header className="flex flex-col gap-5 sm:gap-6">
           <h1 className="text-2xl leading-tight font-bold tracking-tight sm:text-3xl lg:text-4xl lg:leading-[1.4]">

@@ -3,6 +3,7 @@ import decorStartUrl from '../assets/review-decor-start.svg';
 import { EmptyState } from '@/shared/components/EmptyState';
 import { ErrorState } from '@/shared/components/ErrorState';
 import { Skeleton } from '@/shared/components/ui/Skeleton';
+import { useInView } from '@/shared/hooks/useInView';
 import { useHomeReviews } from '../hooks/useHomeReviews';
 import { REVIEWS_COUNT } from '../lib/homeReviews';
 import { ReviewCard } from './ReviewCard';
@@ -10,10 +11,18 @@ import { SectionHeading } from './SectionHeading';
 
 /** "تقييمات من ال Loop": real member reviews from the API (see `useHomeReviews`). */
 export function ReviewsSection() {
-  const { reviews, isPending, isError, error, refetch, isRefetching } = useHomeReviews();
+  // Load the 7 requests behind these cards only when the section is a screen away.
+  const [ref, nearScreen] = useInView<HTMLElement>('100% 0px');
+  const { reviews, isPending, isError, error, refetch, isRefetching } = useHomeReviews({
+    enabled: nearScreen,
+  });
 
   return (
-    <section aria-labelledby="reviews-title" className="relative bg-band px-4 py-8 sm:px-6">
+    <section
+      ref={ref}
+      aria-labelledby="reviews-title"
+      className="relative bg-band px-4 py-8 sm:px-6"
+    >
       {/* Decorative arrows; physical positions from Figma, desktop only. */}
       <div
         dir="ltr"

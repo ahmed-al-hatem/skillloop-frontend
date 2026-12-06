@@ -47,8 +47,8 @@ const points = z.number({ error: 'أدخل عدد النقاط' }).int('أدخل
 
 export const categorySlug = z
   .string()
-  .min(2)
-  .max(50)
+  .min(2, 'معرّف الرابط حرفان على الأقل')
+  .max(50, 'معرّف الرابط 50 حرفاً على الأكثر')
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'استخدم حروفاً إنجليزية صغيرة وأرقاماً وشرطات');
 export const categoryIcon = z.enum([
   'design',

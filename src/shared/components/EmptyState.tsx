@@ -4,6 +4,8 @@ import { Button } from './ui/Button';
 
 export type EmptyStateProps = {
   title: string;
+  /** Element of the title. `h1` when the empty state is the whole page. */
+  titleAs?: 'p' | 'h1' | 'h2';
   description?: ReactNode;
   /**
    * `filtered`: nothing matches the current filters (search icon + "مسح الفلاتر"
@@ -53,6 +55,7 @@ const tileClasses = {
 
 export function EmptyState({
   title,
+  titleAs: Title = 'p',
   description,
   variant = 'default',
   icon,
@@ -79,7 +82,7 @@ export function EmptyState({
           {shownIcon}
         </span>
       )}
-      <p className="font-semibold">{title}</p>
+      <Title className="font-semibold">{title}</Title>
       {description && <p className="text-sm text-muted-foreground">{description}</p>}
       {(action || (variant === 'filtered' && onClearFilters)) && (
         <div className="mt-1 flex flex-wrap justify-center gap-2">

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
@@ -41,6 +41,18 @@ describe('ConfirmDialog', () => {
   it('focuses Cancel even when the dialog has a field', () => {
     setup({ reason: { label: 'السبب' } });
     expect(screen.getByRole('button', { name: 'إلغاء' })).toHaveFocus();
+  });
+
+  it('shows no reason error when it opens, only after the field is left', async () => {
+    const { user } = setup({ risk: 'high', reason: { label: 'السبب', min: 5 } });
+    // Let a validation started by an early blur (the bug) settle before checking.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(screen.queryByText('السبب مطلوب')).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-invalid');
+
+    await user.click(screen.getByRole('textbox'));
+    await user.tab();
+    expect(await screen.findByText('السبب مطلوب')).toBeInTheDocument();
   });
 
   it('has the alertdialog role', () => {

@@ -175,6 +175,7 @@ export function VerifyEmailPage() {
 
   return (
     <>
+      <title>{`${strings.pageTitle} · SkillLoop`}</title>
       <meta name="referrer" content="no-referrer" />
       {content}
     </>
