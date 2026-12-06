@@ -25,7 +25,7 @@ export type AdminDashboardAlerts = z.infer<typeof AdminDashboardAlertsSchema>;
  * the sparkline. The backend decides whether the change is good news (`sentiment`).
  */
 export const AdminDashboardTrendSchema = z.object({
-  changePercent: z.number(),
+  changePercent: z.number().nullable(),
   sentiment: z.enum(['good', 'bad', 'neutral']),
   points: z.array(z.object({ date: z.iso.date(), value: z.number() })).min(2),
 });
