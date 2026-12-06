@@ -17,6 +17,7 @@ export function BookingNoteField({ registration, length, error, readOnly }: Book
   const id = useId();
   const hintId = `${id}-hint`;
   const countId = `${id}-count`;
+  const errorId = `${id}-error`;
 
   return (
     <section className="flex flex-col gap-2.5">
@@ -51,7 +52,7 @@ export function BookingNoteField({ registration, length, error, readOnly }: Book
           required
           readOnly={readOnly}
           aria-invalid={error ? true : undefined}
-          aria-describedby={`${hintId} ${countId}`}
+          aria-describedby={`${hintId} ${countId}${error ? ` ${errorId}` : ''}`}
           placeholder="مثال: أحتاج تدريباً على الجزء الثاني من المحادثة، ومتاح مساء الأحد."
           className="w-full resize-none bg-transparent text-[15px] leading-[1.9] text-foreground outline-none bidi-plaintext placeholder:text-muted-foreground read-only:text-muted-foreground"
           {...registration}
@@ -63,8 +64,12 @@ export function BookingNoteField({ registration, length, error, readOnly }: Book
         min={BOOKING_NOTE_MIN}
         max={BOOKING_NOTE_MAX}
         hint={`من ${BOOKING_NOTE_MIN} إلى ${BOOKING_NOTE_MAX} حرف`}
-        error={error}
       />
+      {error && (
+        <p id={errorId} role="alert" className="text-xs text-danger">
+          {error}
+        </p>
+      )}
     </section>
   );
 }

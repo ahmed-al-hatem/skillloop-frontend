@@ -60,16 +60,14 @@ describe('ConfirmDialog', () => {
     expect(screen.getByRole('alertdialog', { name: 'إلغاء الحجز' })).toBeInTheDocument();
   });
 
-  it('keeps confirm disabled until the reason is long enough', async () => {
+  it('shows the missing reason after the first submit', async () => {
     const { user } = setup({ risk: 'high', reason: { label: 'السبب', min: 5 } });
     const confirm = screen.getByRole('button', { name: 'نعم، إلغاء' });
-    expect(confirm).toBeDisabled();
-
-    await user.type(screen.getByRole('textbox'), 'abc');
-    expect(confirm).toBeDisabled();
-
-    await user.type(screen.getByRole('textbox'), 'def');
-    await waitFor(() => expect(confirm).toBeEnabled());
+    expect(confirm).toBeEnabled();
+    await user.click(confirm);
+    expect(await screen.findByText('السبب مطلوب')).toBeInTheDocument();
+    await user.type(screen.getByRole('textbox'), 'abcdef');
+    await waitFor(() => expect(screen.queryByText('السبب مطلوب')).not.toBeInTheDocument());
   });
 
   it('keeps confirm disabled until the confirm word matches', async () => {

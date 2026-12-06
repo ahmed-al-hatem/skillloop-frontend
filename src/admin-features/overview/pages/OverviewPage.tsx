@@ -44,7 +44,7 @@ export function OverviewPage() {
           <h1 className="text-[22px] font-bold">نظرة عامة على المنصة</h1>
           {updatedAt && (
             <p className="mt-0.5 text-[13px] text-muted-foreground">
-              أرقام لحظية من الباكند · آخر تحديث{' '}
+              آخر تحديث{' '}
               <time dateTime={updatedAt} dir="ltr" className="font-latin">
                 {timeFormat.format(new Date(updatedAt))}
               </time>
