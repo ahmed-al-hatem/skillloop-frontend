@@ -68,6 +68,7 @@ export const MemberListUrlParamsSchema = z.object({
   ...listParamsShape,
   q: z.string().default(''),
   status: UserStatusSchema.optional(),
+  role: RoleSchema.optional(),
 });
 
 /** Query of `GET /admin/users`. `q` matches name, email or phone. */

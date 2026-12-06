@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { hashKey, useQuery } from '@tanstack/react-query';
 import { ApiRequestError } from '@/shared/api/client';
 import { QUERY_RETRY } from '@/shared/constants/query';
 import type { BookingListParams } from '../schemas/booking.schema';
@@ -10,7 +10,17 @@ export function useBookings(params: BookingListParams) {
   return useQuery({
     queryKey: bookingKeys.list(params),
     queryFn: () => getBookings(params),
-    placeholderData: keepPreviousData,
+    placeholderData: (previous, query) => {
+      const oldParams = query?.queryKey[3];
+      if (
+        oldParams &&
+        hashKey(
+          bookingKeys.list({ ...oldParams, page: params.page, pageSize: params.pageSize }),
+        ) === hashKey(bookingKeys.list(params))
+      ) {
+        return previous;
+      }
+    },
   });
 }
 

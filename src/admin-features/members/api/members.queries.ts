@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { hashKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiRequestError } from '@/shared/api/client';
 import { QUERY_RETRY } from '@/shared/constants/query';
 import type { PointsAdjustmentRequest, SuspendRequest } from '../schemas/member-forms.schema';
@@ -17,7 +17,16 @@ export function useMembers(params: MemberListParams) {
   return useQuery({
     queryKey: memberKeys.list(params),
     queryFn: () => getMembers(params),
-    placeholderData: keepPreviousData,
+    placeholderData: (previous, query) => {
+      const oldParams = query?.queryKey[3];
+      if (
+        oldParams &&
+        hashKey(memberKeys.list({ ...oldParams, page: params.page, pageSize: params.pageSize })) ===
+          hashKey(memberKeys.list(params))
+      ) {
+        return previous;
+      }
+    },
   });
 }
 
