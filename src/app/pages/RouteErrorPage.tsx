@@ -29,7 +29,7 @@ export function RouteErrorPage() {
   }
 
   return (
-    <div className="grid min-h-dvh place-items-center">
+    <div className="grid min-h-dvh place-items-center bg-page-wash bg-size-[100%_560px] bg-no-repeat">
       <title>حدث خطأ · SkillLoop</title>
       <ErrorState
         title={isStale ? 'صدرت نسخة جديدة من الموقع' : 'حدث خطأ غير متوقع'}
