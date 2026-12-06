@@ -4,12 +4,12 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { cn } from '@/shared/lib/cn';
 import type { AdminPerson } from '../schemas/dispute.schema';
 
-// Receiver in blue, provider in purple, as in the design.
+// Receiver in lime, provider in purple (brand colours).
 const roles = {
   receiver: {
     label: 'المستلم',
-    avatar: 'bg-info-muted text-info',
-    badge: 'bg-info-muted text-info',
+    avatar: 'bg-secondary text-secondary-foreground',
+    badge: 'bg-secondary/15 text-secondary',
   },
   provider: {
     label: 'مقدم الخدمة',

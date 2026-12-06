@@ -74,6 +74,7 @@ export function ConfirmDialog({
       description={description}
       icon={icon}
       iconTone={iconTone ?? (risk === 'high' ? 'danger' : 'warning')}
+      layout="center"
       size={risk === 'high' ? 'lg' : 'md'}
       dismissible={!pending}
       initialFocusRef={cancelRef}

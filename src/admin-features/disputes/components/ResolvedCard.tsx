@@ -74,7 +74,7 @@ export function ResolvedCard({ dispute }: ResolvedCardProps) {
           <span className="text-[15px] font-bold">{decisionLabel}</span>
         </Outcome>
         <Outcome label={`المستلم (${dispute.receiver.fullName})`}>
-          <PointsAmount value={split.receiver} className="text-xl font-bold text-info" />
+          <PointsAmount value={split.receiver} className="text-xl font-bold text-secondary" />
         </Outcome>
         <Outcome label={`مقدم الخدمة (${dispute.provider.fullName})`}>
           <PointsAmount
