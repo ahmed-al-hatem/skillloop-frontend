@@ -35,7 +35,8 @@ export function StripeRedirectCard({ pkg, checkoutUrl, cancelTo }: StripeRedirec
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const path = inAppPath(checkoutUrl);
+      // Hosted checkout needs browser navigation even when the API shares the app's origin.
+      const path = env.USE_MOCKS ? inAppPath(checkoutUrl) : null;
       if (path) void navigate(path, { replace: true });
       else window.location.assign(checkoutUrl);
     }, REDIRECT_DELAY_MS);
