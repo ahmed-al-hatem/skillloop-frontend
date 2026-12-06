@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
 
 /**
@@ -18,7 +18,7 @@ export function useScrollToTop() {
   // Empty on the layout's first render: arriving from another layout (login → home) is a new page.
   const previous = useRef<{ pathname: string; search: string } | null>(null);
 
-  useLayoutEffect(() => {
+  const onNavigate = useEffectEvent(() => {
     const samePath = previous.current?.pathname === pathname;
     const querySwap = samePath && previous.current?.search !== search;
     previous.current = { pathname, search };
@@ -30,7 +30,7 @@ export function useScrollToTop() {
       left: 0,
       behavior: samePath && !reduceMotion ? 'smooth' : 'instant',
     });
-    // `key` changes on every navigation, even a click on a link to the URL you're already on.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  });
+  // `key` changes on every navigation, even a click on a link to the URL you're already on.
+  useLayoutEffect(() => onNavigate(), [key]);
 }

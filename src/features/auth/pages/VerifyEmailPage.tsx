@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
 import { ApiRequestError } from '@/shared/api/client';
 import { ErrorState } from '@/shared/components/ErrorState';
@@ -71,7 +71,7 @@ export function VerifyEmailPage() {
     );
   };
 
-  useEffect(() => {
+  const verifyOnce = useEffectEvent(() => {
     // Keeps the token out of browser history, screenshots and the Referer header.
     if (window.location.search) {
       window.history.replaceState(window.history.state, '', window.location.pathname);
@@ -79,9 +79,9 @@ export function VerifyEmailPage() {
     if (!token || sent.current) return;
     sent.current = true;
     send();
-    // Runs once on mount: the token never changes and must not be sent twice.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  });
+  // Runs once on mount: the token never changes and must not be sent twice.
+  useEffect(() => verifyOnce(), []);
 
   const apiError =
     result.status === 'error' && result.error instanceof ApiRequestError ? result.error : undefined;
