@@ -1,8 +1,8 @@
 import { getResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { env } from '@/config/env';
-import { NotificationsPageSchema, type Notification } from '../schemas/notification.schema';
-import { notificationsHandlers, pushMockNotification } from './notifications.handlers';
+import { NotificationsPageSchema } from '../schemas/notification.schema';
+import { notificationsHandlers } from './notifications.handlers';
 
 const auth = (userId: string) => ({
   Authorization: `Bearer mock-access.${userId}.${Date.now() + 60_000}`,
@@ -21,56 +21,32 @@ async function page(userId: string, query: string) {
   return NotificationsPageSchema.parse(body);
 }
 
-describe('GET /notifications (mock, cursor pages)', () => {
-  it('walks every notification once, newest first, then ends with a null cursor', async () => {
-    const userId = 'cursor-walk';
-    const seen: Notification[] = [];
-    let cursor: string | null = null;
-    do {
-      const next = await page(
-        userId,
-        `limit=4${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
-      );
-      expect(next.data.length).toBeLessThanOrEqual(4);
-      seen.push(...next.data);
-      cursor = next.nextCursor;
-    } while (cursor);
-
-    const ids = seen.map((n) => n.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    const all = await page(userId, 'limit=50');
-    expect(ids).toEqual(all.data.map((n) => n.id));
-    expect(all.nextCursor).toBeNull();
+describe('GET /notifications (mock, numbered pages)', () => {
+  it('matches the API metadata and returns the next set of rows', async () => {
+    const userId = 'notification-pages';
+    const all = await page(userId, 'pageSize=50');
+    const first = await page(userId, 'page=1&pageSize=4');
+    const second = await page(userId, 'page=2&pageSize=4');
+    expect(first.meta).toEqual({ page: 1, pageSize: 4, total: all.data.length });
+    expect(second.meta).toEqual({ ...first.meta, page: 2 });
+    expect(second.data.length).toBeGreaterThan(0);
+    expect([...first.data, ...second.data]).toEqual(all.data.slice(0, 8));
+    expect(second.unreadCount).toBe(first.unreadCount);
   });
 
-  it('keeps the next page where it was when a new notification arrives on top', async () => {
-    const userId = 'cursor-insert';
-    const first = await page(userId, 'limit=5');
-    const expected = await page(
-      userId,
-      `limit=5&cursor=${encodeURIComponent(first.nextCursor ?? '')}`,
-    );
-
-    // A newer row arrives before «عرض المزيد»: with page numbers, page 2 would repeat a row.
-    pushMockNotification(userId, {
-      ...first.data[0],
-      id: 'arrived-later',
-      readAt: null,
-      createdAt: new Date(Date.now() + 1000).toISOString(),
-    });
-    expect((await page(userId, 'limit=1')).data[0]?.id).toBe('arrived-later');
-
-    const second = await page(
-      userId,
-      `limit=5&cursor=${encodeURIComponent(first.nextCursor ?? '')}`,
-    );
-    expect(second.data.map((n) => n.id)).toEqual(expected.data.map((n) => n.id));
+  it('filters unread rows without changing the overall unread count', async () => {
+    const userId = 'notification-unread';
+    const all = await page(userId, 'pageSize=50');
+    const result = await page(userId, 'status=unread&page=1&pageSize=50');
+    expect(result.data).toEqual(all.data.filter(({ readAt }) => readAt === null));
+    expect(result.meta.total).toBe(all.unreadCount);
+    expect(result.unreadCount).toBe(all.unreadCount);
   });
 
-  it('rejects a cursor it did not issue, and a limit over 50', async () => {
-    const bad = await list('cursor-bad', 'cursor=not-a-cursor');
-    expect(bad.status).toBe(400);
-    const tooMany = await list('cursor-bad', 'limit=51');
-    expect(tooMany.status).toBe(400);
-  });
+  it.each(['limit=20', 'cursor=old-cursor', 'page=0', 'pageSize=51'])(
+    'rejects invalid query %s',
+    async (query) => {
+      expect((await list('notifications-invalid-query', query)).status).toBe(400);
+    },
+  );
 });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PageMetaSchema, type PageParams } from '@/shared/api/types';
 
 /*
  * In-app notifications, from the backend's notifications plan (contract 1.4.6, tag `Notifications`).
@@ -72,25 +73,15 @@ export type Notification = z.infer<typeof NotificationSchema>;
 export const NotificationStatusSchema = z.enum(['all', 'unread']);
 export type NotificationStatus = z.infer<typeof NotificationStatusSchema>;
 
-/**
- * Query of `GET /notifications`. Cursor pagination, not `page`: new notifications arrive at the
- * top while the user reads, and page numbers would then repeat rows on «عرض المزيد».
- * `cursor` is the previous page's `nextCursor`, opaque to the frontend (never built or read).
- */
-export type NotificationsParams = {
+/** Query parameters of `GET /notifications`. */
+export type NotificationsParams = PageParams & {
   status?: NotificationStatus;
-  cursor?: string;
-  /** 1–50, the backend's default is 20. */
-  limit?: number;
 };
 
-/**
- * `GET /notifications`: one page, newest first. `nextCursor` is `null` on the last page.
- * No `total`: the page shows the unread count, which comes next to the rows.
- */
+/** OpenAPI `NotificationList`. The unread count is independent of the page and filter. */
 export const NotificationsPageSchema = z.object({
   data: z.array(NotificationSchema),
-  nextCursor: z.string().min(1).nullable(),
+  meta: PageMetaSchema,
   unreadCount: z.number().int().min(0),
 });
 export type NotificationsPage = z.infer<typeof NotificationsPageSchema>;
