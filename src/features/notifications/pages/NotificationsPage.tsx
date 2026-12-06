@@ -110,7 +110,7 @@ export function NotificationsPage() {
   return (
     <>
       <title>الإشعارات · SkillLoop</title>
-      <div className="min-h-svh bg-results-band bg-page-wash bg-size-[100%_560px] bg-no-repeat">
+      <div className="-mb-[67px] min-h-svh bg-results-band bg-page-wash bg-size-[100%_560px] bg-no-repeat pb-[67px]">
         <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5 px-4 pt-7 pb-16 sm:gap-6 sm:px-6 sm:pt-12 sm:pb-24">
           <header className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
