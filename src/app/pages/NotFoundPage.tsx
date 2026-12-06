@@ -30,7 +30,7 @@ export function NotFoundPage() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface text-foreground">
+    <div className="flex min-h-dvh flex-col bg-surface bg-page-wash bg-size-[100%_560px] bg-no-repeat text-foreground">
       <title>الصفحة غير موجودة · SkillLoop</title>
       {/* Its own small header, no footer: the page stands alone (design). */}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">

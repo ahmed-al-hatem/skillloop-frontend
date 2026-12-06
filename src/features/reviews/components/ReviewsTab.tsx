@@ -60,7 +60,7 @@ export function ReviewsTab({ userId, ratingAvg, ratingCount, renderService }: Re
           </span>
           <h3 className="text-[17px] font-bold">لم تصلك تقييمات بعد</h3>
           <p className="max-w-95 text-sm leading-[1.7] text-muted-foreground">
-            بعد إتمام أي حجز، يستطيع الطرف الآخر تقييمك مرة واحدة خلال 14 يوماً.
+            بعد إتمام أي حجز، يستطيع الطرف الآخر تقييمك مرة واحدة خلال يومين من إتمامه.
           </p>
         </div>
       );
