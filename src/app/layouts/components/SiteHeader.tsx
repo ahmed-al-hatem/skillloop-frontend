@@ -96,7 +96,7 @@ export function SiteHeader() {
     // makes the header the containing block of fixed children. The extra 24px clears the shadow.
     <header
       className={cn(
-        'sticky top-0 z-40 rounded-b-[30px] bg-surface shadow-header transition-[translate] duration-drawer ease-out motion-reduce:transition-none',
+        'sticky top-[var(--mock-banner-height,0px)] z-40 rounded-b-[30px] bg-surface shadow-header transition-[translate] duration-drawer ease-out motion-reduce:transition-none',
         hidden && !menuOpen && '-translate-y-[calc(100%+24px)] has-focus-visible:translate-none',
       )}
     >

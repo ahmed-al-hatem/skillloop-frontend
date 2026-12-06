@@ -14,7 +14,7 @@ export function AdminTopbar({ onOpenMenu }: AdminTopbarProps) {
   const crumbs = useRouteCrumbs();
 
   return (
-    <div className="sticky top-0 z-20">
+    <div className="sticky top-[var(--mock-banner-height,0px)] z-20">
       <header className="flex h-12 items-center gap-3 border-b border-border-subtle bg-background px-4 md:px-8">
         <button
           type="button"
