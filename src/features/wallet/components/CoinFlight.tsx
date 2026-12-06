@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { formatPoints } from '@/shared/lib/format';
 import {
@@ -186,17 +186,17 @@ function FlyingCoin({ path, delay, onLand }: FlyingCoinProps) {
   const opacity = useTransform(progress, [0, 0.06, 0.95, 1], [0, 1, 1, 0]);
   const rotateY = useTransform(progress, [0, 1], [0, 720]);
 
+  const land = useEffectEvent(onLand);
+  // Starts once per coin (`progress` and `delay` never change for a coin).
   useEffect(() => {
     const run = animate(progress, 1, {
       duration: FLIGHT,
       delay,
       ease: PATH_EASE,
-      onComplete: onLand,
+      onComplete: () => land(),
     });
     return () => run.stop();
-    // Starts once per coin; `onLand` only reads refs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [progress, delay]);
 
   return (
     <motion.div
