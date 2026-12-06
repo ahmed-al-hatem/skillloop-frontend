@@ -36,7 +36,11 @@ const skillsIn = (slug: string): To => ({
   search: `?${new URLSearchParams({ [SKILL_CATEGORY_PARAM]: slug })}`,
 });
 
-/** Shared footer of every public page (from the home page design). */
+/**
+ * Shared footer of every public page (from the home page design).
+ * Pages that end on a tinted band pull it under the footer with `-mb-[67px]` (the 32px top margin
+ * + the 35px corners), so the corners sit on the band instead of a white strip. Keep them in sync.
+ */
 export function SiteFooter() {
   return (
     <footer className="relative mt-8 overflow-hidden rounded-t-[35px] shadow-footer bg-footer-wash">
