@@ -4,7 +4,6 @@ import { ROUTES } from '@/shared/constants/routes';
 import type { CheckoutStep } from '../lib/checkoutSteps';
 import type { PaymentMethod } from '../schemas/payment.schema';
 import { CheckoutStepper } from './CheckoutStepper';
-import { MockDataNotice } from './MockDataNotice';
 import { WalletIcon } from './WalletIcon';
 
 export type CheckoutShellProps = {
@@ -36,7 +35,6 @@ export function CheckoutShell({ step, method, aside, summaryBar, children }: Che
         </Link>
       </div>
       <CheckoutStepper step={step} method={method} />
-      <MockDataNotice />
       <div className="flex flex-col items-start gap-6 lg:flex-row">
         <div className="flex w-full min-w-0 flex-1 flex-col gap-4">
           {summaryBar}
