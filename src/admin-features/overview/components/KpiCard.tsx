@@ -60,7 +60,14 @@ export function KpiCard({ label, value, format, to, sub, points, trend }: KpiCar
           </bdi>
         )}
       </span>
-      {sub && <span className="text-[13px] text-muted-foreground">{sub}</span>}
+      {sub && (
+        <span
+          title={typeof sub === 'string' ? sub : undefined}
+          className="truncate text-[13px] text-muted-foreground"
+        >
+          {sub}
+        </span>
+      )}
       {trend && <Sparkline trend={trend} format={format} />}
     </Link>
   );
