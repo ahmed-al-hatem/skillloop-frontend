@@ -58,6 +58,15 @@ npm run dev
 
 ابدأ من أحدث `dev`، وأنشئ فرعاً مرتبطاً بمهمة، ثم افتح طلب دمج إلى `dev`. يشغّل CI فحوص الجودة والاختبارات. يصدر الإنتاج عبر طلب دمج من `dev` إلى `main` باستخدام دمج عادي ينشئ التزام دمج. يبني GitHub Actions صورة Docker وينشرها بعد تحديث `main`. راجع [سير عمل Git](docs/03-git-workflow.ar.md) و[قواعد المستودع](AGENTS.md).
 
+## الفريق
+
+يطوّر الواجهة الأمامية مطوّران يراجع كل منهما طلبات دمج الآخر:
+
+- **Ahmed Al-Hatem** ([@ahmed-al-hatem](https://github.com/ahmed-al-hatem))، مطوّر واجهات أمامية
+- **Zeina Kallaji** ([@Zeina-Kallaji](https://github.com/Zeina-Kallaji))، مطوّرة واجهات أمامية
+
+يعمل أعضاء آخرون في فريق SkillLoop على واجهة API الخلفية وتصاميم Figma، وروابطهما في قسم [المراجع](#المراجع).
+
 ## المراجع
 
 - [مستودع الباك إند](https://github.com/MoussabAlhussien2614/Skill-loop)

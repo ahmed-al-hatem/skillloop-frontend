@@ -56,6 +56,15 @@ Restart Vite after editing `.env`. Keep your local settings out of Git. See [Get
 
 Start from the latest `dev`, create an issue-linked branch, and open a pull request into `dev`. CI runs the quality checks and test suite. Production releases go from `dev` to `main` through a pull request with a merge commit. The resulting push to `main` builds and publishes the Docker image. See the [Git workflow](docs/03-git-workflow.md) and [repository rules](AGENTS.md).
 
+## Team
+
+The frontend is built by two developers who review each other's pull requests:
+
+- **Ahmed Al-Hatem** ([@ahmed-al-hatem](https://github.com/ahmed-al-hatem)), frontend developer
+- **Zeina Kallaji** ([@Zeina-Kallaji](https://github.com/Zeina-Kallaji)), frontend developer
+
+The backend API and the Figma designs are made by other members of the SkillLoop team. Links to both are under [References](#references).
+
 ## References
 
 - [Backend repository](https://github.com/MoussabAlhussien2614/Skill-loop)
