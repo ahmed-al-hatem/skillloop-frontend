@@ -15,7 +15,6 @@
 [![إصدار React](https://img.shields.io/github/package-json/dependency-version/ahmed-al-hatem/skillloop-frontend/react)](package.json)
 [![إصدار TypeScript](https://img.shields.io/github/package-json/dependency-version/ahmed-al-hatem/skillloop-frontend/dev/typescript)](package.json)
 [![إصدار Vite](https://img.shields.io/github/package-json/dependency-version/ahmed-al-hatem/skillloop-frontend/dev/vite)](package.json)
-[![الرخصة: MIT](https://img.shields.io/badge/license-MIT-8038FF)](LICENSE)
 
 [English](README.md) · **العربية**
 
@@ -154,6 +153,8 @@ src/
 
 ## الرخصة
 
-الكود المصدري متاح وفق [رخصة MIT](LICENSE). لا تشمل الرخصة اسم SkillLoop وشعاره وملفات هويته، ولا الصور والرسوم، ولا وثائق فريق الباك إند في `docs/back-docs/`.
+© 2026 المساهمون في SkillLoop. جميع الحقوق محفوظة.
+
+لا يحمل هذا المشروع رخصة مفتوحة المصدر. يمكنك الاطلاع عليه وعمل fork له على GitHub، وتشغيله محلياً للمساهمة فيه أو للبحث عن مشكلات أمنية. ويحتاج أي استخدام آخر، ومنه نسخ الكود أو نشره أو بيعه، إلى إذن خطي من الفريق.
 
 </div>
