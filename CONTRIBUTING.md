@@ -47,4 +47,4 @@ Details are in [Project structure](docs/02-project-structure.md), [Conventions](
 
 ## License
 
-By contributing, you agree that your contribution is licensed under the [MIT License](LICENSE).
+The project is not open source, and [all rights are reserved](README.md#license). By contributing, you allow the SkillLoop team to use, change and distribute your contribution as part of the project.

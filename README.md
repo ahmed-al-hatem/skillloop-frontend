@@ -13,7 +13,6 @@ An Arabic-first platform where people trade skills using points instead of money
 [![React version](https://img.shields.io/github/package-json/dependency-version/ahmed-al-hatem/skillloop-frontend/react)](package.json)
 [![TypeScript version](https://img.shields.io/github/package-json/dependency-version/ahmed-al-hatem/skillloop-frontend/dev/typescript)](package.json)
 [![Vite version](https://img.shields.io/github/package-json/dependency-version/ahmed-al-hatem/skillloop-frontend/dev/vite)](package.json)
-[![License: MIT](https://img.shields.io/badge/license-MIT-8038FF)](LICENSE)
 
 **English** · [العربية](README.ar.md)
 
@@ -144,4 +143,6 @@ The [backend API](https://github.com/MoussabAlhussien2614/Skill-loop) and the [F
 
 ## License
 
-The source code is available under the [MIT License](LICENSE). The license does not cover the SkillLoop name, logo and brand files, the photos and illustrations, or the backend team's documents in `docs/back-docs/`.
+© 2026 SkillLoop contributors. All rights reserved.
+
+This project has no open-source license. You may view and fork it on GitHub, and run it locally to contribute or to look for security problems. Any other use, including copying, publishing or selling the code, needs written permission from the team.
